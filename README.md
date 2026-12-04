@@ -1,338 +1,484 @@
-# ⚡ F.R.I.D.A.Y. — System Monitor
+# F.R.I.D.A.Y.
 
-> A clean, modern desktop system monitor built with **Tauri 2 + React + TypeScript + Rust**
+### A Modern Desktop Companion
 
----
+F.R.I.D.A.Y. is a cross-platform desktop application that brings system monitoring, productivity utilities, media integration, and desktop customization together in a unified interface.
 
-## ✨ Features
+Built with **Rust, Tauri 2, React, and TypeScript**, it combines native system capabilities with a modern frontend architecture to deliver a responsive and lightweight desktop experience.
 
-### 📊 System Monitoring
-- CPU and RAM usage, GPU temperature, with big-number display
-- Clickable cards — tap any metric to open a 60-second history chart
-- CPU & GPU temperature readings (hardware dependent)
-- Disk usage with free space indicator
-- System uptime
-- **Top Processes** — Top 5 processes by CPU usage, live updated
+<p align="center">
+  <a href="https://github.com/Raldexx/FRIDAY">
+    <img src="https://img.shields.io/github/stars/Raldexx/FRIDAY?style=flat-square" alt="GitHub Stars">
+  </a>
+  <a href="https://github.com/Raldexx/FRIDAY/releases">
+    <img src="https://img.shields.io/github/v/release/Raldexx/FRIDAY?style=flat-square" alt="Latest Release">
+  </a>
+  <a href="https://github.com/Raldexx/FRIDAY/actions">
+    <img src="https://img.shields.io/github/actions/workflow/status/Raldexx/FRIDAY/build.yml?style=flat-square" alt="Build Status">
+  </a>
+</p>
 
-### 🌐 Network
-- Real-time download / upload speed
-- Sparkline graph per metric card
-
-### 🎵 Music
-- Spotify integration — detects currently playing track
-  - **Windows**: window title enumeration via WinAPI
-  - **macOS**: AppleScript (built-in, no setup needed)
-  - **Linux**: `playerctl` (recommended) or D-Bus fallback
-- Live animated visualizer bars
-- Real session history with album art (when connected to the Spotify API) — tracks accumulate as you listen
-
-#### Spotify API setup (optional, adds album art and real progress bar)
-
-1. Create an app at https://developer.spotify.com/dashboard and tick **Web API**
-2. Add this Redirect URI exactly: `http://127.0.0.1:8888/callback` (`localhost` is not accepted by Spotify)
-3. While the app is in development mode, add your own account under **User Management**
-4. In F.R.I.D.A.Y. open the Music panel, paste the **Client ID**, press **Connect**
-
-No client secret is used (PKCE). Tokens are stored in the app data folder. Without connecting, the window-title detection keeps working as before.
-
-### 🌍 Language Support
-- English 🇬🇧, Turkish 🇹🇷, Spanish 🇪🇸
-- Language preference saved to local storage
-- All UI text, settings labels, and changelog entries change with the selected language
-
-### 🔄 AI Translator Card
-- _Hidden from the UI for now — the code is kept in `components/TranslatorCard.tsx` (DeepL rework planned)_
-- Inline translation card replacing the old System Info card
-- Supports 8 languages with automatic debounce (no button needed)
-
-### 📝 Notes
-- Quick notes with add / edit / delete
-- Notes persist via local storage
-
-### ⏱ Timer
-- Standalone Timer card (split from Notes in v4.0)
-- Count-up mode or countdown mode
-- Countdown triggers a system notification + alert when finished
-
-### 💤 Idle Mode
-- After 15 minutes of inactivity, switches to a minimal overlay
-- Shows a large clock + CPU / RAM / GPU temperature mini metrics
-- Click anywhere to resume
-
-### 🕐 World Clock
-- Click the header clock to open the world clock panel
-- Search any of 20 major cities and see their local time live
-
-### 🖼 Image Tools
-- **Edit tab** — Grayscale, Invert, Sepia, Blur, Brightness, Contrast filters with live preview
-- **Upscale tab** — Browser-side Lanczos-quality upscaling at ×2 / ×3 / ×4
-- **Sort tab** — Sorts files by type (Images, Videos, Music, Documents, Code, Archives, Apps) with Copy or Move mode
-
-### ⚙️ Settings
-- **Light / Dark theme** toggle
-- **Language** — English, Turkish, Spanish (persisted)
-- **Always on top** toggle
-- **Start with system** toggle
-- **Performance mode** — Eco / Normal / Turbo
-- **Artist Theme** — manual override independent of Spotify playback
-- **Photo Rotation** — enable / disable 60-second photo cycling
-- Re-launch the feature tour at any time
-
-### ⚡ Quick Actions
-- Restart / Shutdown / Sleep with confirmation dialog (all platforms)
-- Open system task manager / activity monitor
-
-### 🪟 Window
-- Custom frameless window with square corners; cards and buttons keep a modern rounded look
-- Colored minimize, maximize, close controls
-- Freely resizable
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#technology-stack">Technology Stack</a> ·
+  <a href="#project-structure">Project Structure</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
 
 ---
 
-## 🖥️ Supported Platforms
+## Overview
 
-| Platform              | Status         | Notes                                                                 |
-|-----------------------|----------------|-----------------------------------------------------------------------|
-| Windows 10/11 (x64)  | ✅ Full         |                                                                       |
-| macOS (Intel x64)    | ✅ Full         | First launch: right-click → Open to bypass Gatekeeper                |
-| macOS (Apple Silicon) | ✅ Full        | Native arm64 build, M1/M2/M3/M4 supported                            |
-| Linux (x64)          | ✅ Full         | AppImage or .deb; see [Linux notes](#-linux-notes) below             |
+F.R.I.D.A.Y. is designed to simplify everyday desktop interactions by combining frequently used utilities into a single application.
 
-### Feature availability by platform
+Instead of switching between multiple applications for system information, media tracking, file operations, and productivity tasks, users can access these tools through one consistent interface.
 
-| Feature                     | Windows | macOS | Linux |
-|-----------------------------|:-------:|:-----:|:-----:|
-| CPU / RAM / Disk monitoring | ✅       | ✅     | ✅     |
-| GPU temperature             | ✅       | ⚠️¹   | ⚠️¹   |
-| Network stats               | ✅       | ✅     | ✅     |
-| Spotify detection           | ✅       | ✅     | ✅²    |
-| System actions (power)      | ✅       | ✅     | ✅³    |
-| Task manager shortcut       | ✅       | ✅     | ✅⁴   |
-| Folder picker dialog        | ✅       | ✅     | ✅⁵   |
-| Image Tools CLI             | ✅       | ✅     | ✅     |
-| F.R.I.D.A.Y. AI             | ✅       | ✅     | ✅     |
+The project focuses on:
 
-¹ GPU temp depends on driver/hardware exposing sensors via `sysinfo`  
-² Linux Spotify requires `playerctl` (`sudo apt install playerctl`)  
-³ Linux power actions use `systemctl`; requires appropriate sudo/polkit rules  
-⁴ Linux opens the first available task manager: gnome-system-monitor, xfce4-taskmanager, ksysguard, or htop  
-⁵ Linux folder picker uses `zenity` (GNOME) or `kdialog` (KDE)  
+- Native desktop integration.
+- Responsive and intuitive user interfaces.
+- Lightweight application architecture.
+- Cross-platform compatibility.
+- Practical everyday functionality.
+- Customization and accessibility.
+
+## Features
+
+### System Monitoring
+
+Monitor important system metrics through a centralized dashboard.
+
+- Real-time CPU utilization.
+- RAM usage and memory statistics.
+- GPU temperature monitoring, depending on hardware support.
+- Disk usage and available storage.
+- Network download and upload speeds.
+- System uptime.
+- Top CPU-consuming processes.
+- Historical performance charts.
+- Interactive metric cards with 60-second history.
+
+### Media Integration
+
+Access currently playing music information directly from the desktop.
+
+- Spotify playback detection.
+- Current track and artist information.
+- Album artwork support.
+- Playback progress information through optional API integration.
+- Music visualizer.
+- Recently played session history.
+
+Spotify Web API integration is optional. Basic playback detection does not require a Spotify developer application.
+
+### Image Tools
+
+Built-in image processing utilities for common editing tasks.
+
+**Image Editor**
+- Grayscale conversion.
+- Color inversion.
+- Sepia filter.
+- Blur.
+- Brightness adjustment.
+- Contrast adjustment.
+- Live preview.
+
+**Image Upscaling**
+- Lanczos resampling.
+- 2x, 3x, and 4x scaling.
+- Browser-side processing.
+
+### File Management
+
+Organize files through a centralized interface.
+
+- File categorization.
+- Image, video, audio, document, code, archive, and application detection.
+- File copying and moving operations.
+- Simplified file organization workflow.
+
+### Productivity Tools
+
+A collection of lightweight tools for everyday tasks.
+
+**Notes**
+- Create, edit, and delete notes.
+- Persistent local storage.
+- Quick access to saved content.
+
+**Timer & Stopwatch**
+- Independent countdown and stopwatch modes.
+- System notifications when countdowns finish.
+
+**World Clock**
+- Local time across 20 major cities.
+- Searchable city list.
+- Live time updates.
+
+### Idle Mode
+
+A minimal overlay that activates after a period of inactivity.
+
+- Automatic activation after 15 minutes.
+- Digital clock.
+- CPU and RAM indicators.
+- GPU temperature information when available.
+- Return to the main interface through user interaction.
+
+### Application Customization
+
+Configure the application according to individual preferences.
+
+- Light and dark themes.
+- English, Turkish, and Spanish localization.
+- Always-on-top window mode.
+- Start with system.
+- Eco, Normal, and Turbo performance modes.
+- Custom artist themes.
+- Optional background photo rotation.
+- Interactive application tour.
+
+### System Actions
+
+Access common operating system operations.
+
+- Restart.
+- Shutdown.
+- Sleep.
+- Open the native system task manager or activity monitor.
+- Confirmation dialogs for power operations.
+
+### Desktop Experience
+
+The interface is designed around a clean and consistent desktop experience.
+
+- Custom frameless window.
+- Custom window controls.
+- Resizable application window.
+- Square-corner interface.
+- Smooth transitions and animations.
+- Native desktop functionality.
 
 ---
 
-## 🚀 Getting Started
+## Supported Platforms
+
+F.R.I.D.A.Y. is designed for the following desktop environments.
+
+| Operating System | Architecture |
+|---|---|
+| Windows 10 / 11 | x64 |
+| macOS | Intel x64 |
+| macOS | Apple Silicon |
+| Linux | x64 |
+
+### Platform Compatibility
+
+Feature availability may vary depending on the operating system, hardware, and installed dependencies.
+
+| Feature | Windows | macOS | Linux |
+|---|:---:|:---:|:---:|
+| CPU Monitoring | Yes | Yes | Yes |
+| RAM Monitoring | Yes | Yes | Yes |
+| Disk Monitoring | Yes | Yes | Yes |
+| Network Monitoring | Yes | Yes | Yes |
+| GPU Temperature | Hardware dependent | Hardware dependent | Hardware dependent |
+| Spotify Detection | Yes | Yes | Yes |
+| Image Processing | Yes | Yes | Yes |
+| File Management | Yes | Yes | Yes |
+| Power Actions | Yes | Yes | Yes |
+
+**Additional Linux dependencies:**
+- `playerctl` for recommended Spotify detection.
+- `systemctl` for system power operations.
+- `zenity` or `kdialog` for folder selection.
+
+---
+
+## Technology Stack
+
+F.R.I.D.A.Y. uses a hybrid architecture that combines a native Rust backend with a React-based frontend.
+
+| Technology | Role |
+|---|---|
+| Rust | Native backend |
+| Tauri 2 | Desktop application framework |
+| React 18 | User interface |
+| TypeScript | Type-safe frontend development |
+| Tailwind CSS | Styling |
+| Framer Motion | UI animations |
+| Lucide React | Icon system |
+| Vite | Frontend build tooling |
+| sysinfo | System information |
+| Tokio | Asynchronous runtime |
+
+---
+
+## Installation
 
 ### Prerequisites
 
-```bash
-# 1. Install Rust
-# https://rustup.rs
+To build F.R.I.D.A.Y. from source, install the following tools:
 
-# 2. Verify
+- [Node.js](https://nodejs.org/)
+- [Rust](https://rustup.rs/)
+- Cargo
+- Git
+
+Depending on your operating system, additional Tauri development dependencies may be required.
+
+Refer to the [official Tauri prerequisites guide](https://v2.tauri.app/start/prerequisites/).
+
+Verify your installations:
+
+```bash
+node --version
+npm --version
 rustc --version
 cargo --version
-
-# 3. Node.js 18+ required
-node --version
 ```
 
-#### Linux extra dependencies
-
-```bash
-sudo apt-get update
-sudo apt-get install -y \
-  libwebkit2gtk-4.1-dev \
-  libappindicator3-dev \
-  librsvg2-dev \
-  patchelf \
-  libgtk-3-dev \
-  libssl-dev \
-  pkg-config \
-  zenity          # folder picker
-  
-# Optional but recommended:
-sudo apt install playerctl   # Spotify detection
-```
-
-#### macOS extra dependencies
-
-Xcode Command Line Tools are required:
-```bash
-xcode-select --install
-```
-
-### Run locally
+### Clone the Repository
 
 ```bash
 git clone https://github.com/Raldexx/FRIDAY.git
 cd FRIDAY
+```
 
+### Install Dependencies
+
+```bash
 npm install
+```
+
+### Run in Development Mode
+
+```bash
 npm run tauri dev
 ```
 
-### Build
-
-**Windows**
-```bash
-npm run tauri build
-# Output: src-tauri/target/release/bundle/nsis/FRIDAY_4.0.0_x64-setup.exe
-```
-
-**macOS (native arch)**
-```bash
-npm run tauri build
-# Output: src-tauri/target/release/bundle/dmg/FRIDAY_4.0.0_*.dmg
-```
-
-**macOS Universal (Intel + Apple Silicon)**
-```bash
-rustup target add x86_64-apple-darwin aarch64-apple-darwin
-npm run tauri build -- --target universal-apple-darwin
-```
-
-**Linux**
-```bash
-npm run tauri build
-# Output: src-tauri/target/release/bundle/appimage/FRIDAY_4.0.0_amd64.AppImage
-#         src-tauri/target/release/bundle/deb/FRIDAY_4.0.0_amd64.deb
-```
-
-Or push to `main` — GitHub Actions builds automatically for **Windows, macOS (Intel + Apple Silicon), and Linux** and publishes all artifacts to Releases.
+This starts the development environment and launches the desktop application.
 
 ---
 
-## 🐧 Linux Notes
+## Building from Source
 
-- **Spotify**: Install `playerctl` for the best experience. Without it, F.R.I.D.A.Y. falls back to D-Bus directly, which may vary by distro.
-- **AppImage**: `chmod +x FRIDAY_*.AppImage && ./FRIDAY_*.AppImage`
-- **Power actions**: Sleep/Restart/Shutdown call `systemctl`. On desktops with polkit configured (most modern distros), this works without sudo.
-- **Folder picker**: Uses `zenity` on GNOME or `kdialog` on KDE. Install one if neither is present.
-- **Task manager shortcut**: Tries `gnome-system-monitor`, `xfce4-taskmanager`, `ksysguard`, then `htop` in order.
+Create a production build for your operating system using:
 
-## 🍎 macOS Notes
+```bash
+npm run tauri build
+```
 
-- **Gatekeeper**: Since the app is unsigned, right-click → Open on first launch.
-- **Spotify**: Detection uses AppleScript — no extra install needed. Spotify must be running.
-- **Sleep**: Uses `pmset sleepnow` — works without sudo.
-- **Power actions**: Restart/Shutdown use AppleScript `System Events` — may prompt for accessibility permissions on first use.
+Tauri generates the appropriate application bundles for the current build environment.
+
+Typical output locations:
+
+| Platform | Output Directory |
+|---|---|
+| Windows | `src-tauri/target/release/bundle/` |
+| macOS | `src-tauri/target/release/bundle/` |
+| Linux | `src-tauri/target/release/bundle/` |
+
+Depending on the operating system and configuration, available formats may include:
+
+- Windows: NSIS and MSI.
+- macOS: DMG and application bundles.
+- Linux: AppImage and Debian packages.
+
+The first production build may take longer because Rust dependencies need to be compiled.
 
 ---
 
-## 🗂️ Project Structure
+## Spotify Integration
 
+F.R.I.D.A.Y. supports basic playback detection and optional Spotify Web API integration.
+
+### Basic Playback Detection
+
+Playback information can be detected through operating system integrations.
+
+| Platform | Integration |
+|---|---|
+| Windows | WinAPI |
+| macOS | AppleScript |
+| Linux | playerctl / D-Bus |
+
+### Spotify Web API Setup
+
+Additional Spotify information can be accessed by connecting a Spotify developer application.
+
+1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/).
+2. Create an application.
+3. Enable the Spotify Web API.
+4. Configure the following redirect URI:
+
+```text
+http://127.0.0.1:8888/callback
 ```
+
+5. Configure the application in F.R.I.D.A.Y.
+6. Connect your Spotify account.
+
+F.R.I.D.A.Y. uses PKCE authentication, so a client secret is not required for this authorization flow.
+
+---
+
+## Project Structure
+
+The project separates the frontend interface from the native desktop backend.
+
+```text
 FRIDAY/
-├── src-tauri/                  ← Backend (Rust)
-│   ├── src/
-│   │   ├── main.rs             ← Entry point
-│   │   ├── lib.rs              ← Tauri setup + system tray
-│   │   └── commands.rs         ← All Tauri commands (cross-platform)
-│   ├── capabilities/
-│   │   └── default.json        ← Window & API permissions
-│   ├── icons/                  ← App icons
-│   ├── Cargo.toml
-│   ├── build.rs
-│   └── tauri.conf.json
 │
-├── src/                        ← Frontend (React + TypeScript)
-│   ├── App.tsx                 ← Main UI + all modals
-│   ├── store/
-│   │   └── system.ts           ← Data hook + i18n (EN/TR/ES) + settings
+├── .github/
+│   └── workflows/
+│       └── build.yml
+│
+├── src/
 │   ├── components/
+│   │   ├── ui/
 │   │   ├── MetricCard.tsx
 │   │   ├── ChartModal.tsx
 │   │   ├── SpotifyPanel.tsx
-│   │   ├── TranslatorCard.tsx
-│   │   └── ui/
-│   │       ├── Card.tsx
-│   │       └── Modal.tsx
+│   │   └── TranslatorCard.tsx
+│   │
+│   ├── store/
+│   │   └── system.ts
+│   │
 │   ├── assets/
-│   │   ├── icardi.ts           ← İcardi theme photos (base64)
-│   │   └── madison.ts          ← Madison Beer theme photos (base64)
+│   ├── App.tsx
 │   └── index.css
 │
-├── .github/workflows/
-│   └── build.yml               ← Auto-build on push to main (Windows + macOS + Linux)
+├── src-tauri/
+│   ├── src/
+│   │   ├── main.rs
+│   │   ├── lib.rs
+│   │   └── commands.rs
+│   │
+│   ├── capabilities/
+│   ├── icons/
+│   ├── Cargo.toml
+│   └── tauri.conf.json
+│
 ├── package.json
-└── vite.config.ts
+├── vite.config.ts
+└── README.md
 ```
 
 ---
 
-## 📝 Notes
+## Development
 
-- **Spotify detection** works on all platforms — see platform notes above
-- **GPU temperature** depends on hardware and driver support via `sysinfo`
-- **Session history** in the Music panel resets when F.R.I.D.A.Y. is closed
-- Build may take 5–15 minutes on first run as Rust compiles all dependencies
-
----
-
-## 📦 Dependencies
-
-### Rust
-- `tauri` v2 — Desktop app framework (cross-platform)
-- `sysinfo` v0.33 — Cross-platform system info
-- `reqwest` — Async HTTP (weather)
-- `winapi` v0.3 — Windows-only Spotify detection (conditionally compiled)
-- `tokio` — Async runtime
+F.R.I.D.A.Y. is developed using a modular architecture.
 
 ### Frontend
-- `react` v18 + TypeScript
-- `@tauri-apps/api` v2 — Frontend ↔ Rust bridge
-- `framer-motion` — Animations
-- `lucide-react` — Icons
-- `tailwindcss` v3
-- `vite` v5 — Build tool
+
+The frontend is responsible for:
+
+- Rendering the application interface.
+- Managing component state.
+- Displaying system information.
+- Handling user interactions.
+- Providing application settings and customization.
+
+### Backend
+
+The Rust backend handles native functionality, including:
+
+- System information retrieval.
+- Operating system integration.
+- Native desktop operations.
+- File-related functionality.
+- Communication between the frontend and the operating system.
+
+### Frontend-Backend Communication
+
+The frontend communicates with native Rust functionality through Tauri commands and its application API.
+
+This separation keeps interface logic and system-level operations independent.
 
 ---
 
-## 📋 Changelog
+## Continuous Integration
 
-### v4.2.0 — Bug-fix release
-- 🌿 Eco mode no longer covers the screen — it only lowers the refresh rate; the overlay appears only on real idle
-- 🤖 Auto Mode matches exact app names and ignores background launchers; pauses for 10 min after a manual mode change
-- 📈 GPU card now shows the real GPU temperature (it used to show a fake 0%)
-- 💤 Idle / timer hint texts follow the app language; idle GPU tile fixed
-- 🎵 Fixed wrong artist in music history and the fake 35% progress bar
-- 🎧 Optional Spotify Web API login (album art, real progress/time) and album art in recently played
-- ⚙️ Top processes without `.exe`, full-width card; colored window buttons
-- 🔲 Square-cornered app window (also on Windows 11, where the system would round it); cards and buttons keep their rounded look
-- 🔔 System tray fixed (one icon, proper name/tooltip, left click shows/hides)
-- 🌐 Network speed is now measured per second (it was calculated wrongly)
-- 🧩 App icons in Top Processes
-- ⚡ Performance: no UI freezes from polling, cached disk/sensor reads, shared process scan, polling pauses while hidden/minimized
-- 👑 Premium section removed
-- 🔢 Version numbers in sync (package, Cargo, Tauri, UI)
-- 🗑 Removed: F.R.I.D.A.Y. AI voice assistant (and `run_command` / `kill_process` / `open_url`), Spotify stats window, lyrics card, `image_upscaler.py` launcher
-- 🔄 AI Translator card hidden from the UI (code kept)
+F.R.I.D.A.Y. uses GitHub Actions for automated build workflows.
 
-### v4.1.0 — Cross-Platform
-- 🐧 Full Linux support: Spotify via `playerctl`/D-Bus, power actions via `systemctl`, folder picker via `zenity`/`kdialog`
-- 🍎 Full macOS support: Spotify via AppleScript, power actions via `System Events`, folder picker via `osascript`
-- 🔨 GitHub Actions now builds Windows + macOS (Intel & Apple Silicon) + Linux in parallel
-- 🐛 Image Tools CLI terminal launcher fixed for macOS (Terminal.app) and Linux (auto-detects terminal emulator)
-- 🐛 Process list filter updated for Unix process names
-- 🐛 "Start with Windows" renamed to "Start with system" (cross-platform)
+The repository's configured workflows can be found in:
 
-### v4.0.0 — F.R.I.D.A.Y. (Previous)
-- 🤖 Renamed: JARVIS → F.R.I.D.A.Y. (Female Replacement Intelligent Digital Assistant Youth)
-- 🎙 Real-time voice assistant via OpenAI Realtime API (WebRTC, `gpt-4o-realtime-preview`)
-- 🌀 Animated 72-bar audio ring visualizer reacting to mic volume
-- 🚀 Protocol commands: start / work / gaming / night
-- 🧠 Semantic memory — automatic learning from conversations
-- 📝 Google Meet integration + Obsidian `.md` note template + AI meeting summary
-- 🔄 AI Translator card (replaces System Info card) — 8 languages, auto-debounce
-- ⏱ Timer split into its own standalone card
-- 💤 Idle mode — 15 min inactivity triggers large clock + mini metrics overlay
+```text
+.github/workflows/
+```
 
-### v3.2.0 — Last JARVIS release
-- Language support: English, Turkish, Spanish
-- World Clock, Image Tools, Notes + Timer, Artist themes (Madison / İcardi)
-- OpenAI Realtime API first integration
+Build automation helps maintain consistency across supported desktop environments.
 
-### v3.0.0 — Initial release
-- Full rewrite from Python/PyQt6 to Tauri + React + Rust
-- Spotify integration
-- GitHub Actions CI/CD
+See the [Actions tab](https://github.com/Raldexx/FRIDAY/actions) for workflow executions.
+
+---
+
+## Contributing
+
+Contributions are welcome.
+
+Whether you want to report a bug, suggest an improvement, or contribute code, your input is appreciated.
+
+### Contribution Workflow
+
+1. Fork the repository.
+2. Create a dedicated branch for your changes.
+3. Implement your changes.
+4. Test your implementation.
+5. Submit a Pull Request.
+
+For larger changes, consider opening an issue first to discuss the proposed implementation.
+
+### Reporting Issues
+
+Use [GitHub Issues](https://github.com/Raldexx/FRIDAY/issues) to report bugs or suggest new features.
+
+Please include relevant information such as:
+
+- Operating system and version.
+- Steps to reproduce the issue.
+- Expected behavior.
+- Actual behavior.
+- Relevant logs or screenshots.
+
+---
+
+## Security
+
+Security is an important part of maintaining a reliable desktop application.
+
+Please avoid publishing sensitive information, credentials, or private data in public issues.
+
+For security-related concerns, use the repository's private vulnerability reporting options when available.
+
+---
+
+## License
+
+See the repository's `LICENSE` file for licensing information.
+
+---
+
+## Acknowledgements
+
+F.R.I.D.A.Y. is built on top of several open-source technologies and libraries.
+
+Special thanks to the maintainers and contributors of the tools that make this project possible.
+
+---
+
+<p align="center">
+  <strong>F.R.I.D.A.Y.</strong>
+  <br>
+  A modern desktop companion.
+  <br><br>
+  <a href="https://github.com/Raldexx/FRIDAY">Repository</a>
+  ·
+  <a href="https://github.com/Raldexx/FRIDAY/issues">Issues</a>
+  ·
+  <a href="https://github.com/Raldexx">Developer</a>
+</p>
