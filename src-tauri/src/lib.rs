@@ -1,5 +1,6 @@
 mod active_window;
 mod auto_mode;
+mod engine;
 mod files;
 mod metrics;
 mod process_icon;
@@ -53,6 +54,8 @@ pub fn run() {
             }
             tray.build(app)?;
 
+            engine::start(app.handle().clone());
+
             #[cfg(target_os = "windows")]
             if let Some(win) = app.get_webview_window("main") {
                 square_window_corners(&win);
@@ -60,8 +63,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            metrics::get_system_stats,
-            metrics::get_network_stats,
+            engine::metrics_set_mode,
+            engine::metrics_set_visible,
+            engine::metrics_history,
             metrics::get_processes,
             process_icon::get_process_icon,
             weather::get_weather,

@@ -66,7 +66,7 @@ pub(crate) fn refresh_processes_throttled(st: &mut SysState) {
 
 // ── Response Types ────────────────────────────────────────────────────────────
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct SystemStats {
     pub cpu_percent:  f32,
     pub ram_percent:  f32,
@@ -80,20 +80,29 @@ pub struct SystemStats {
     pub battery:      Option<BatteryInfo>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct BatteryInfo {
     pub percent:  f32,
     pub charging: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct NetworkStats {
-    /// bytes per second since the previous call
+    /// bytes per second since the previous sample
     pub download_bytes: u64,
-    /// bytes per second since the previous call
+    /// bytes per second since the previous sample
     pub upload_bytes:   u64,
     pub total_recv_mb:  f64,
     pub total_sent_mb:  f64,
+}
+
+/// One reading of everything the metrics engine collects.
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix time in milliseconds
+    pub ts_ms: u64,
+    pub stats: SystemStats,
+    pub net:   NetworkStats,
 }
 
 #[derive(Serialize)]
@@ -105,8 +114,15 @@ pub struct ProcessInfo {
     pub exe:         Option<String>,
 }
 
-#[tauri::command(async)]
-pub fn get_system_stats() -> SystemStats {
+pub fn sample_now() -> Sample {
+    let ts_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    Sample { ts_ms, stats: read_system(), net: read_network() }
+}
+
+fn read_system() -> SystemStats {
     with_sys(|st| {
         st.sys.refresh_cpu_usage();
         st.sys.refresh_memory();
@@ -148,8 +164,9 @@ pub fn get_system_stats() -> SystemStats {
     })
 }
 
-#[tauri::command(async)]
-pub fn get_network_stats() -> NetworkStats {
+/// Speeds are measured against the previous call, so only `sample_now` may call this.
+/// A second caller would split the byte counts between the two.
+fn read_network() -> NetworkStats {
     with_sys(|st| {
         st.networks.refresh(true);
         let secs = st.last_net.elapsed().as_secs_f64().max(0.1);

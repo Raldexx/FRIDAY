@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { getStored, setStored } from '@/store/storage';
+import { getStored, setStored, inTauri } from '@/store/storage';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -21,6 +21,13 @@ export interface NetworkStats {
   upload_bytes:   number;
   total_recv_mb:  number;
   total_sent_mb:  number;
+}
+
+/** One reading from the Rust metrics engine (`metrics://sample` event). */
+export interface Sample {
+  ts_ms: number;
+  stats: SystemStats;
+  net:   NetworkStats;
 }
 
 export interface ProcessInfo {
@@ -96,7 +103,9 @@ async function inv<T>(cmd: string, args?: Record<string, unknown>): Promise<T | 
 
 // ── History helper ────────────────────────────────────────────────────────────
 
-function makeHistory(len = 60): number[] { return Array(len).fill(0); }
+const HISTORY_POINTS = 60;
+
+function makeHistory(len = HISTORY_POINTS): number[] { return Array(len).fill(0); }
 
 function pushHistory(hist: number[], val: number): number[] {
   const next = [...hist.slice(1), val];
@@ -120,7 +129,7 @@ export function useSystemData() {
   const [netHist, setNetHist] = useState(makeHistory());
 
   const weatherTs  = useRef(0);
-  const mockTick   = useRef(0);
+  const mockTick_  = useRef(0);
   const sysInfoFetched = useRef(false);
 
   const fastId = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -136,46 +145,61 @@ export function useSystemData() {
     });
   }, []);
 
-  const fastTick = useCallback(async () => {
-    mockTick.current++;
-    const mode = PERF_CONFIG[settings.perfMode];
-    const s = await inv<SystemStats>('get_system_stats');
+  // Rust measures on its own schedule and sends every sample as an event (engine.rs).
+  const perfRef = useRef(settings.perfMode);
+  perfRef.current = settings.perfMode;
 
-    if (s) {
-      setSys(s);
-      setIsDemo(false);
-      setCpuHist(h => pushHistory(h, s.cpu_percent));
-      setRamHist(h => pushHistory(h, s.ram_percent));
-      setGpuHist(h => pushHistory(h, s.gpu_temp ?? 0));
-    } else {
-      const t = mockTick.current;
-      const mockCpu = 25 + Math.sin(t * 0.12) * 18 + Math.random() * 5;
-      const mockRam = 58 + Math.sin(t * 0.07) * 12;
-      const mockGpu = 65 + Math.sin(t * 0.09) * 8;
-      setSys(prev => ({ ...prev, cpu_percent: mockCpu, ram_percent: mockRam, disk_percent: 55, disk_free_gb: 220, uptime_secs: prev.uptime_secs + 1, cpu_temp: 68, gpu_temp: Math.round(mockGpu), ram_used_gb: 9.3, ram_total_gb: 16 }));
-      setIsDemo(true);
-      setCpuHist(h => pushHistory(h, mockCpu));
-      setRamHist(h => pushHistory(h, mockRam));
-      setGpuHist(h => pushHistory(h, mockGpu));
+  const applySample = useCallback((smp: Sample) => {
+    if (document.hidden) return; // nobody is looking; the graphs are refilled on return
+    setSys(smp.stats);
+    setIsDemo(false);
+    setCpuHist(h => pushHistory(h, smp.stats.cpu_percent));
+    setRamHist(h => pushHistory(h, smp.stats.ram_percent));
+    setGpuHist(h => pushHistory(h, smp.stats.gpu_temp ?? 0));
+    if (PERF_CONFIG[perfRef.current].net) {
+      const dl = smp.net.download_bytes / 1024;
+      setNet({ dlSpeed: dl, ulSpeed: smp.net.upload_bytes / 1024, totalRecvMb: smp.net.total_recv_mb, totalSentMb: smp.net.total_sent_mb, download_bytes: smp.net.download_bytes, upload_bytes: smp.net.upload_bytes });
+      setNetHist(h => pushHistory(h, dl));
     }
+  }, []);
 
-    if (mode.net) {
-      const n = await inv<NetworkStats>('get_network_stats');
-      if (n) {
-        // Rust sends bytes per second since the previous call
-        const dl = n.download_bytes / 1024;
-        const ul = n.upload_bytes   / 1024;
-        setNet({ dlSpeed: dl, ulSpeed: ul, totalRecvMb: n.total_recv_mb, totalSentMb: n.total_sent_mb, download_bytes: n.download_bytes, upload_bytes: n.upload_bytes });
-        setNetHist(h => pushHistory(h, dl));
-      }
+  /** Fills the graphs from what Rust has kept, so they are never empty after a restart or restore. */
+  const loadHistory = useCallback(async () => {
+    const hist = await inv<Sample[]>('metrics_history', { count: HISTORY_POINTS });
+    if (!hist || hist.length === 0) return;
+    const pad = (vals: number[]) => [...Array(Math.max(0, HISTORY_POINTS - vals.length)).fill(0), ...vals.slice(-HISTORY_POINTS)];
+    const last = hist[hist.length - 1];
+    setSys(last.stats);
+    setIsDemo(false);
+    setCpuHist(pad(hist.map(h => h.stats.cpu_percent)));
+    setRamHist(pad(hist.map(h => h.stats.ram_percent)));
+    setGpuHist(pad(hist.map(h => h.stats.gpu_temp ?? 0)));
+    if (PERF_CONFIG[perfRef.current].net) {
+      setNet({ dlSpeed: last.net.download_bytes / 1024, ulSpeed: last.net.upload_bytes / 1024, totalRecvMb: last.net.total_recv_mb, totalSentMb: last.net.total_sent_mb, download_bytes: last.net.download_bytes, upload_bytes: last.net.upload_bytes });
+      setNetHist(pad(hist.map(h => h.net.download_bytes / 1024)));
     } else {
-      if (!s) {
-        const dl = Math.abs(Math.sin(mockTick.current * 0.2)) * 300;
-        setNet(prev => ({ ...prev, dlSpeed: dl, ulSpeed: dl * 0.1 }));
-        setNetHist(h => pushHistory(h, dl));
-      }
+      setNetHist(makeHistory());
     }
-  }, [settings.perfMode]);
+  }, []);
+
+  // Only used in a plain browser (npm run dev), where there is no Rust side to ask.
+  const mockTick = useCallback(() => {
+    mockTick_.current++;
+    const t = mockTick_.current;
+    const mockCpu = 25 + Math.sin(t * 0.12) * 18 + Math.random() * 5;
+    const mockRam = 58 + Math.sin(t * 0.07) * 12;
+    const mockGpu = 65 + Math.sin(t * 0.09) * 8;
+    setSys(prev => ({ ...prev, cpu_percent: mockCpu, ram_percent: mockRam, disk_percent: 55, disk_free_gb: 220, uptime_secs: prev.uptime_secs + 1, cpu_temp: 68, gpu_temp: Math.round(mockGpu), ram_used_gb: 9.3, ram_total_gb: 16 }));
+    setIsDemo(true);
+    setCpuHist(h => pushHistory(h, mockCpu));
+    setRamHist(h => pushHistory(h, mockRam));
+    setGpuHist(h => pushHistory(h, mockGpu));
+    if (!PERF_CONFIG[perfRef.current].net) {
+      const dl = Math.abs(Math.sin(t * 0.2)) * 300;
+      setNet(prev => ({ ...prev, dlSpeed: dl, ulSpeed: dl * 0.1 }));
+      setNetHist(h => pushHistory(h, dl));
+    }
+  }, []);
 
   const slowTick = useCallback(async () => {
     const mode = PERF_CONFIG[settings.perfMode];
@@ -208,11 +232,33 @@ export function useSystemData() {
     if (fastId.current) clearInterval(fastId.current);
     if (slowId.current) clearInterval(slowId.current);
     const mode = PERF_CONFIG[settings.perfMode];
-    fastTick();
     slowTick();
-    fastId.current = setInterval(fastTick, mode.interval);
     slowId.current = setInterval(slowTick, mode.slowInterval);
-  }, [settings.perfMode, fastTick, slowTick]);
+    if (!inTauri()) {
+      mockTick();
+      fastId.current = setInterval(mockTick, mode.interval);
+    }
+  }, [settings.perfMode, slowTick, mockTick]);
+
+  // Tell Rust which mode is active, so it samples at the right rate.
+  useEffect(() => {
+    inv('metrics_set_mode', { mode: settings.perfMode });
+  }, [settings.perfMode]);
+
+  // Listen to the sampler for as long as the app is open.
+  useEffect(() => {
+    if (!inTauri()) return;
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    (async () => {
+      const { listen } = await import('@tauri-apps/api/event');
+      const stop = await listen<Sample>('metrics://sample', e => applySample(e.payload));
+      if (disposed) { stop(); return; }
+      unlisten = stop;
+      loadHistory();
+    })();
+    return () => { disposed = true; unlisten?.(); };
+  }, [applySample, loadHistory]);
 
   // ── Auto-detection of performance mode ──────────────────────────────────────
   const autoModeDetectionId = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -257,13 +303,16 @@ export function useSystemData() {
 
   useEffect(() => {
     startPolling();
-    // No point measuring things nobody can see: pause while hidden / minimized, resume right away
+    // No point updating things nobody can see: pause while hidden / minimized, resume right away.
+    // Rust is told too, so it can slow its own sampling down while the window is hidden.
     const onVisibility = () => {
+      inv('metrics_set_visible', { visible: !document.hidden });
       if (document.hidden) {
         if (fastId.current) clearInterval(fastId.current);
         if (slowId.current) clearInterval(slowId.current);
       } else {
         startPolling();
+        loadHistory();
       }
     };
     document.addEventListener('visibilitychange', onVisibility);

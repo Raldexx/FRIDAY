@@ -25,7 +25,7 @@ const queue: Record<Name, Promise<void>> = {
 // so data is never split between the two places.
 const fileBacked: Partial<Record<Name, boolean>> = {};
 
-const inTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+export const inTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 function parseJson(raw: string | null): unknown {
   if (!raw) return undefined;
