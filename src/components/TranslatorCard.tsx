@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import { cn } from '@/lib/utils';
+import { getSecret } from '@/store/storage';
 
 interface ThemeConfig {
   accent: string;
@@ -34,7 +35,7 @@ export function TranslatorCard({ tc, apiKey }: TranslatorCardProps) {
   const [showAllLangs, setShowAllLangs] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const localKey = localStorage.getItem('friday_openai_key') || apiKey;
+  const localKey = getSecret('openai_key') || apiKey;
 
   const translate = useCallback(async (text: string) => {
     if (!text.trim() || !localKey) {

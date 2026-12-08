@@ -350,6 +350,7 @@ FRIDAY/
 │   ├── i18n/
 │   ├── lib/
 │   ├── store/
+│   │   ├── storage.ts
 │   │   └── system.ts
 │   │
 │   ├── assets/
@@ -364,6 +365,7 @@ FRIDAY/
 │   │   ├── process_icon.rs
 │   │   ├── spotify.rs
 │   │   ├── spotify_api.rs
+│   │   ├── storage.rs
 │   │   ├── system_info.rs
 │   │   ├── system_actions.rs
 │   │   ├── files.rs

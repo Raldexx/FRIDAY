@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { getStored, setStored } from '@/store/storage';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -61,8 +62,6 @@ export const PERF_CONFIG = {
 
 // ── Settings persistence ──────────────────────────────────────────────────────
 
-const SETTINGS_KEY = 'friday_settings_v1';
-
 export interface Settings {
   darkTheme:        boolean;
   alwaysOnTop:      boolean;
@@ -77,13 +76,13 @@ export interface Settings {
 }
 
 export function loadSettings(): Settings {
-  try { return { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
+  try { return { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, ...getStored<Partial<Settings>>('settings', {}) }; }
   catch { return { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false }; }
 }
 
 export function saveSettings(s: Partial<Settings>) {
   const cur = loadSettings();
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...cur, ...s }));
+  setStored('settings', { ...cur, ...s });
 }
 
 // ── Invoke helper ─────────────────────────────────────────────────────────────

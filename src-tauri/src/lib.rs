@@ -5,6 +5,7 @@ mod metrics;
 mod process_icon;
 mod spotify;
 mod spotify_api;
+mod storage;
 mod system_actions;
 mod system_info;
 mod weather;
@@ -64,6 +65,8 @@ pub fn run() {
             metrics::get_processes,
             process_icon::get_process_icon,
             weather::get_weather,
+            storage::storage_load,
+            storage::storage_save,
             spotify::get_spotify,
             spotify::get_spotify_api,
             spotify::spotify_login,

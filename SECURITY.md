@@ -43,7 +43,7 @@ JARVIS collects **no personal data** and makes **no telemetry calls**.
 | Network speed | Local display only |
 | Spotify track info | Read from Windows window title, displayed locally, never transmitted |
 | Weather | Fetched from [wttr.in](https://wttr.in) — your IP is sent to wttr.in as part of the HTTP request. No other data is sent. |
-| App config / daily stats | Stored in `localStorage` inside the WebView2 sandbox — local only |
+| App config / notes | Stored as JSON files in the app data folder (`settings.json`, `notes.json`, `secrets.json`) — local only |
 
 ---
 
