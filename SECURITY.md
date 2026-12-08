@@ -84,7 +84,7 @@ The Spotify detection feature uses `unsafe` Rust to call Windows API functions (
 
 - Runs with the **same privileges as the user** who launched JARVIS (no elevation)
 - Only reads window titles — it does not inject code or modify other processes
-- Is isolated to `src-tauri/src/commands.rs` in the `find_spotify_title()` function
+- Is isolated to `src-tauri/src/spotify.rs` in the `find_spotify_title()` function
 
 This is a known architectural limitation. A future version may replace this with a safer alternative (e.g. Windows Accessibility API or a dedicated COM interface).
 

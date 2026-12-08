@@ -5,7 +5,7 @@
 //! the tokens are kept in `<app data dir>/spotify_auth.json`.
 //!
 //! This file has no `tauri` imports on purpose, so it can be unit-tested alone.
-//! The `#[tauri::command]` wrappers live in `commands.rs`.
+//! The `#[tauri::command]` wrappers live in `spotify.rs`.
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use rand::RngCore;

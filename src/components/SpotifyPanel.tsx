@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
-import type { SpotifyInfo, I18n } from '@/store/system';
+import type { SpotifyInfo } from '@/store/system';
+import type { I18n } from '@/i18n';
 
 interface TC { cardBg:string; cardBorder:string; textPrimary:string; textMuted:string; accent:string; sparkline:string; nowPlayingColor:string; }
 interface SpotifyPanelProps {

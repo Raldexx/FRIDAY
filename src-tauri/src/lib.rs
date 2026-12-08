@@ -1,5 +1,13 @@
-mod commands;
+mod active_window;
+mod auto_mode;
+mod files;
+mod metrics;
+mod process_icon;
+mod spotify;
 mod spotify_api;
+mod system_actions;
+mod system_info;
+mod weather;
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -51,23 +59,23 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            commands::get_system_stats,
-            commands::get_network_stats,
-            commands::get_processes,
-            commands::get_process_icon,
-            commands::get_weather,
-            commands::get_spotify,
-            commands::get_spotify_api,
-            commands::spotify_login,
-            commands::spotify_logout,
-            commands::spotify_status,
-            commands::get_system_info,
-            commands::system_action,
-            commands::open_folder_picker,
-            commands::sort_files,
-            commands::get_active_window,
-            commands::get_running_apps,
-            commands::detect_auto_performance_mode,
+            metrics::get_system_stats,
+            metrics::get_network_stats,
+            metrics::get_processes,
+            process_icon::get_process_icon,
+            weather::get_weather,
+            spotify::get_spotify,
+            spotify::get_spotify_api,
+            spotify::spotify_login,
+            spotify::spotify_logout,
+            spotify::spotify_status,
+            system_info::get_system_info,
+            system_actions::system_action,
+            files::open_folder_picker,
+            files::sort_files,
+            active_window::get_active_window,
+            auto_mode::get_running_apps,
+            auto_mode::detect_auto_performance_mode,
         ])
         .run(tauri::generate_context!())
         .expect("error running F.R.I.D.A.Y.");

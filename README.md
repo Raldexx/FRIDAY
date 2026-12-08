@@ -338,12 +338,17 @@ FRIDAY/
 │
 ├── src/
 │   ├── components/
+│   │   ├── modals/
 │   │   ├── ui/
+│   │   ├── ArtistBackground.tsx
 │   │   ├── MetricCard.tsx
 │   │   ├── ChartModal.tsx
 │   │   ├── SpotifyPanel.tsx
 │   │   └── TranslatorCard.tsx
 │   │
+│   ├── hooks/
+│   ├── i18n/
+│   ├── lib/
 │   ├── store/
 │   │   └── system.ts
 │   │
@@ -355,7 +360,16 @@ FRIDAY/
 │   ├── src/
 │   │   ├── main.rs
 │   │   ├── lib.rs
-│   │   └── commands.rs
+│   │   ├── metrics.rs
+│   │   ├── process_icon.rs
+│   │   ├── spotify.rs
+│   │   ├── spotify_api.rs
+│   │   ├── system_info.rs
+│   │   ├── system_actions.rs
+│   │   ├── files.rs
+│   │   ├── active_window.rs
+│   │   ├── auto_mode.rs
+│   │   └── weather.rs
 │   │
 │   ├── capabilities/
 │   ├── icons/
