@@ -1,4 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
+import { inTauri } from '@/lib/tauri';
+import { logError } from '@/lib/log';
 
 // User data (settings, notes, secrets). In the desktop app it is kept in JSON files by
 // the Rust side. In a plain browser (`npm run dev`) there is no Rust side, so the same
@@ -24,8 +26,6 @@ const queue: Record<Name, Promise<void>> = {
 // A name is file-backed once Rust has confirmed it. Anything else keeps using localStorage,
 // so data is never split between the two places.
 const fileBacked: Partial<Record<Name, boolean>> = {};
-
-export const inTauri = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 function parseJson(raw: string | null): unknown {
   if (!raw) return undefined;
@@ -63,7 +63,7 @@ export async function initStorage(): Promise<void> {
   try {
     snap = await invoke<Snapshot>('storage_load');
   } catch (e) {
-    console.error('storage: data files not usable, using localStorage instead', e);
+    logError('storage: data files not usable, using localStorage instead', e);
     fallBackToLocalStorage();
     return;
   }
@@ -85,7 +85,7 @@ export async function initStorage(): Promise<void> {
       fileBacked[name] = true;
       removeLegacy(name);
     } catch (e) {
-      console.error(`storage: could not move ${name} to the data folder, keeping it in localStorage`, e);
+      logError(`storage: could not move ${name} to the data folder, keeping it in localStorage`, e);
       cache[name] = old;
     }
   }
@@ -104,7 +104,7 @@ export function setStored(name: 'settings' | 'notes', value: unknown): void {
   }
   queue[name] = queue[name]
     .then(() => invoke<void>('storage_save', { name, data: value }))
-    .catch(e => console.error(`storage: could not save ${name}`, e));
+    .catch(e => logError(`storage: could not save ${name}`, e));
 }
 
 export function getSecret(key: string): string | undefined {

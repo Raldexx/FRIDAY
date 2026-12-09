@@ -1,7 +1,15 @@
+use crate::error::AppError;
+
 // ── Folder Picker ─────────────────────────────────────────────────────────────
 
 #[tauri::command(async)]
-pub fn open_folder_picker() -> Result<String, String> {
+pub fn open_folder_picker() -> Result<String, AppError> {
+    folder_picker().map_err(|e| {
+        if e == "cancelled" { AppError::cancelled() } else { AppError::io(e).logged("open_folder_picker") }
+    })
+}
+
+fn folder_picker() -> Result<String, String> {
     #[cfg(target_os = "windows")]
     {
         let out = std::process::Command::new("powershell")
@@ -51,7 +59,11 @@ pub fn open_folder_picker() -> Result<String, String> {
 // ── File Sorter ───────────────────────────────────────────────────────────────
 
 #[tauri::command(async)]
-pub fn sort_files(folder: String, output: String, mode: String) -> Result<String, String> {
+pub fn sort_files(folder: String, output: String, mode: String) -> Result<String, AppError> {
+    sort_files_in(folder, output, mode).map_err(|e| AppError::io(e).logged("sort_files"))
+}
+
+fn sort_files_in(folder: String, output: String, mode: String) -> Result<String, String> {
     use std::fs;
     use std::collections::HashMap;
 

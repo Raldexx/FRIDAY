@@ -3,6 +3,7 @@
 //! a `metrics://sample` event. Other modules read from here instead of measuring
 //! on their own.
 
+use crate::error::AppError;
 use crate::metrics::{sample_now, Sample};
 use std::collections::VecDeque;
 use std::sync::{Condvar, Mutex};
@@ -152,15 +153,16 @@ pub fn start(app: tauri::AppHandle) {
         }
     });
     if let Err(e) = spawned {
-        eprintln!("metrics engine could not start: {e}");
+        crate::applog::error("engine", &format!("metrics engine could not start: {e}"));
     }
 }
 
 // ── Commands ──────────────────────────────────────────────────────────────────
 
 #[tauri::command]
-pub fn metrics_set_mode(mode: String) -> Result<(), String> {
-    PACER.set_mode(Mode::parse(&mode)?);
+pub fn metrics_set_mode(mode: String) -> Result<(), AppError> {
+    let mode = Mode::parse(&mode).map_err(|e| AppError::invalid(e).logged("metrics_set_mode"))?;
+    PACER.set_mode(mode);
     Ok(())
 }
 

@@ -361,7 +361,9 @@ FRIDAY/
 │   ├── src/
 │   │   ├── main.rs
 │   │   ├── lib.rs
+│   │   ├── applog.rs
 │   │   ├── engine.rs
+│   │   ├── error.rs
 │   │   ├── metrics.rs
 │   │   ├── process_icon.rs
 │   │   ├── spotify.rs
@@ -461,6 +463,8 @@ Please include relevant information such as:
 - Expected behavior.
 - Actual behavior.
 - Relevant logs or screenshots.
+
+The app keeps a small log of errors at `%APPDATA%\com.raldexx.friday\logs\friday.log` (older entries in `friday.log.1` and `friday.log.2`). It is capped at about 1.5 MB in total and never contains your notes, settings or keys. Attaching it to an issue helps a lot.
 
 ---
 

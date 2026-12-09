@@ -1,7 +1,9 @@
+use crate::error::AppError;
+
 // ── System Actions ────────────────────────────────────────────────────────────
 
 #[tauri::command(async)]
-pub fn system_action(action: String) -> Result<(), String> {
+pub fn system_action(action: String) -> Result<(), AppError> {
     match action.as_str() {
         "restart" => {
             #[cfg(target_os = "windows")]
@@ -41,7 +43,7 @@ pub fn system_action(action: String) -> Result<(), String> {
                 if std::process::Command::new(tm).spawn().is_ok() { break; }
             }
         }
-        _ => return Err(format!("Unknown action: {action}")),
+        _ => return Err(AppError::invalid(format!("Unknown action: {action}")).logged("system_action")),
     }
     Ok(())
 }

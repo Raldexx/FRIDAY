@@ -5,6 +5,7 @@
 //! can tell which layout it is reading and migrate it. The `Store` type below has no
 //! `tauri` imports on purpose, so it can be unit-tested on its own.
 
+use crate::error::AppError;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::fs;
@@ -94,7 +95,11 @@ impl Store {
             .map(|d| d.as_secs())
             .unwrap_or(0);
         let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("data");
-        let _ = fs::rename(path, self.dir.join(format!("{stem}.corrupt-{stamp}.json")));
+        let kept = format!("{stem}.corrupt-{stamp}.json");
+        match fs::rename(path, self.dir.join(&kept)) {
+            Ok(()) => crate::applog::warn("storage", &format!("{stem}.json could not be read and was moved to {kept}")),
+            Err(e) => crate::applog::error("storage", &format!("{stem}.json could not be read and could not be moved aside: {e}")),
+        }
     }
 }
 
@@ -122,8 +127,12 @@ pub struct Snapshot {
 
 /// Everything the app needs at start-up, in one call.
 #[tauri::command(async)]
-pub fn storage_load(app: tauri::AppHandle) -> Result<Snapshot, String> {
-    let store = store(&app)?;
+pub fn storage_load(app: tauri::AppHandle) -> Result<Snapshot, AppError> {
+    load_all(&app).map_err(|e| AppError::io(e).logged("storage_load"))
+}
+
+fn load_all(app: &tauri::AppHandle) -> Result<Snapshot, String> {
+    let store = store(app)?;
     let _guard = WRITE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     Ok(Snapshot {
         settings: store.read("settings")?,
@@ -133,10 +142,14 @@ pub fn storage_load(app: tauri::AppHandle) -> Result<Snapshot, String> {
 }
 
 #[tauri::command(async)]
-pub fn storage_save(app: tauri::AppHandle, name: String, data: Value) -> Result<(), String> {
-    let store = store(&app)?;
+pub fn storage_save(app: tauri::AppHandle, name: String, data: Value) -> Result<(), AppError> {
+    save_one(&app, &name, &data).map_err(|e| AppError::io(e).logged("storage_save"))
+}
+
+fn save_one(app: &tauri::AppHandle, name: &str, data: &Value) -> Result<(), String> {
+    let store = store(app)?;
     let _guard = WRITE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    store.write(&name, &data)
+    store.write(name, data)
 }
 
 #[cfg(test)]

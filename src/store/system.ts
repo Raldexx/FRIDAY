@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { getStored, setStored, inTauri } from '@/store/storage';
+import { getStored, setStored } from '@/store/storage';
+import { inTauri } from '@/lib/tauri';
+import { logErrorOnce } from '@/lib/log';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -98,7 +100,11 @@ async function inv<T>(cmd: string, args?: Record<string, unknown>): Promise<T | 
   try {
     const { invoke } = await import('@tauri-apps/api/core');
     return await invoke<T>(cmd, args);
-  } catch { return null; }
+  } catch (e) {
+    // In a browser there is no Rust side, so a failure is expected there.
+    if (inTauri()) logErrorOnce(`invoke:${cmd}`, `command ${cmd} failed`, e);
+    return null;
+  }
 }
 
 // ── History helper ────────────────────────────────────────────────────────────

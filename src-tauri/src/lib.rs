@@ -1,6 +1,8 @@
 mod active_window;
+mod applog;
 mod auto_mode;
 mod engine;
+mod error;
 mod files;
 mod metrics;
 mod process_icon;
@@ -21,6 +23,10 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .setup(|app| {
+            if let Ok(dir) = app.path().app_data_dir() {
+                applog::init(dir.join("logs"));
+            }
+
             let show = MenuItem::with_id(app, "show", "Show / Hide", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit F.R.I.D.A.Y.", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
@@ -63,6 +69,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            applog::log_from_ui,
             engine::metrics_set_mode,
             engine::metrics_set_visible,
             engine::metrics_history,

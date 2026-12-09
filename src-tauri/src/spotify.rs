@@ -1,3 +1,4 @@
+use crate::error::AppError;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -37,19 +38,22 @@ fn spotify_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
 }
 
 #[tauri::command]
-pub async fn spotify_login(app: tauri::AppHandle, client_id: String) -> Result<(), String> {
-    crate::spotify_api::login(&spotify_dir(&app)?, &client_id).await
+pub async fn spotify_login(app: tauri::AppHandle, client_id: String) -> Result<(), AppError> {
+    let dir = spotify_dir(&app).map_err(|e| AppError::io(e).logged("spotify_login"))?;
+    crate::spotify_api::login(&dir, &client_id).await.map_err(|e| AppError::failed(e).logged("spotify_login"))
 }
 
 #[tauri::command(async)]
-pub fn spotify_logout(app: tauri::AppHandle) -> Result<(), String> {
-    crate::spotify_api::logout(&spotify_dir(&app)?);
+pub fn spotify_logout(app: tauri::AppHandle) -> Result<(), AppError> {
+    let dir = spotify_dir(&app).map_err(|e| AppError::io(e).logged("spotify_logout"))?;
+    crate::spotify_api::logout(&dir);
     Ok(())
 }
 
 #[tauri::command(async)]
-pub fn spotify_status(app: tauri::AppHandle) -> Result<crate::spotify_api::Status, String> {
-    Ok(crate::spotify_api::status(&spotify_dir(&app)?))
+pub fn spotify_status(app: tauri::AppHandle) -> Result<crate::spotify_api::Status, AppError> {
+    let dir = spotify_dir(&app).map_err(|e| AppError::io(e).logged("spotify_status"))?;
+    Ok(crate::spotify_api::status(&dir))
 }
 
 /// None = not connected (or API error) -> frontend falls back to get_spotify.
