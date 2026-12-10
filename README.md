@@ -334,6 +334,7 @@ FRIDAY/
 │
 ├── .github/
 │   └── workflows/
+│       ├── ci.yml
 │       └── build.yml
 │
 ├── src/
@@ -383,6 +384,7 @@ FRIDAY/
 │
 ├── package.json
 ├── vite.config.ts
+├── vitest.config.ts
 └── README.md
 ```
 
@@ -418,19 +420,31 @@ The frontend communicates with native Rust functionality through Tauri commands 
 
 This separation keeps interface logic and system-level operations independent.
 
+### Tests
+
+```bash
+npm test                      # frontend tests (Vitest)
+cd src-tauri && cargo test    # backend tests
+```
+
+Frontend tests sit next to the code they cover (`*.test.ts`) and run without a browser or the Tauri runtime. They cover the helper functions, the log throttling, and the storage layer, including the one-time move of old `localStorage` data into the data files.
+
+Backend tests cover, among others, the metrics engine, the data files, the log file, the error type and the Spotify login. Code that only exists on Windows (`#[cfg(windows)]`) is compiled by the Windows job in CI, but it is not covered by tests yet.
+
 ---
 
 ## Continuous Integration
 
-F.R.I.D.A.Y. uses GitHub Actions for automated build workflows.
-
-The repository's configured workflows can be found in:
+F.R.I.D.A.Y. uses GitHub Actions. The workflows live in:
 
 ```text
 .github/workflows/
 ```
 
-Build automation helps maintain consistency across supported desktop environments.
+| Workflow | Runs on | What it does |
+|---|---|---|
+| `ci.yml` | every push and pull request to `main` | Frontend: runs the tests and the production build. Backend: runs the Rust tests on Linux, and compiles the Rust code on Windows so the Windows-only code is checked too. |
+| `build.yml` | tags starting with `v`, or manually | Builds the installers and publishes the GitHub Release. |
 
 See the [Actions tab](https://github.com/Raldexx/FRIDAY/actions) for workflow executions.
 

@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { cn, colorForPct, fmtSpeed, fmtTemp, fmtUptime } from '@/lib/utils';
+
+describe('fmtSpeed', () => {
+  it('stays in KB/s below 1 MB/s', () => {
+    expect(fmtSpeed(0)).toBe('0 KB/s');
+    expect(fmtSpeed(512)).toBe('512 KB/s');
+    expect(fmtSpeed(1023)).toBe('1023 KB/s');
+  });
+
+  it('switches to MB/s from 1024 KB/s', () => {
+    expect(fmtSpeed(1024)).toBe('1.0 MB/s');
+    expect(fmtSpeed(1536)).toBe('1.5 MB/s');
+  });
+});
+
+describe('fmtTemp', () => {
+  it('shows N/A when the sensor cannot be read', () => {
+    expect(fmtTemp(null)).toBe('N/A');
+  });
+
+  it('rounds to whole degrees and keeps a real 0', () => {
+    expect(fmtTemp(36.6)).toBe('37°C');
+    expect(fmtTemp(0)).toBe('0°C');
+  });
+});
+
+describe('fmtUptime', () => {
+  it('splits seconds into hours and minutes', () => {
+    expect(fmtUptime(0)).toBe('0h 0m');
+    expect(fmtUptime(59)).toBe('0h 0m');
+    expect(fmtUptime(3661)).toBe('1h 1m');
+    expect(fmtUptime(90000)).toBe('25h 0m');
+  });
+});
+
+describe('colorForPct', () => {
+  it('uses no special color up to 65%', () => {
+    expect(colorForPct(0)).toBe('');
+    expect(colorForPct(65)).toBe('');
+  });
+
+  it('turns amber above 65% and red above 85%', () => {
+    expect(colorForPct(66)).toBe('#f59e0b');
+    expect(colorForPct(85)).toBe('#f59e0b');
+    expect(colorForPct(86)).toBe('#ef4444');
+  });
+});
+
+describe('cn', () => {
+  it('lets the later Tailwind class win', () => {
+    expect(cn('p-2', 'p-4')).toBe('p-4');
+  });
+
+  it('skips falsy values', () => {
+    expect(cn('a', false, null, undefined, 'b')).toBe('a b');
+  });
+});

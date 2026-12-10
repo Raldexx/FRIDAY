@@ -73,7 +73,18 @@ export const es: I18n = {
   photoRotationLabel: 'Rotación de foto',
   changelogEntries: [
     {
-      ver: 'v4.2.0', date: 'Actual — Versión de correcciones',
+      ver: 'v4.3.0', date: 'Actual — Versión de base',
+      items: [
+        { type: 'imp', text: '🧱 Versión de base: sin funciones nuevas — el código se reorganizó en módulos para poder añadir las próximas funciones con seguridad' },
+        { type: 'imp', text: '📈 Un único bucle de medición en Rust alimenta ahora todas las gráficas; al abrir la ventana ya están llenas y no se redibuja nada mientras está oculta' },
+        { type: 'imp', text: '💾 Los ajustes y las notas se guardan como archivos en la carpeta de datos de la app; tus datos antiguos se mueven solos en el primer inicio' },
+        { type: 'add', text: '📝 Archivo de registro (logs/friday.log en la carpeta de datos) con rotación automática para poder rastrear problemas' },
+        { type: 'imp', text: '🔒 Seguridad más estricta: política de seguridad de contenido activada y permisos sin uso eliminados' },
+        { type: 'imp', text: '✅ Pruebas automáticas y comprobación de compilación en Windows para cada cambio' },
+      ],
+    },
+    {
+      ver: 'v4.2.0', date: 'Versión de correcciones',
       items: [
         { type: 'fix', text: '🌿 El modo Eco ya no cubre la pantalla: solo reduce la frecuencia de actualización; la capa aparece únicamente en inactividad real' },
         { type: 'fix', text: '🤖 El Modo Auto ya no cambia a Eco por lanzadores en segundo plano (Steam, OBS…): compara el nombre exacto de la app y se pausa 10 min tras elegir un modo manualmente' },

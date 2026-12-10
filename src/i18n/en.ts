@@ -73,7 +73,18 @@ export const en: I18n = {
   photoRotationLabel: 'Photo Rotation',
   changelogEntries: [
     {
-      ver: 'v4.2.0', date: 'Current — Bug-fix release',
+      ver: 'v4.3.0', date: 'Current — Foundation release',
+      items: [
+        { type: 'imp', text: '🧱 Foundation release: no new features — the code was reorganized into modules so the next features can be built safely' },
+        { type: 'imp', text: '📈 One measuring loop in Rust now feeds every chart; charts are already filled when the window opens, and nothing is redrawn while the window is hidden' },
+        { type: 'imp', text: '💾 Settings and notes are saved as files in the app data folder; your old data is moved over automatically on first start' },
+        { type: 'add', text: '📝 Log file (logs/friday.log in the app data folder) with automatic rotation, so problems can be traced' },
+        { type: 'imp', text: '🔒 Stricter security: content security policy turned on and unused permissions removed' },
+        { type: 'imp', text: '✅ Automated tests and a Windows build check for every change' },
+      ],
+    },
+    {
+      ver: 'v4.2.0', date: 'Bug-fix release',
       items: [
         { type: 'fix', text: '🌿 Eco mode no longer covers the screen — it only lowers the refresh rate; the overlay now appears only on real idle' },
         { type: 'fix', text: '🤖 Auto Mode no longer jumps to Eco because of background launchers (Steam, OBS…): it matches exact app names and pauses for 10 min after you pick a mode yourself' },

@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run tests
+        run: npm test
+
       - name: Build frontend
         run: npm run build
 
@@ -57,6 +60,27 @@ jobs:
             patchelf \
             libgtk-3-dev \
             pkg-config
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Run Rust tests
+        working-directory: src-tauri
+        run: cargo test
+
+  # The app is Windows-only. The Linux job above never compiles the #[cfg(windows)] code
+  # (tray, process icons, active window, Spotify window title), so compile it here.
+  backend-windows:
+    name: Rust Windows check
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable

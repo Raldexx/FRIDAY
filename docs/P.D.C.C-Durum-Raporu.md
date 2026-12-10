@@ -1,6 +1,6 @@
 # P.D.C.C. (FRIDAY) — Durum Raporu
 
-> Tarih: 10 Aralık 2026 · Mevcut sürüm: 4.2.0 → hedef: 4.3 (Foundation) → 5.0 (P.D.C.C.)
+> Tarih: 11 Aralık 2026 · Mevcut sürüm: 4.2.0 → hedef: 4.3 (Foundation) → 5.0 (P.D.C.C.)
 
 Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada ne olduğunu tek yerde toplar.
 **+** işareti artı yönleri, **−** işareti eksik veya riskli yönleri gösterir.
@@ -9,7 +9,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 
 ## 1. Kısa özet
 
-- 4.3 "Foundation" sürümü yedi adımdan oluşuyor. **Altısı teslim edildi**, yedincisi bekliyor.
+- 4.3 "Foundation" sürümü yedi adımdan oluşuyor. **Yedisi de teslim edildi.** Geriye senin Windows testin kaldı.
 - 4.3'te yeni özellik yok. Amaç: kodu toparlamak, ölçümü Rust'a taşımak, veriyi güvenli saklamak, hata ve log düzenini kurmak, güvenliği sıkılaştırmak.
 - **Hiçbir şey henüz Windows'ta çalıştırılmadı.** Tüm doğrulama Linux sunucusunda yapıldı (derleme, birim testler, sahte Tauri ile arayüz testleri, headless Chromium). Gerçek test en sonda senin makinende yapılacak.
 
@@ -21,7 +21,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 | 4 | Metrics Engine | Teslim edildi (`step4.zip`) |
 | 5 | Hata türü ve log dosyası | Teslim edildi (`step5.zip`) |
 | 6 | Güvenlik (CSP, izinler) | Teslim edildi (`step6.zip`) |
-| 7 | Test altyapısı, CI, MD ve changelog | Bekliyor |
+| 7 | Test altyapısı, CI, MD ve changelog | Teslim edildi (`step7.zip`) |
 
 ---
 
@@ -75,12 +75,24 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **−** `tauri-plugin-shell` hâlâ `Cargo.toml` ve `package.json`'da duruyor (kullanılmıyor). Elle silmek temizlik olur.
 - **+** `src/vite-env.d.ts` eklendi (TypeScript'in `import.meta.env`'i tanıması için).
 
+### Adım 7 — Test, CI, doküman
+- **+** Arayüz test aracı olarak Vitest eklendi (`npm test`). 25 test: yardımcı fonksiyonlar, log tekrar sınırı, depolama katmanı. Depolama testleri eski `localStorage` verisinin taşınmasını kapsıyor: yazma onaylanmadan eski kayıt silinmiyor, yazma başarısız olursa veri `localStorage`'da kalıyor, aynı isme yazılanlar sırayla gidiyor.
+- **+** Testlerin gerçekten bir şey yakaladığını kontrol ettim: depolama kodunu bilerek bozdum (eski kaydı onaydan önce silmek, yazma sırasını kaldırmak), ilgili testler kırmızıya döndü.
+- **+** `ci.yml` genişledi: arayüz testi, Rust testi (Linux) ve yeni bir **Windows derleme kontrolü**. Proje yalnızca Windows için olduğu halde eski CI hiç Windows'ta derlemiyordu, yani `#[cfg(windows)]` kodu (tray, ikon çıkarma, aktif pencere, Spotify başlığı) hiç derlenmiyordu.
+- **+** README'nin "Continuous Integration" bölümü gerçek iş akışlarını anlatıyor, "Tests" bölümü eklendi.
+- **+** Uygulama içi changelog'a v4.3.0 girişi eklendi (EN / TR / ES).
+- **−** Sürüm numarası hâlâ 4.2.0 (`package.json`, `Cargo.toml`, `tauri.conf.json`). Changelog 4.3.0 diyor ama numarayı yayın zamanı senin yükseltmen gerekiyor.
+- **−** Windows CI işinin ilk çalışmasında, adım 2'de taşınan ama hiç derlenmemiş Windows kodundan hata çıkabilir. Bu beklenen bir şey, işin amacı da bu.
+- **−** Rust testleri Windows'ta çalıştırılmıyor, yalnızca Linux'ta. Tauri bağımlılığı olan test programları Windows'ta bazen başlamıyor, bu yüzden Windows tarafında sadece derleme kontrolü var.
+- **−** Performans hedeflerinin gerçek rakamları hâlâ yok, bunu ancak Windows'ta sen ölçebilirsin.
+- **−** `src-tauri/src/commands.rs` (797 satır) adım 2'den kalan eski dosya. `lib.rs` onu kullanmıyor, kod ölü. Silinmeli (`git rm src-tauri/src/commands.rs`), zip dosya silemediği için elle.
+
 ---
 
 ## 3. Projenin genel artıları (+)
 
 - **+** Tamamen yerel çalışıyor: telemetri yok, kişisel veri dışarı gitmiyor (tek istisna hava durumu için wttr.in'e giden IP).
-- **+** Rust tarafı modüler ve testli: 40 birim test geçiyor, derleme uyarısız.
+- **+** Rust tarafı modüler ve testli: 40 birim test geçiyor, derleme uyarısız. Arayüzde de 25 test var.
 - **+** Veri saklama güvenli ve sürümlü, bozuk dosya uygulamayı çökertmiyor.
 - **+** Üç dil desteği (EN, TR, ES), performans modları, otomatik mod algılama.
 - **+** Spotify için PKCE ile Web API girişi (8 test), ağır bir bağımlılık eklemeden.
@@ -89,8 +101,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 ## 4. Projenin genel eksileri (−)
 
 **Doğrulanmamış olanlar**
-- **−** Windows'ta hiçbir şey çalıştırılmadı. Windows'a özel kodun bir kısmı derlenemedi bile.
-- **−** Arayüz testleri projede yok. Yazdığım sahte-Tauri testleri paketin içinde değil, çünkü proje test aracı içermiyor.
+- **−** Windows'ta hiçbir şey çalıştırılmadı. Windows'a özel kodun bir kısmı derlenemedi bile (yeni Windows CI işi bunu ilk çalışmasında gösterecek).
 
 **Kod borcu**
 - **−** `winapi` crate'i eski, Microsoft'un `windows` crate'ine geçiş yapılmadı (yeni kod onu kullanacak, eski kod dokunuldukça taşınacak).
@@ -105,7 +116,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 
 **İsimlendirme ve doküman**
 - **−** Eski isim kalıntıları: paket adı `jarvis-v3-1`, crate `jarvis` / `jarvis_lib`, `index.html` başlığı `JARVIS`, pencere başlığı `F.R.I.D.A.Y.`, `SECURITY.md` hâlâ "JARVIS" ve "3.x" diyor.
-- **−** README "cross-platform" diyor, karar Windows-only.
+- **−** README "cross-platform" diyor, karar Windows-only. `build.yml` hâlâ macOS ve Linux için de paket üretiyor.
 - **−** 5.0'da uygulama kimliği (`com.raldexx.friday`) değişirse kullanıcı veri klasörü değişir, veri taşıma kodu gerekir (karar bekliyor).
 
 ---
@@ -113,14 +124,16 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 ## 5. Yapılacaklar
 
 ### 4.3'ü bitirmek için
-1. **Adım 7:** test altyapısı (arayüz test aracı seçimi, mevcut sahte-Tauri testlerini projeye almak), CI kontrolü (README'de "Continuous Integration" bölümü var, içeriği gözden geçirilecek), MD ve changelog güncellemesi, gerçek performans rakamlarıyla hedeflerin güncellenmesi.
-2. **Senin Windows testin** (aşağıdaki liste).
+1. **Senin Windows testin** (aşağıdaki liste). Adım 7 teslim edildi, kod tarafında başka adım kalmadı.
+2. Testten sonra: ölçülen rakamlarla performans hedeflerini güncelle, sürüm numarasını 4.3.0 yap.
 
 ### Küçük açık işler (istersen 4.3'e, istersen sonrasına)
 - `system_action` içindeki yutulan hataları düzeltmek.
 - Render hatası için "yeniden yükle" ekranı.
 - GPU grafiğinin "veri yok" durumu.
 - `tauri-plugin-shell` bağımlılığını elle silmek.
+- `src-tauri/src/commands.rs` dosyasını silmek (ölü kod).
+- `build.yml`'den macOS ve Linux paketlerini çıkarmak (Windows-only kararı).
 - `index.html`, `SECURITY.md`, sürüm tablosundaki eski isimler (5.0 listesine de yazılacak).
 
 ### Sonraki sürümler
@@ -148,6 +161,8 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 7. **Spotify:** yanlış Client ID ile giriş dene. Hata arayüzde eskisi gibi görünmeli ve loga da düşmeli.
 8. **Eylemler:** klasör seçici, dosya sıralama, kapat/yeniden başlat/uyku çalışıyor mu.
 9. **Ölçüm:** Görev Yöneticisi'nde boştayken ve gizliyken CPU ve bellek kullanımını not et (MD'deki hedeflerle karşılaştırmak için).
+10. **CI:** değişiklikleri GitHub'a gönderince Actions sekmesinde üç işi kontrol et: Frontend build, Rust backend check, Rust Windows check. Windows işi kırmızı olursa log'u bana ilet.
+11. **Testler:** `npm test` yerelde yeşil çıkmalı.
 
 ---
 
@@ -155,4 +170,4 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 
 - **5.0'da uygulama kimliği:** değiştirmeyip eski veriyi korumak mı, değiştirip veri taşıma kodu yazmak mı?
 - **Gizliyken ölçüm aralığı:** 5 sn yeterli mi, yoksa 10 sn gibi büyütelim mi? (Windows ölçümünden sonra karar verilebilir.)
-- **Arayüz test aracı:** Vitest eklemek `package.json`'ı değiştirir. Kabul mü?
+- **Windows-only kararı ve `build.yml`:** macOS / Linux paketleri çıkarılsın mı, README'deki "cross-platform" ifadeleri ne zaman düzeltilsin?

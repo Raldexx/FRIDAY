@@ -1,0 +1,509 @@
+---
+
+project: P.D.C.C.  
+codename: FRIDAY  
+type: Desktop Application  
+status: In Development  
+current_version: 4.2.0  
+next_version: 4.3 (Foundation)  
+target_version: 5.0  
+platform: Windows (only)  
+stack:
+
+- Rust
+    
+- Tauri 2
+    
+- React
+    
+- TypeScript
+    
+
+---
+
+# P.D.C.C. — Personal Desktop Control Center
+
+> Your Desktop. Under Control.
+
+## 1. Project Vision
+
+P.D.C.C. (Personal Desktop Control Center), kullanıcıların bilgisayarlarını tek bir merkezden yönetmelerini, izlemelerini ve kişiselleştirmelerini sağlayan modern bir masaüstü kontrol merkezidir.
+
+Proje, mevcut FRIDAY uygulamasının geliştirilmesiyle ortaya çıkacak ve 5.0 sürümüyle birlikte yeni kimliğine kavuşacaktır.
+
+### Core Principles
+
+- **Performance:** Minimum kaynak tüketimi (ölçülebilir hedefler için bkz. Bölüm 4).
+    
+- **Modularity:** Birbirinden bağımsız ve geliştirilebilir modüller.
+    
+- **Customization:** Kullanıcının kendi deneyimini oluşturabilmesi.
+    
+- **Usability:** Sade, anlaşılır ve modern arayüz.
+    
+- **Reliability:** Kararlı ve güvenilir çalışma.
+    
+- **Privacy:** Tüm veri yerelde kalır. Telemetri yok, kullanıcı verisi dışarı gönderilmez.
+    
+
+### Platform Decision
+
+P.D.C.C. **yalnızca Windows** için geliştirilir. Hardware Insights, Gaming Mode ve Application Manager gibi modüller Windows'a özel sistem erişimi gerektirir. README ve uygulama içi metinlerdeki "cross-platform" ifadeleri bu karara göre düzeltilecektir.
+
+---
+
+# 2. Current State (4.2.0)
+
+Yol haritasına başlamadan önce kodun bugünkü durumu:
+
+- `App.tsx` ≈ 1170 satır, `store/system.ts` ≈ 800 satır, `commands.rs` ≈ 800 satır. Çoğu mantık tek dosyada.
+- Kullanıcı verisi (notlar, ayarlar) `localStorage` içinde tutuluyor.
+- Her modül kendi veri çekme döngüsünü kurma eğiliminde. Ortak bir ölçüm katmanı yok.
+- Güvenlik ayarı (`csp`) kapalı (`null`).
+- Eski isim kalıntıları: paket adı `jarvis-v3-1`, crate adı `jarvis` / `jarvis_lib`, pencere başlığı `F.R.I.D.A.Y.`.
+- Rust tarafında eski `winapi` crate'i kullanılıyor.
+- Dil desteği mevcut: EN / TR / ES.
+
+Bu tablo 4.3 sürümünün neden "temel sürümü" olduğunu açıklar: yeni modüller bu zeminin üzerine kurulursa kod yönetilemez hale gelir.
+
+---
+
+# 3. Development Roadmap
+
+## Phase 1 — FRIDAY 4.x
+
+**Goal:** Mevcut uygulamanın özelliklerini geliştirmek ve P.D.C.C. için sağlam bir altyapı hazırlamak.
+
+### 4.3 — Foundation (yeni özellik yok)
+
+**Durum (11 Aralık 2026):** Yedi adımın yedisi de yazıldı; Linux’ta çalıştırılabilen kısımlar doğrulandı, CI henüz GitHub’da çalışmadı. Windows'ta gerçek test bekleniyor; "Done when" maddeleri ancak o testten sonra işaretlenir.
+
+| Başlık | Durum |
+|---|---|
+| Kod bölme | Yazıldı (`App.tsx` 1166 → 568 satır, `commands.rs` 9 modüle bölündü; `system.ts` hâlâ büyük) |
+| Metrics Engine | Yazıldı (Rust döngüsü, halka tampon, mod başına aralık) |
+| Kalıcı Depolama | Yazıldı (JSON, `schema_version`, `localStorage` taşıma); gerçek eski veriyle Windows'ta denenecek |
+| Hata Yönetimi ve Kayıt | Yazıldı (`AppError`, dönen log dosyası); GPU grafiğinde "veri yok" durumu açık iş |
+| Güvenlik | Yazıldı (CSP ve izin daraltma); gerçek WebView2'de denenecek |
+| Altyapı: `windows` crate | Yeni Windows kodu yazılmadığı için henüz kullanılmadı; eski `winapi` kodu dokunuldukça taşınacak |
+| Altyapı: testler | Yazıldı (Rust 40, arayüz 25 test; arayüz için Vitest) |
+| Altyapı: CI | Yazıldı (`ci.yml`: arayüz testi + derleme, Rust testi, Windows derleme kontrolü) |
+| Altyapı: performans ölçümü | Bekliyor, Windows'ta elle ölçülecek |
+
+**Goal:** Kodu toparlamak. Kullanıcının göreceği tek fark uygulamanın daha stabil ve hafif çalışması olmalı.
+
+- **Kod bölme**
+    - `App.tsx`, `system.ts` ve `commands.rs` dosyalarının modüllere ayrılması
+    - Her modül için ayrı klasör (Rust ve frontend tarafında aynı isimlendirme)
+    
+- **Metrics Engine (ölçüm merkezi)**
+    - Rust tarafında tek bir ölçüm döngüsü
+    - CPU, RAM, disk, sıcaklık, ağ verisini tek yerden toplar
+    - Geçmiş veriyi sınırlı bir halka tamponda (ring buffer) tutar
+    - Diğer tüm modüller veriyi buradan okur, kendi ölçümünü yapmaz
+    - Performans modları (eco / normal / turbo) bu katman üzerinden çalışır
+    
+- **Kalıcı Depolama**
+    - `localStorage` yerine Rust tarafında JSON dosyası ile depolama (karar verildi: JSON, basit ve yeterli; geçmiş veri çok büyürse SQLite 5.x'te değerlendirilir)
+    - Sürümlü ayar dosyası (`schema_version` alanı ile)
+    - Mevcut `localStorage` verisinin ilk açılışta yeni sisteme taşınması
+    
+- **Hata Yönetimi ve Kayıt**
+    - Tek tip hata türü
+    - Dosyaya yazılan log (boyut sınırlı, otomatik döner)
+    - Okunamayan sensör için "veri yok" durumunun arayüzde düzgün gösterilmesi
+    
+- **Güvenlik**
+    - `csp` ayarının açılması ve gerekli izinlerin daraltılması
+    - Tauri capability dosyasının gözden geçirilmesi
+    
+- **Altyapı**
+    - `winapi` kullanımının planlı şekilde resmi `windows` crate'ine taşınması (yeni yazılan kod `windows` crate ile yazılır)
+    - Temel birim testleri (ölçüm hesapları, ayar dosyası, veri taşıma)
+    - Otomatik derleme (CI) kontrolü (Windows derlemesi dahil)
+    - Başlangıç boş-durum kaynak tüketiminin ölçülüp Bölüm 4'teki hedeflerin gerçek rakamlarla güncellenmesi
+
+**Done when:** Mevcut tüm özellikler eskisi gibi çalışır, kod yeni klasör yapısındadır, eski kullanıcı verisi kaybolmadan yeni depolamaya taşınır, performans hedefleri ölçülmüştür.
+
+### 4.4 — Hardware Insights + Smart Notifications
+
+Aynı ölçüm verisini kullandıkları için birlikte yapılır.
+
+- Hardware Insights
+    
+    - CPU kullanım geçmişi
+        
+    - RAM kullanım geçmişi
+        
+    - GPU kullanım takibi (donanım desteğine bağlı)
+        
+    - Sıcaklık takibi (okunabiliyorsa)
+        
+    - Donanım performans raporları
+        
+    
+- Smart Notifications
+    
+    - CPU kullanım uyarıları
+        
+    - RAM kullanım uyarıları
+        
+    - Disk alanı uyarıları
+        
+    - Sıcaklık uyarıları
+        
+    - Özelleştirilebilir eşikler
+        
+    - Aynı uyarının art arda tekrarlanmaması (bekleme süresi)
+        
+    
+
+### 4.5 — Custom Dashboard
+
+- Sürükle-bırak kart sistemi
+    
+- Kart boyutlandırma
+    
+- Kart gizleme ve gösterme
+    
+- Birden fazla dashboard profili
+    
+- Dashboard düzeninin kalıcı depolamada saklanması
+    
+
+### 4.6 — Application Manager + Storage Analyzer
+
+- Application Manager
+    
+    - Çalışan uygulamaları listeleme
+        
+    - Uygulama başlatma
+        
+    - Son kullanılan uygulamalar
+        
+    - Başlangıç uygulamalarını görüntüleme
+        
+    - Başlangıç uygulamalarını açıp kapatma
+        
+    
+- Storage Analyzer
+    
+    - Disk kullanım analizi
+        
+    - Klasör bazlı boyut gösterimi
+        
+    - Dosya türü dağılımı
+        
+    - Büyük dosyaları listeleme
+        
+    - Tarama işleminin arka planda çalışması ve iptal edilebilmesi
+        
+    
+
+### 4.7 — Automation Profiles
+
+- Gaming Profile
+    
+- Work Profile
+    
+- Night Profile
+    
+- Otomatik profil değiştirme
+    
+- Kullanıcı tanımlı profiller
+    
+- Tray menüsünden hızlı profil değiştirme
+    
+
+### 4.8 — Gaming Mode (FPS hariç)
+
+- Oyun algılama
+    
+- Oyun sırasında sistem takibi
+    
+- Oyun sonrası performans raporu
+    
+- Automation Profiles ile entegrasyon
+    
+
+> **Not:** FPS ve frametime takibi bu aşamadan çıkarıldı. Windows'ta güvenilir şekilde ölçmek için olay izleme (ETW) gibi ayrı ve zor bir altyapı gerekiyor. Bu özellik 5.x listesine ("Future Possibilities") taşındı.
+
+### 4.9 — Final FRIDAY Release
+
+**Goal:** P.D.C.C. dönüşümünden önce son FRIDAY sürümünü hazırlamak.
+
+- Tüm yeni özelliklerin entegrasyonu
+    
+- Performans optimizasyonu
+    
+- Bellek kullanımının iyileştirilmesi
+    
+- Kritik hataların giderilmesi
+    
+- Kullanıcı arayüzü tutarlılığının sağlanması
+    
+- Genel testler
+    
+- Otomatik güncelleme sisteminin (Tauri updater) kurulması ve denenmesi
+    
+- Ayarları dışa / içe aktarma
+    
+- Sürüm dokümantasyonu
+    
+
+---
+
+## Phase 2 — P.D.C.C. 5.0
+
+**Goal:** FRIDAY'ın bağımsız bir yazılım markasına dönüşmesi.
+
+### 5.0 — Rebranding
+
+- FRIDAY isminin P.D.C.C. olarak değiştirilmesi
+    
+- Yeni logo tasarımı
+    
+- Yeni uygulama ikonları
+    
+- Yeni marka kimliği
+    
+- Yeni renk paleti
+    
+- Yeni açılış ekranı
+    
+- Uygulama içindeki eski isimlerin değiştirilmesi
+    
+
+#### Rename Checklist
+
+Değiştirilmesi gereken yerler (hiçbiri atlanmamalı):
+
+- `package.json` → `name`
+    
+- `Cargo.toml` → paket adı, `[lib]` adı, `[[bin]]` adı
+    
+- `tauri.conf.json` → `productName`, pencere `title`
+    
+- `README.md` ve `SECURITY.md`
+    
+- Uygulama içi metinler (EN / TR / ES çevirileri dahil)
+    
+- Tray menüsü ve bildirim başlıkları
+    
+- İkonlar ve kurulum dosyası adı
+    
+- GitHub repo adı, rozet (badge) bağlantıları, Release başlıkları
+    
+
+#### Identifier Decision
+
+Uygulama kimliği (`com.raldexx.friday`) Windows'ta kullanıcı veri klasörünü belirler. Kimlik değişirse eski ayarlar ve notlar yeni uygulamada **görünmez**. İki seçenek vardır, 5.0 başlamadan biri seçilmelidir:
+
+- **Seçenek A:** Kimliği hiç değiştirme. Veri taşıma gerekmez, ama kodda eski isim kalır.
+    
+- **Seçenek B:** Kimliği değiştir. İlk açılışta eski klasörü bulup verileri kopyalayan bir taşıma kodu yazılır ve test edilir.
+    
+
+### Interface Redesign
+
+- Ana dashboard tasarımının yenilenmesi
+    
+- Navigasyon sisteminin iyileştirilmesi
+    
+- Modüllerin ortak tasarım diline geçirilmesi
+    
+- Animasyon ve geçişlerin iyileştirilmesi
+    
+- Responsive arayüz düzenlemeleri
+    
+
+### Architecture & Performance
+
+- Modüler mimarinin son düzenlenmesi (4.3'te kurulan yapı üzerinden)
+    
+- Rust ve frontend arasındaki iletişimin iyileştirilmesi
+    
+- Gereksiz arka plan işlemlerinin azaltılması
+    
+- Hata yönetiminin geliştirilmesi
+    
+- Ayarların ve kullanıcı verilerinin korunması
+    
+- Eski FRIDAY sürümünden P.D.C.C. 5.0'a geçiş sisteminin hazırlanması
+    
+
+### Release Preparation
+
+- Release build
+    
+- Temiz kurulum testleri
+    
+- Güncelleme testleri (4.9'dan 5.0'a otomatik güncelleme dahil)
+    
+- Eski kullanıcı verilerinin taşınması
+    
+- Kullanım dokümantasyonu
+    
+- GitHub Release hazırlanması
+    
+- P.D.C.C. 5.0 duyurusu
+    
+
+---
+
+## Phase 3 — P.D.C.C. 5.x
+
+**Goal:** P.D.C.C.'yi genişletilebilir bir masaüstü platformuna dönüştürmek.
+
+### Future Possibilities
+
+- FPS ve frametime takibi (ETW tabanlı)
+    
+- Plugin / Extension System
+    
+- Gelişmiş otomasyon sistemi
+    
+- Dashboard paylaşımı
+    
+- Daha gelişmiş donanım analizleri
+    
+- Gelişmiş uygulama yönetimi
+    
+- Kullanıcı tarafından oluşturulabilen modüller
+    
+- Yeni sistem entegrasyonları
+    
+- RAM Cleaner modülünün entegrasyonu (5.0'dan sonra)
+    
+- Genel kısayol tuşu ile hızlı açma
+    
+- Ağ kullanımının uygulama bazında gösterilmesi
+    
+
+---
+
+# 4. Version Strategy
+
+|Version|Identity|Main Objective|
+|---|---|---|
+|4.0–4.2|FRIDAY|Mevcut uygulama (tamamlandı)|
+|4.3|FRIDAY|Foundation: kod toparlama, Metrics Engine, depolama|
+|4.4|FRIDAY|Hardware Insights + Smart Notifications|
+|4.5|FRIDAY|Custom Dashboard|
+|4.6|FRIDAY|Application Manager + Storage Analyzer|
+|4.7|FRIDAY|Automation Profiles|
+|4.8|FRIDAY|Gaming Mode (FPS hariç)|
+|4.9|FRIDAY|Son hazırlık, stabilizasyon, otomatik güncelleme|
+|5.0|P.D.C.C.|Rebranding ve büyük dönüşüm|
+|5.1+|P.D.C.C.|Yeni özellikler ve genişletilebilirlik|
+
+---
+
+# 5. Technical Principles
+
+P.D.C.C. geliştirilirken aşağıdaki teknik prensipler korunmalıdır:
+
+- Rust tarafında mümkün olduğunca verimli sistem işlemleri.
+    
+- Frontend tarafında gereksiz render işlemlerinden kaçınma.
+    
+- Modüllerin birbirinden bağımsız geliştirilebilmesi.
+    
+- Tüm modüller ölçüm verisini Metrics Engine'den okur, kendi ölçüm döngüsünü kurmaz.
+    
+- Gereksiz API ve arka plan işlemlerinin önlenmesi.
+    
+- Kullanıcı verilerinin güvenli şekilde saklanması.
+    
+- Yeni özelliklerin mevcut sistemi bozmadan entegre edilmesi.
+    
+- Okunamayan donanım verisi (sensör yok, izin yok) hata değil, "veri yok" olarak ele alınır.
+    
+
+### Initial Performance Targets
+
+Bunlar başlangıç hedefleridir. 4.3'te gerçek ölçüm yapılınca rakamlar güncellenecek.
+
+- Boştayken (pencere açık, eco mod) CPU kullanımı: **%1'in altında**
+    
+- Boştayken bellek kullanımı: **150 MB'ın altında** (WebView dahil)
+    
+- Uygulama açılış süresi: **3 saniyenin altında**
+    
+- Hiçbir modül arayüzü kilitlememeli (ağır işler arka planda yapılır)
+    
+
+---
+
+# 6. Project Milestones
+
+- M0 — Foundation (4.3)
+    
+- M1 — Hardware Insights (4.4)
+    
+- M2 — Smart Notifications (4.4)
+    
+- M3 — Custom Dashboard (4.5)
+    
+- M4 — Application Manager (4.6)
+    
+- M5 — Storage Analyzer (4.6)
+    
+- M6 — Automation Profiles (4.7)
+    
+- M7 — Gaming Mode (4.8)
+    
+- M8 — FRIDAY 4.9 Final Release
+    
+- M9 — P.D.C.C. Branding
+    
+- M10 — P.D.C.C. 5.0 Release
+    
+
+---
+
+# 7. Project Definition of Done
+
+Bir özellik tamamlanmış sayılmadan önce:
+
+- Temel işlevleri çalışıyor olmalı.
+    
+- Hata durumları ele alınmış olmalı.
+    
+- Gereksiz kaynak tüketmemeli (Bölüm 5'teki hedefleri bozmamalı).
+    
+- Mevcut modüllerle uyumlu olmalı.
+    
+- Arayüz tasarım standartlarına uymalı.
+    
+- EN / TR / ES çevirileri eklenmiş olmalı.
+    
+- Klavye ile kullanılabilir ve okunabilir olmalı (temel erişilebilirlik).
+    
+- Test edilmiş olmalı.
+    
+- Gerekli dokümantasyonu hazırlanmış olmalı.
+    
+
+---
+
+# 8. Known Risks
+
+|Risk|Etki|Yaklaşım|
+|---|---|---|
+|GPU verisi üreticiye göre değişir (NVIDIA / AMD / Intel)|GPU kartı bazı bilgisayarlarda boş kalır|Üretici bazlı okuma, okunamazsa "veri yok" göster|
+|CPU sıcaklığı yönetici izni olmadan okunamayabilir|Sıcaklık uyarıları çalışmaz|Desteklenmeyen durumu açıkça göster, uyarıyı otomatik kapat|
+|FPS / frametime ölçümü zor|Gaming Mode eksik kalır|5.x'e ertelendi|
+|Uygulama kimliği değişimi veri kaybettirir|Kullanıcı ayarları kaybolur|Identifier Decision (Bölüm 3, 5.0)|
+|`winapi` crate'i eski|Yeni Windows özellikleri eksik|Yeni kod `windows` crate ile yazılır|
+|Tek dosyada büyük kod|Hata ayıklama ve yeni özellik zorlaşır|4.3 Foundation|
+
+---
+
+# 9. Long-Term Vision
+
+P.D.C.C. yalnızca bir sistem monitörü veya uygulama başlatıcısı olmayacak.
+
+Hedef, kullanıcının bilgisayarı üzerindeki kontrolünü tek bir noktada birleştiren, kişiselleştirilebilir, modüler ve performans odaklı bir masaüstü platformu oluşturmak.
+
+**FRIDAY was the beginning. P.D.C.C. is the evolution.**

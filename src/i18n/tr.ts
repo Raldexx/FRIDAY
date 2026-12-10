@@ -73,7 +73,18 @@ export const tr: I18n = {
   photoRotationLabel: 'Foto Rotasyonu',
   changelogEntries: [
     {
-      ver: 'v4.2.0', date: 'Güncel — Hata düzeltme sürümü',
+      ver: 'v4.3.0', date: 'Güncel — Altyapı sürümü',
+      items: [
+        { type: 'imp', text: '🧱 Altyapı sürümü: yeni özellik yok — sonraki özellikler güvenle eklenebilsin diye kod modüllere ayrıldı' },
+        { type: 'imp', text: '📈 Tüm grafikleri artık Rust\'taki tek bir ölçüm döngüsü besliyor; pencere açılınca grafikler dolu geliyor, pencere gizliyken arayüz yeniden çizilmiyor' },
+        { type: 'imp', text: '💾 Ayarlar ve notlar uygulama veri klasöründe dosya olarak saklanıyor; eski verilerin ilk açılışta otomatik taşınıyor' },
+        { type: 'add', text: '📝 Sorunlar izlenebilsin diye otomatik dönen log dosyası (uygulama veri klasöründe logs/friday.log)' },
+        { type: 'imp', text: '🔒 Daha sıkı güvenlik: içerik güvenlik politikası açıldı, kullanılmayan izinler kaldırıldı' },
+        { type: 'imp', text: '✅ Her değişiklik için otomatik testler ve Windows derleme kontrolü' },
+      ],
+    },
+    {
+      ver: 'v4.2.0', date: 'Hata düzeltme sürümü',
       items: [
         { type: 'fix', text: '🌿 Eco modu artık ekranı kaplamıyor — sadece yenileme hızını düşürür; perde yalnızca gerçek boşta kalma durumunda çıkar' },
         { type: 'fix', text: '🤖 Auto Mode artık arka plandaki başlatıcılar (Steam, OBS…) yüzünden Eco\'ya geçmiyor: tam uygulama adıyla eşleşir ve elle mod seçince 10 dk duraklar' },
