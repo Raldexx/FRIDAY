@@ -1,0 +1,158 @@
+# P.D.C.C. (FRIDAY) — Durum Raporu
+
+> Tarih: 10 Aralık 2026 · Mevcut sürüm: 4.2.0 → hedef: 4.3 (Foundation) → 5.0 (P.D.C.C.)
+
+Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada ne olduğunu tek yerde toplar.
+**+** işareti artı yönleri, **−** işareti eksik veya riskli yönleri gösterir.
+
+---
+
+## 1. Kısa özet
+
+- 4.3 "Foundation" sürümü yedi adımdan oluşuyor. **Altısı teslim edildi**, yedincisi bekliyor.
+- 4.3'te yeni özellik yok. Amaç: kodu toparlamak, ölçümü Rust'a taşımak, veriyi güvenli saklamak, hata ve log düzenini kurmak, güvenliği sıkılaştırmak.
+- **Hiçbir şey henüz Windows'ta çalıştırılmadı.** Tüm doğrulama Linux sunucusunda yapıldı (derleme, birim testler, sahte Tauri ile arayüz testleri, headless Chromium). Gerçek test en sonda senin makinende yapılacak.
+
+| Adım | İçerik | Durum |
+|---|---|---|
+| 1 | Arayüz kodunu bölme | Teslim edildi (`step1.zip`) |
+| 2 | Rust kodunu bölme | Teslim edildi (`step2.zip`) |
+| 3 | JSON ile kalıcı depolama | Teslim edildi (`step3.zip`) |
+| 4 | Metrics Engine | Teslim edildi (`step4.zip`) |
+| 5 | Hata türü ve log dosyası | Teslim edildi (`step5.zip`) |
+| 6 | Güvenlik (CSP, izinler) | Teslim edildi (`step6.zip`) |
+| 7 | Test altyapısı, CI, MD ve changelog | Bekliyor |
+
+---
+
+## 2. Şimdiye kadar yapılanlar
+
+### Adım 1 — Arayüz bölme
+- **+** `App.tsx` 1166 satırdan 568 satıra indi.
+- **+** Çeviriler `src/i18n/` altında (en, tr, es ayrı dosyalar), modallar `components/modals/` altında, hook'lar `hooks/` altında, tema `lib/theme.ts` içinde.
+- **+** Eski kodun her satırının yeni dosyalarda durduğu satır satır karşılaştırıldı, davranış değişmedi.
+- **−** `App.tsx` hâlâ 568 satır: ayarlar, eylemler, changelog ve grafik modalları ana dosyanın içinde.
+- **−** `system.ts` (tipler, ayarlar ve ana hook bir arada) hâlâ büyük.
+
+### Adım 2 — Rust kodunu bölme
+- **+** 797 satırlık `commands.rs` yerine 9 modül: `metrics`, `process_icon`, `spotify`, `system_info`, `system_actions`, `files`, `active_window`, `auto_mode`, `weather`.
+- **+** Komut isimleri aynı kaldı, arayüz fark etmedi.
+- **+** Derleme uyarısız, mevcut 11 test geçti.
+- **−** `#[cfg(windows)]` fonksiyonları (ikon çıkarma, aktif pencere, Spotify başlığı okuma) olduğu gibi taşındı ama Linux'ta derlenemedi. Windows derlemesi senin makinende gerekli.
+
+### Adım 3 — Kalıcı depolama
+- **+** Ayarlar ve notlar artık `settings.json`, `notes.json`, `secrets.json` olarak uygulama veri klasöründe.
+- **+** Atomik yazma (önce geçici dosya, sonra yer değiştirme), `schema_version`, bozuk dosyayı silmeden kenara alma, daha yeni sürümün dosyasına dokunmama.
+- **+** İlk açılışta eski `localStorage` verisi taşınıyor. Eski kayıt ancak Rust yazmayı onaylayınca siliniyor, veri iki yere bölünmüyor.
+- **+** Dosya adı sabit üç isimle sınırlı, yol hilesi (`../`) mümkün değil. 5 MB yazma sınırı.
+- **−** Taşıma gerçek eski verilerle henüz denenmedi, sadece sahte verilerle (7 senaryo).
+- **−** OpenAI anahtarı hâlâ düz metin olarak saklanıyor (gizli Translator kartı için). DeepL işi gelince yeniden ele alınmalı.
+
+### Adım 4 — Metrics Engine
+- **+** Ölçüm döngüsü arayüzden Rust'a taşındı: arka plan iş parçacığı, mod başına aralık (eco 5 sn, normal 1 sn, turbo 0,5 sn), gizliyken en fazla 5 sn'de bir.
+- **+** Son 3600 örnek (yaklaşık 1 saat) halka tamponda. 4.4'teki Hardware Insights bunun üstüne kurulacak.
+- **+** Pencere açılınca son 60 örnek tek seferde geliyor, grafikler boş başlamıyor. Pencere gizliyken arayüz boşuna güncellenmiyor.
+- **+** Mod değişince bekleme anında kesiliyor, değişiklik kaybolmuyor (zamanlama testleri var).
+- **−** Pencere gizliyken artık Rust 5 sn'de bir ölçüyor (eskiden sıfırdı). Maliyeti çok küçük ama sıfır değil. Linux'ta bir örnek yaklaşık 0,12 ms sürdü, Windows'ta disk ve sıcaklık okuma daha pahalı olabilir.
+- **−** Process listesi, hava durumu ve Spotify hâlâ arayüzden `setInterval` ile çekiliyor, motora taşınmadı.
+- **−** MD'deki performans hedefleri (boşta CPU %1, bellek 150 MB, açılış 3 sn) henüz ölçülmedi, Windows'ta senin ölçmen gerekiyor.
+
+### Adım 5 — Hata türü ve log
+- **+** Tek tip `AppError`: dışarıya hata dönen 9 komut aynı türü kullanıyor. Arayüze giden mesaj aynı kaldı.
+- **+** Log: `%APPDATA%\com.raldexx.friday\logs\friday.log`. 512 KB'ı geçince döner, 2 yedek, toplam tavan yaklaşık 1,5 MB. Çökmeler (panic) de yazılıyor. Notlar, ayarlar ve anahtarlar loga girmiyor.
+- **+** Arayüz hataları da loga düşüyor. Tekrar eden hata 5 dakikada bir yazılıyor, bir dakikada en fazla 60 mesaj kabul ediliyor.
+- **−** `system_action` (kapat, yeniden başlat, uyku) içinde `spawn().ok()` hataları sessizce yutuyor. Windows kodu olduğu için dokunmadım.
+- **−** Render hatasında hâlâ beyaz ekran çıkıyor ("bir şeyler ters gitti" ekranı yok).
+- **−** Okunamayan sensör zaten `N/A` gösteriyordu, ama GPU grafiği sıcaklık yokken sıfırda düz çizgi çiziyor.
+
+### Adım 6 — Güvenlik
+- **+** Kullanılmayan izinler kalktı: `shell:allow-open`, `shell:allow-execute`, pencere oluşturma, `show`, `set-focus`. Shell eklentisi hiçbir yerde kullanılmıyordu, `lib.rs`'ten çıkarıldı.
+- **+** CSP açıldı (üretim ve geliştirme için ayrı): yalnızca kendi script'lerine izin var, uzak script, frame ve ağ isteği engelli.
+- **+** `index.html`'deki satır içi stil CSS dosyasına taşındı (Tauri'nin CSP'ye hash eklemesi `'unsafe-inline'`'ı etkisiz bırakırdı).
+- **+** Sahte veri sadece Vite geliştirme sunucusunda çalışıyor, paketlenmiş uygulamada çalışamaz.
+- **+** Doğrulama: `cargo` izin adlarını ve config'i doğruluyor (sahte izinle kontrol edildi). Headless Chromium'da üretim CSP'siyle uygulamada gezildi: 0 ihlal. Dedektörün çalıştığı bilerek yapılan ihlalle gösterildi. Geliştirme CSP'si Vite ile 0 ihlal verdi.
+- **−** Gerçek WebView2'de `ipc:` şeması denenemedi. CSP yüzünden veriler boş gelirse geçici olarak `"csp": null` yapıp ayırt etmek gerekir.
+- **−** `tauri-plugin-shell` hâlâ `Cargo.toml` ve `package.json`'da duruyor (kullanılmıyor). Elle silmek temizlik olur.
+- **+** `src/vite-env.d.ts` eklendi (TypeScript'in `import.meta.env`'i tanıması için).
+
+---
+
+## 3. Projenin genel artıları (+)
+
+- **+** Tamamen yerel çalışıyor: telemetri yok, kişisel veri dışarı gitmiyor (tek istisna hava durumu için wttr.in'e giden IP).
+- **+** Rust tarafı modüler ve testli: 40 birim test geçiyor, derleme uyarısız.
+- **+** Veri saklama güvenli ve sürümlü, bozuk dosya uygulamayı çökertmiyor.
+- **+** Üç dil desteği (EN, TR, ES), performans modları, otomatik mod algılama.
+- **+** Spotify için PKCE ile Web API girişi (8 test), ağır bir bağımlılık eklemeden.
+- **+** Log, hata türü ve CSP ile "bir şey ters giderse neden" sorusunun cevabı artık dosyada.
+
+## 4. Projenin genel eksileri (−)
+
+**Doğrulanmamış olanlar**
+- **−** Windows'ta hiçbir şey çalıştırılmadı. Windows'a özel kodun bir kısmı derlenemedi bile.
+- **−** Arayüz testleri projede yok. Yazdığım sahte-Tauri testleri paketin içinde değil, çünkü proje test aracı içermiyor.
+
+**Kod borcu**
+- **−** `winapi` crate'i eski, Microsoft'un `windows` crate'ine geçiş yapılmadı (yeni kod onu kullanacak, eski kod dokunuldukça taşınacak).
+- **−** Paket 585 KB, kod bölme (code splitting) yok, Vite uyarı veriyor.
+- **−** `App.tsx` ve `system.ts` hâlâ büyük.
+
+**Ürün eksikleri (MD'deki özelliklerin hiçbiri yazılmadı)**
+- **−** Hardware Insights, Smart Notifications, Custom Dashboard, Application Manager, Storage Analyzer, Automation Profiles, Gaming Mode: hepsi 4.4–4.8'de.
+- **−** Otomatik güncelleme (Tauri updater) ve ayar yedekleme yok (4.9'da).
+- **−** FPS/frametime takibi 5.x'e ertelendi (Windows'ta zor).
+- **−** GPU ve CPU sıcaklığı donanıma ve izne bağlı, bazı bilgisayarlarda hiç okunamayacak.
+
+**İsimlendirme ve doküman**
+- **−** Eski isim kalıntıları: paket adı `jarvis-v3-1`, crate `jarvis` / `jarvis_lib`, `index.html` başlığı `JARVIS`, pencere başlığı `F.R.I.D.A.Y.`, `SECURITY.md` hâlâ "JARVIS" ve "3.x" diyor.
+- **−** README "cross-platform" diyor, karar Windows-only.
+- **−** 5.0'da uygulama kimliği (`com.raldexx.friday`) değişirse kullanıcı veri klasörü değişir, veri taşıma kodu gerekir (karar bekliyor).
+
+---
+
+## 5. Yapılacaklar
+
+### 4.3'ü bitirmek için
+1. **Adım 7:** test altyapısı (arayüz test aracı seçimi, mevcut sahte-Tauri testlerini projeye almak), CI kontrolü (README'de "Continuous Integration" bölümü var, içeriği gözden geçirilecek), MD ve changelog güncellemesi, gerçek performans rakamlarıyla hedeflerin güncellenmesi.
+2. **Senin Windows testin** (aşağıdaki liste).
+
+### Küçük açık işler (istersen 4.3'e, istersen sonrasına)
+- `system_action` içindeki yutulan hataları düzeltmek.
+- Render hatası için "yeniden yükle" ekranı.
+- GPU grafiğinin "veri yok" durumu.
+- `tauri-plugin-shell` bağımlılığını elle silmek.
+- `index.html`, `SECURITY.md`, sürüm tablosundaki eski isimler (5.0 listesine de yazılacak).
+
+### Sonraki sürümler
+| Sürüm | İçerik |
+|---|---|
+| 4.4 | Hardware Insights + Smart Notifications |
+| 4.5 | Custom Dashboard |
+| 4.6 | Application Manager + Storage Analyzer |
+| 4.7 | Automation Profiles |
+| 4.8 | Gaming Mode (FPS hariç) |
+| 4.9 | Stabilizasyon, otomatik güncelleme, ayar yedekleme |
+| 5.0 | Rebranding (rename listesi, kimlik kararı, veri taşıma) |
+| 5.x | RAM Cleaner entegrasyonu, FPS takibi, plugin sistemi |
+
+---
+
+## 6. Windows'ta test listesi (4.3 sonunda)
+
+1. **Açılış ve veri taşıma:** eski sürümü kullanmış bir bilgisayarda yeni sürümü aç. Notlar ve ayarlar aynen gelmeli. `%APPDATA%\com.raldexx.friday` içinde `settings.json`, `notes.json` oluşmalı.
+2. **Not kalıcılığı:** not ekle, uygulamayı kapatıp aç, not durmalı.
+3. **Log:** `logs\friday.log` oluşmalı, ilk satırda "started, version ..." yazmalı.
+4. **Performans modları:** eco / normal / turbo geçişinde grafik hızı değişmeli.
+5. **Gizle ve geri aç:** pencereyi tepsiye gizleyip açınca grafikler dolu gelmeli.
+6. **Veriler:** CPU, RAM, ağ değerleri ekranda görünmeli. **Ekran boş kalırsa** önce CSP'den şüphelen: `tauri.conf.json`'da `"csp": null` yapıp tekrar dene.
+7. **Spotify:** yanlış Client ID ile giriş dene. Hata arayüzde eskisi gibi görünmeli ve loga da düşmeli.
+8. **Eylemler:** klasör seçici, dosya sıralama, kapat/yeniden başlat/uyku çalışıyor mu.
+9. **Ölçüm:** Görev Yöneticisi'nde boştayken ve gizliyken CPU ve bellek kullanımını not et (MD'deki hedeflerle karşılaştırmak için).
+
+---
+
+## 7. Karar bekleyenler
+
+- **5.0'da uygulama kimliği:** değiştirmeyip eski veriyi korumak mı, değiştirip veri taşıma kodu yazmak mı?
+- **Gizliyken ölçüm aralığı:** 5 sn yeterli mi, yoksa 10 sn gibi büyütelim mi? (Windows ölçümünden sonra karar verilebilir.)
+- **Arayüz test aracı:** Vitest eklemek `package.json`'ı değiştirir. Kabul mü?

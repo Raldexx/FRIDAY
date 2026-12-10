@@ -188,7 +188,8 @@ export function useSystemData() {
     }
   }, []);
 
-  // Only used in a plain browser (npm run dev), where there is no Rust side to ask.
+  // Demo numbers for a plain browser (npm run dev), where there is no Rust side to ask.
+  // They only run from the dev server, never in a built app.
   const mockTick = useCallback(() => {
     mockTick_.current++;
     const t = mockTick_.current;
@@ -240,7 +241,7 @@ export function useSystemData() {
     const mode = PERF_CONFIG[settings.perfMode];
     slowTick();
     slowId.current = setInterval(slowTick, mode.slowInterval);
-    if (!inTauri()) {
+    if (import.meta.env.DEV && !inTauri()) {
       mockTick();
       fastId.current = setInterval(mockTick, mode.interval);
     }

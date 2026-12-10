@@ -48,6 +48,15 @@ JARVIS collects **no personal data** and makes **no telemetry calls**.
 
 ---
 
+## Hardening
+
+- **Content Security Policy.** The window may only load its own scripts and styles. Remote scripts, frames, plugins and network requests from the page are blocked; images may come from `https:` (Spotify album art). The policy is in `src-tauri/tauri.conf.json`.
+- **Minimal window permissions.** `src-tauri/capabilities/default.json` lists only what the frontend really calls: minimize, maximize, close, drag and always-on-top. The shell plugin (which can open links and run programs) is not part of the app.
+- **Fixed lists instead of free text.** `system_action` accepts only a known set of actions, and the data files can only be addressed by three fixed names, so a name can never point outside the app data folder.
+- **Errors in a log, not on screen.** Failures are written to a size-capped local log file. See *Data & Privacy*.
+
+---
+
 ## Reporting a Vulnerability
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
