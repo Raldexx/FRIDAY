@@ -1,9 +1,11 @@
 mod active_window;
+mod alerts;
 mod applog;
 mod auto_mode;
 mod engine;
 mod error;
 mod files;
+mod insights;
 mod metrics;
 mod process_icon;
 mod spotify;
@@ -21,6 +23,7 @@ use tauri::{
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             if let Ok(dir) = app.path().app_data_dir() {
                 applog::init(dir.join("logs"));
@@ -72,6 +75,10 @@ pub fn run() {
             engine::metrics_set_mode,
             engine::metrics_set_visible,
             engine::metrics_history,
+            insights::insights_report,
+            alerts::alerts_set_config,
+            alerts::alerts_recent,
+            alerts::alerts_send_test,
             metrics::get_processes,
             process_icon::get_process_icon,
             weather::get_weather,

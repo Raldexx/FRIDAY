@@ -148,6 +148,7 @@ pub fn start(app: tauri::AppHandle) {
 
             HISTORY.lock().unwrap_or_else(|e| e.into_inner()).push(sample.clone());
             let _ = app.emit(EVENT, &sample);
+            crate::alerts::on_sample(&app, &sample);
 
             PACER.wait();
         }
@@ -169,6 +170,13 @@ pub fn metrics_set_mode(mode: String) -> Result<(), AppError> {
 #[tauri::command]
 pub fn metrics_set_visible(visible: bool) {
     PACER.set_visible(visible);
+}
+
+/// Every sample taken at or after `since_ms` (Unix milliseconds), oldest first. Used by
+/// the Hardware Insights report.
+pub fn samples_since(since_ms: u64) -> Vec<Sample> {
+    let history = HISTORY.lock().unwrap_or_else(|e| e.into_inner());
+    history.items.iter().filter(|s| s.ts_ms >= since_ms).cloned().collect()
 }
 
 /// The newest `count` samples, oldest first. The window asks for this when it opens, so
