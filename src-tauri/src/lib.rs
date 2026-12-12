@@ -24,6 +24,15 @@ use tauri::{
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        // Minimizing and restoring change the size, so this is where a minimize is noticed.
+        .on_window_event(|window, event| {
+            if window.label() == "main" {
+                if let tauri::WindowEvent::Resized(_) = event {
+                    let visible = window.is_visible().unwrap_or(true) && !window.is_minimized().unwrap_or(false);
+                    engine::set_window_visible(window.app_handle(), visible);
+                }
+            }
+        })
         .setup(|app| {
             if let Ok(dir) = app.path().app_data_dir() {
                 applog::init(dir.join("logs"));
@@ -127,7 +136,14 @@ fn toggle_window<R: Runtime>(app: &tauri::AppHandle<R>) {
         let visible   = win.is_visible().unwrap_or(false);
         let minimized = win.is_minimized().unwrap_or(false);
         // A minimized window still counts as "visible": bring it back instead of hiding it
-        if visible && !minimized { let _ = win.hide(); }
-        else { let _ = win.show(); let _ = win.unminimize(); let _ = win.set_focus(); }
+        if visible && !minimized {
+            let _ = win.hide();
+            engine::set_window_visible(app, false);
+        } else {
+            let _ = win.show();
+            let _ = win.unminimize();
+            let _ = win.set_focus();
+            engine::set_window_visible(app, true);
+        }
     }
 }

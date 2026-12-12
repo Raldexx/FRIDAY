@@ -76,19 +76,19 @@ Bu tablo 4.3 sürümünün neden "temel sürümü" olduğunu açıklar: yeni mod
 
 ### 4.3 — Foundation (yeni özellik yok)
 
-**Durum (11 Aralık 2026):** Yedi adımın yedisi de yazıldı; Linux’ta çalıştırılabilen kısımlar doğrulandı, CI henüz GitHub’da çalışmadı. Windows'ta gerçek test bekleniyor; "Done when" maddeleri ancak o testten sonra işaretlenir.
+**Durum (12 Aralık 2026):** Tamamlandı. Yedi adımın yedisi de yazıldı, Windows'ta denendi (eski verinin taşınması dahil), CI yeşil ve performans ölçüldü (Bölüm 5). 4.4 ile birlikte `4.4.0` olarak yayınlanacak.
 
 | Başlık | Durum |
 |---|---|
 | Kod bölme | Yazıldı (`App.tsx` 1166 → 568 satır, `commands.rs` 9 modüle bölündü; `system.ts` hâlâ büyük) |
 | Metrics Engine | Yazıldı (Rust döngüsü, halka tampon, mod başına aralık) |
-| Kalıcı Depolama | Yazıldı (JSON, `schema_version`, `localStorage` taşıma); gerçek eski veriyle Windows'ta denenecek |
+| Kalıcı Depolama | Tamamlandı (JSON, `schema_version`, `localStorage` taşıma); gerçek eski veriyle Windows'ta denendi |
 | Hata Yönetimi ve Kayıt | Yazıldı (`AppError`, dönen log dosyası); GPU grafiğinde "veri yok" durumu açık iş |
-| Güvenlik | Yazıldı (CSP ve izin daraltma); gerçek WebView2'de denenecek |
+| Güvenlik | Tamamlandı (CSP ve izin daraltma); gerçek WebView2'de denendi, veriler normal geliyor |
 | Altyapı: `windows` crate | Yeni Windows kodu yazılmadığı için henüz kullanılmadı; eski `winapi` kodu dokunuldukça taşınacak |
 | Altyapı: testler | Yazıldı (Rust 40, arayüz 25 test; arayüz için Vitest) |
 | Altyapı: CI | Yazıldı (`ci.yml`: arayüz testi + derleme, Rust testi, Windows derleme kontrolü) |
-| Altyapı: performans ölçümü | Bekliyor, Windows'ta elle ölçülecek |
+| Altyapı: performans ölçümü | Tamamlandı (Bölüm 5, "Measured Performance") |
 
 **Goal:** Kodu toparlamak. Kullanıcının göreceği tek fark uygulamanın daha stabil ve hafif çalışması olmalı.
 
@@ -127,7 +127,7 @@ Bu tablo 4.3 sürümünün neden "temel sürümü" olduğunu açıklar: yeni mod
 
 ### 4.4 — Hardware Insights + Smart Notifications
 
-**Durum (11 Aralık 2026):** Kod yazıldı, Linux'ta derlendi ve birim testleri geçti. Windows'ta denenmedi. **Eksik:** GPU *kullanım yüzdesi* yok, yalnızca GPU sıcaklığı (okunabiliyorsa) var. Kullanım yüzdesi Windows'a özel bir ölçüm kodu (PDH sayaçları) gerektiriyor ve bunu Windows'ta deneyemeden yazmak riskli; 4.4.1 olarak ayrı yapılacak.
+**Durum (12 Aralık 2026):** Tamamlandı, Windows'ta denendi ve geçti. **Eksik:** GPU *kullanım yüzdesi* yok, yalnızca GPU sıcaklığı (okunabiliyorsa) var. Kullanım yüzdesi Windows'a özel bir ölçüm kodu (PDH sayaçları) gerektiriyor ve bunu Windows'ta deneyemeden yazmak riskli; 4.4.1 olarak ayrı yapılacak.
 
 Aynı ölçüm verisini kullandıkları için birlikte yapılır.
 
@@ -433,6 +433,21 @@ Bunlar başlangıç hedefleridir. 4.3'te gerçek ölçüm yapılınca rakamlar g
 - Uygulama açılış süresi: **3 saniyenin altında**
     
 - Hiçbir modül arayüzü kilitlememeli (ağır işler arka planda yapılır)
+
+### Measured Performance (4.4.0, Windows, Görev Yöneticisi)
+
+Hedefler başlangıç değerleriydi, aşağıdakiler gerçek ölçümler. CPU değerleri bir dakika boyunca görülen aralıktır.
+
+| Durum | CPU | Bellek | Hedef |
+|---|---|---|---|
+| Pencere açık, eco mod, boşta | %0–1 | ~85 MB | Tutuyor |
+| Pencere tepsiye gizli, eco mod | ~%0.5 | ~70 MB | Tutuyor |
+| Pencere tepsiye gizli, normal mod, akıllı bildirimler açık | %1'in altı | ~70 MB | Tutuyor |
+| Pencere açık, normal mod | %1–4 | ~180 MB (grafik düzeltmesinden önce ölçüldü) | CPU hedefi eco modu içindi |
+| Insights penceresi açık | normal modla aynı | normal modla aynı | – |
+| Açılış süresi | – | – | 2 saniyenin altı, tutuyor |
+
+Ölçüm sırasında bulunan iki sorun çözüldü: (1) tepsiye gizliyken sayfa işlem listesini ve Spotify'ı yoklamaya devam ediyordu (pencerenin görünürlüğünü artık Rust bildiriyor), (2) normal modda 100 grafik çubuğu her saniye animasyon yapıyordu (ana ekranda ~%8 CPU; animasyon kaldırılınca %1–4).
     
 
 ---

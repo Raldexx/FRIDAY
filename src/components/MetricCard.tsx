@@ -21,6 +21,9 @@ export function MetricCard({ label, value, sub, color, history, onClick, childre
   const barClr   = tc ? tc.sparkline : (danger || color);
   const bigClr   = tc ? tc.textPrimary : (danger || undefined);
 
+  const recent = history.slice(-20);
+  const max    = Math.max(...recent, 1);
+
   const cardStyle: React.CSSProperties = tc
     ? { background: tc.cardBg, borderColor: tc.cardBorder, backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)' }
     : {};
@@ -42,11 +45,12 @@ export function MetricCard({ label, value, sub, color, history, onClick, childre
       {sub && <div className="text-[10px]" style={{ color: tc ? tc.textMuted : undefined }}><span className={!tc ? 'text-black/30 dark:text-white/30' : ''}>{sub}</span></div>}
       {onClick && <div className="absolute top-3 right-3 text-[10px] font-bold" style={{ color: tc ? 'rgba(255,255,255,0.2)' : undefined }}><span className={!tc ? 'text-black/20 dark:text-white/20' : ''}>↗</span></div>}
       <div className="flex items-end gap-[2px] h-6 mt-1">
-        {history.slice(-20).map((v, i) => {
-          const max = Math.max(...history.slice(-20), 1);
+        {/* No CSS transition on the bars: with a new sample every second, a 300 ms transition on
+            100 bars keeps the page animating most of the time, which costs CPU and GPU. */}
+        {recent.map((v, i) => {
           const h = Math.max(2, (v / max) * 24);
           const opacity = 0.3 + (v / max) * 0.7;
-          return <div key={i} className="flex-1 rounded-[2px_2px_0_0] transition-all duration-300" style={{ height: h, background: barClr, opacity }} />;
+          return <div key={i} className="flex-1 rounded-[2px_2px_0_0]" style={{ height: h, background: barClr, opacity }} />;
         })}
       </div>
       {children}

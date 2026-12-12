@@ -105,14 +105,16 @@ export const tr: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.3.0', date: 'Güncel — Altyapı sürümü',
+      ver: 'v4.4.0', date: 'Güncel — Altyapı, Analiz ve bildirimler',
       items: [
-        { type: 'imp', text: '🧱 Altyapı sürümü: yeni özellik yok — sonraki özellikler güvenle eklenebilsin diye kod modüllere ayrıldı' },
-        { type: 'imp', text: '📈 Tüm grafikleri artık Rust\'taki tek bir ölçüm döngüsü besliyor; pencere açılınca grafikler dolu geliyor, pencere gizliyken arayüz yeniden çizilmiyor' },
+        { type: 'add', text: '📊 Analiz: CPU, RAM, sıcaklıklar ve indirme hızı için son 5, 15 veya 60 dakikanın en az / ortalama / en çok değerlerini ve küçük bir grafiği gösteren yeni pencere' },
+        { type: 'add', text: '🔔 Akıllı bildirimler: CPU, RAM, disk ya da sıcaklık çok yüksek kalırsa Windows bildirimi (varsayılan kapalı, sınırları sen belirlersin, pencere gizliyken de çalışır)' },
+        { type: 'imp', text: '🧱 Altyapı: özellik değişmedi — yeni özellikler güvenle eklenebilsin diye kod modüllere ayrıldı' },
+        { type: 'imp', text: '📈 Tüm grafikleri artık Rust\'taki tek bir ölçüm döngüsü besliyor; pencere açılınca grafikler dolu geliyor, pencere tepsiye gizliyken hiçbir şey yoklanmıyor' },
         { type: 'imp', text: '💾 Ayarlar ve notlar uygulama veri klasöründe dosya olarak saklanıyor; eski verilerin ilk açılışta otomatik taşınıyor' },
         { type: 'add', text: '📝 Sorunlar izlenebilsin diye otomatik dönen log dosyası (uygulama veri klasöründe logs/friday.log)' },
         { type: 'imp', text: '🔒 Daha sıkı güvenlik: içerik güvenlik politikası açıldı, kullanılmayan izinler kaldırıldı' },
-        { type: 'imp', text: '✅ Her değişiklik için otomatik testler ve Windows derleme kontrolü' },
+        { type: 'imp', text: '🪶 İşlemciye daha hafif: küçük grafik çubukları artık her saniye animasyon yapmıyor' },
       ],
     },
     {

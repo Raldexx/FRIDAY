@@ -9,9 +9,9 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 
 ## 1. Kısa özet
 
-- 4.3 "Foundation" sürümü yedi adımdan oluşuyor. **Yedisi de teslim edildi.** Geriye senin Windows testin kaldı.
+- 4.3 "Foundation" sürümü yedi adımdan oluşuyor. **Yedisi de teslim edildi, Windows'ta denendi ve CI yeşil.** 4.4 ile birlikte `4.4.0` olarak yayınlanacak.
 - 4.3'te yeni özellik yok. Amaç: kodu toparlamak, ölçümü Rust'a taşımak, veriyi güvenli saklamak, hata ve log düzenini kurmak, güvenliği sıkılaştırmak.
-- **Hiçbir şey henüz Windows'ta çalıştırılmadı.** Tüm doğrulama Linux sunucusunda yapıldı (derleme, birim testler, sahte Tauri ile arayüz testleri, headless Chromium). Gerçek test en sonda senin makinende yapılacak.
+- **Windows testi yapıldı** (12 Aralık 2026): derleme, testler, eski verinin taşınması, bildirimler ve performans ölçümü senin makinende geçti. Aşağıdaki adım notları ilk yazıldıkları zamanın durumunu anlatır, "Windows'ta denenmedi" diyen eksi maddelerin çoğu artık geçerli değil.
 
 | Adım | İçerik | Durum |
 |---|---|---|
@@ -55,7 +55,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **+** Mod değişince bekleme anında kesiliyor, değişiklik kaybolmuyor (zamanlama testleri var).
 - **−** Pencere gizliyken artık Rust 5 sn'de bir ölçüyor (eskiden sıfırdı). Maliyeti çok küçük ama sıfır değil. Linux'ta bir örnek yaklaşık 0,12 ms sürdü, Windows'ta disk ve sıcaklık okuma daha pahalı olabilir.
 - **−** Process listesi, hava durumu ve Spotify hâlâ arayüzden `setInterval` ile çekiliyor, motora taşınmadı.
-- **−** MD'deki performans hedefleri (boşta CPU %1, bellek 150 MB, açılış 3 sn) henüz ölçülmedi, Windows'ta senin ölçmen gerekiyor.
+- **+** MD'deki performans hedefleri Windows'ta ölçüldü ve tutuyor (eco: CPU %0–1, ~85 MB; açılış 2 sn altı). Ayrıntı `P.D.C.C.md` Bölüm 5'te.
 
 ### Adım 5 — Hata türü ve log
 - **+** Tek tip `AppError`: dışarıya hata dönen 9 komut aynı türü kullanıyor. Arayüze giden mesaj aynı kaldı.
@@ -81,13 +81,12 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **+** `ci.yml` genişledi: arayüz testi, Rust testi (Linux) ve yeni bir **Windows derleme kontrolü**. Proje yalnızca Windows için olduğu halde eski CI hiç Windows'ta derlemiyordu, yani `#[cfg(windows)]` kodu (tray, ikon çıkarma, aktif pencere, Spotify başlığı) hiç derlenmiyordu.
 - **+** README'nin "Continuous Integration" bölümü gerçek iş akışlarını anlatıyor, "Tests" bölümü eklendi.
 - **+** Uygulama içi changelog'a v4.3.0 girişi eklendi (EN / TR / ES).
-- **−** Sürüm numarası hâlâ 4.2.0 (`package.json`, `Cargo.toml`, `tauri.conf.json`). Changelog 4.3.0 diyor ama numarayı yayın zamanı senin yükseltmen gerekiyor.
+- **−** Sürüm numarası yayın anında `4.4.0` yapılacak (`package.json`, `Cargo.toml`, `tauri.conf.json`, `App.tsx`'teki "v4.2" yazısı).
 - **−** Windows CI işinin ilk çalışmasında, adım 2'de taşınan ama hiç derlenmemiş Windows kodundan hata çıkabilir. Bu beklenen bir şey, işin amacı da bu.
 - **−** Rust testleri Windows'ta çalıştırılmıyor, yalnızca Linux'ta. Tauri bağımlılığı olan test programları Windows'ta bazen başlamıyor, bu yüzden Windows tarafında sadece derleme kontrolü var.
-- **−** Performans hedeflerinin gerçek rakamları hâlâ yok, bunu ancak Windows'ta sen ölçebilirsin.
 - **−** `src-tauri/src/commands.rs` (797 satır) adım 2'den kalan eski dosya. `lib.rs` onu kullanmıyor, kod ölü. Silinmeli (`git rm src-tauri/src/commands.rs`), zip dosya silemediği için elle.
 
-### 4.4 — Hardware Insights + Smart Notifications (yazıldı, Windows'ta denenmedi)
+### 4.4 — Hardware Insights + Smart Notifications (tamamlandı, Windows'ta denendi)
 - **+** **Insights:** alt sıradaki yeni "Insights" düğmesi bir pencere açar. Son 5 / 15 / 60 dakikanın CPU, RAM, CPU sıcaklığı, GPU sıcaklığı ve indirme hızı için en düşük / ortalama / en yüksek değerini ve küçük bir grafiği gösterir. Veri Metrics Engine'in zaten tuttuğu geçmişten gelir, ek ölçüm yapılmaz (`insights.rs`).
 - **+** Okunamayan sensör sıfır gibi çizilmez, "Veri yok" yazar (çizgi kopuk gösterilir).
 - **+** **Akıllı bildirimler:** CPU, RAM, disk ve sıcaklık için ayrı açma/kapama ve eşik. Değer eşiğin üstünde belirli süre (varsayılan 30 sn) kalırsa Windows bildirimi gelir, aynı uyarı bekleme süresi (varsayılan 10 dk) dolmadan tekrarlanmaz. Takip Rust'ta (`alerts.rs`) yapılır, bu yüzden pencere tepsideyken de çalışır.
@@ -96,9 +95,9 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **+** Yeni test: Rust 24, arayüz 17. Uyarı kurallarını bilerek bozunca ilgili testler kırmızıya döndü.
 - **−** **GPU kullanım yüzdesi yok**, yalnızca GPU sıcaklığı (okunabiliyorsa). Kullanım yüzdesi Windows'a özel ölçüm kodu istiyor, denenemeden yazmadım. 4.4.1 olarak ayrı yapılabilir.
 - **−** Yeni bağımlılık: `tauri-plugin-notification` (resmi Tauri eklentisi). `Cargo.toml` ve `Cargo.lock` değişti, `ELLE-KOPYALA` klasöründe.
-- **−** Windows'ta bildirim hiç görülmedi. Odak Yardımı / Rahatsız Etme açıksa bildirim gizlenebilir. `tauri dev` ile çalışırken bildirim uygulama adıyla değil "PowerShell" adıyla görünebilir, kurulu uygulamada düzelir.
-- **−** Arayüz görsel olarak denenmedi (alt sıradaki 4 düğmenin sığması, pencerenin görünümü, sanatçı temasındaki renkler). Kodu derlendi ve tipleri doğru, ama ekranda ilk kez sen göreceksin.
-- **−** Uygulama içi changelog'a 4.4 girişi henüz eklenmedi (4.3 henüz yayınlanmadı).
+- **+** Windows'ta denendi, hepsi geçti. Bildirimler Odak Yardımı / Rahatsız Etme açıksa gizlenebilir, `tauri dev` ile çalışırken "PowerShell" adıyla görünebilir.
+- **+** Performans ölçümünde iki sorun bulunup çözüldü: tepsiye gizliyken sayfanın yoklamaya devam etmesi (pencere görünürlüğünü artık Rust bildiriyor) ve normal modda 100 grafik çubuğunun her saniye animasyon yapması (ana ekranda ~%8 CPU, şimdi %1–4). Ölçümler `P.D.C.C.md` Bölüm 5'te.
+- **+** 4.3 ile 4.4 tek sürüm olarak (`4.4.0`) yayınlanacak. Uygulama içi changelog tek girişte birleştirildi.
 
 ---
 
@@ -114,7 +113,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 ## 4. Projenin genel eksileri (−)
 
 **Doğrulanmamış olanlar**
-- **−** Windows'ta hiçbir şey çalıştırılmadı. Windows'a özel kodun bir kısmı derlenemedi bile (yeni Windows CI işi bunu ilk çalışmasında gösterecek).
+- **+** Windows'ta çalıştırıldı ve CI'daki Windows derleme işi yeşil.
 
 **Kod borcu**
 - **−** `winapi` crate'i eski, Microsoft'un `windows` crate'ine geçiş yapılmadı (yeni kod onu kullanacak, eski kod dokunuldukça taşınacak).
@@ -137,7 +136,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 ## 5. Yapılacaklar
 
 ### 4.3'ü bitirmek için
-1. **Senin Windows testin** (aşağıdaki liste). Adım 7 teslim edildi, kod tarafında başka adım kalmadı.
+1. Yok. Windows testi ve performans ölçümü yapıldı. Kalanlar: `4.4.0` sürüm numarası, yayın, açık Dependabot PR'ları.
 2. Testten sonra: ölçülen rakamlarla performans hedeflerini güncelle, sürüm numarasını 4.3.0 yap.
 
 ### Küçük açık işler (istersen 4.3'e, istersen sonrasına)

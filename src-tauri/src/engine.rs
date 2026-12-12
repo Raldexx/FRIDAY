@@ -6,11 +6,15 @@
 use crate::error::AppError;
 use crate::metrics::{sample_now, Sample};
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 use tauri::Emitter;
 
 const EVENT: &str = "metrics://sample";
+
+/// Sent to the window whenever it is hidden to the tray, minimized or shown again.
+const VISIBILITY_EVENT: &str = "window://visibility";
 
 /// About one hour at the normal 1 s rate.
 const HISTORY_SIZE: usize = 3600;
@@ -172,6 +176,26 @@ pub fn metrics_set_visible(visible: bool) {
     PACER.set_visible(visible);
 }
 
+/// The window's last known visibility, as far as Rust is concerned.
+static WINDOW_VISIBLE: AtomicBool = AtomicBool::new(true);
+
+/// `true` when `visible` is a change from `last` (and remembers it).
+fn visibility_changed(last: &AtomicBool, visible: bool) -> bool {
+    last.swap(visible, Ordering::SeqCst) != visible
+}
+
+/// Rust hides and shows the window itself (tray icon), so it must not wait for the web page
+/// to notice. A hidden window can still report `document.hidden == false`, and then the page
+/// keeps polling the process list and Spotify every couple of seconds for nobody.
+/// This slows the sampler down and tells the page to pause. Calling it with the same value
+/// again does nothing.
+pub fn set_window_visible<R: tauri::Runtime>(app: &tauri::AppHandle<R>, visible: bool) {
+    if visibility_changed(&WINDOW_VISIBLE, visible) {
+        PACER.set_visible(visible);
+        let _ = app.emit(VISIBILITY_EVENT, visible);
+    }
+}
+
 /// Every sample taken at or after `since_ms` (Unix milliseconds), oldest first. Used by
 /// the Hardware Insights report.
 pub fn samples_since(since_ms: u64) -> Vec<Sample> {
@@ -214,6 +238,15 @@ mod tests {
         let mut ring = Ring::new(10);
         ring.push(1);
         assert_eq!(ring.last(60), vec![1]);
+    }
+
+    #[test]
+    fn a_visibility_change_is_reported_once() {
+        let last = AtomicBool::new(true);
+        assert!(!visibility_changed(&last, true));   // still visible: nothing to do
+        assert!(visibility_changed(&last, false));   // hidden now
+        assert!(!visibility_changed(&last, false));  // same again: nothing to do
+        assert!(visibility_changed(&last, true));    // shown again
     }
 
     #[test]

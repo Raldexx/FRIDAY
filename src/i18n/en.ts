@@ -105,14 +105,16 @@ export const en: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.3.0', date: 'Current — Foundation release',
+      ver: 'v4.4.0', date: 'Current — Foundation, Insights and notifications',
       items: [
-        { type: 'imp', text: '🧱 Foundation release: no new features — the code was reorganized into modules so the next features can be built safely' },
-        { type: 'imp', text: '📈 One measuring loop in Rust now feeds every chart; charts are already filled when the window opens, and nothing is redrawn while the window is hidden' },
+        { type: 'add', text: '📊 Insights: a new window with min / average / max and a small graph for CPU, RAM, temperatures and download speed over the last 5, 15 or 60 minutes' },
+        { type: 'add', text: '🔔 Smart notifications: a Windows notification when CPU, RAM, disk or temperature stays too high (off by default, you set the limits, works while the window is hidden)' },
+        { type: 'imp', text: '🧱 Foundation: no features changed — the code was reorganized into modules so new features can be built safely' },
+        { type: 'imp', text: '📈 One measuring loop in Rust now feeds every chart; charts are already filled when the window opens, and nothing is polled while the window is hidden in the tray' },
         { type: 'imp', text: '💾 Settings and notes are saved as files in the app data folder; your old data is moved over automatically on first start' },
         { type: 'add', text: '📝 Log file (logs/friday.log in the app data folder) with automatic rotation, so problems can be traced' },
         { type: 'imp', text: '🔒 Stricter security: content security policy turned on and unused permissions removed' },
-        { type: 'imp', text: '✅ Automated tests and a Windows build check for every change' },
+        { type: 'imp', text: '🪶 Lighter on the CPU: the small graph bars no longer animate every second' },
       ],
     },
     {

@@ -318,13 +318,21 @@ export function useSystemData() {
     };
   }, [settings.autoModeEnabled, detectAutoMode]);
 
+  // Whether Rust says the window is on screen (tray hide, minimize). The page's own
+  // `document.hidden` is not enough: a window hidden to the tray can still report "visible".
+  const rustVisible    = useRef(true);
+  const appliedVisible = useRef(true);
+
   useEffect(() => {
     startPolling();
     // No point updating things nobody can see: pause while hidden / minimized, resume right away.
     // Rust is told too, so it can slow its own sampling down while the window is hidden.
-    const onVisibility = () => {
-      inv('metrics_set_visible', { visible: !document.hidden });
-      if (document.hidden) {
+    const syncVisibility = () => {
+      const visible = rustVisible.current && !document.hidden;
+      if (visible === appliedVisible.current) return;
+      appliedVisible.current = visible;
+      inv('metrics_set_visible', { visible });
+      if (!visible) {
         if (fastId.current) clearInterval(fastId.current);
         if (slowId.current) clearInterval(slowId.current);
       } else {
@@ -332,12 +340,25 @@ export function useSystemData() {
         loadHistory();
       }
     };
-    document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('visibilitychange', syncVisibility);
+
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    if (inTauri()) {
+      (async () => {
+        const { listen } = await import('@tauri-apps/api/event');
+        const stop = await listen<boolean>('window://visibility', e => { rustVisible.current = e.payload; syncVisibility(); });
+        if (disposed) stop(); else unlisten = stop;
+      })();
+    }
+
     if (settings.alwaysOnTop) {
       import('@tauri-apps/api/window').then(async ({ Window }) => { try { const w = await Window.getCurrent(); await w.setAlwaysOnTop(true); } catch {} });
     }
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
+      disposed = true;
+      unlisten?.();
+      document.removeEventListener('visibilitychange', syncVisibility);
       if (fastId.current) clearInterval(fastId.current);
       if (slowId.current) clearInterval(slowId.current);
     };

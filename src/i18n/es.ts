@@ -105,14 +105,16 @@ export const es: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.3.0', date: 'Actual — Versión de base',
+      ver: 'v4.4.0', date: 'Actual — Base, Análisis y notificaciones',
       items: [
-        { type: 'imp', text: '🧱 Versión de base: sin funciones nuevas — el código se reorganizó en módulos para poder añadir las próximas funciones con seguridad' },
-        { type: 'imp', text: '📈 Un único bucle de medición en Rust alimenta ahora todas las gráficas; al abrir la ventana ya están llenas y no se redibuja nada mientras está oculta' },
+        { type: 'add', text: '📊 Análisis: nueva ventana con mínimo / promedio / máximo y un pequeño gráfico de CPU, RAM, temperaturas y velocidad de descarga de los últimos 5, 15 o 60 minutos' },
+        { type: 'add', text: '🔔 Notificaciones inteligentes: aviso de Windows cuando CPU, RAM, disco o temperatura se mantienen demasiado altos (desactivadas por defecto, tú defines los límites, funcionan con la ventana oculta)' },
+        { type: 'imp', text: '🧱 Base: sin cambios de funciones — el código se reorganizó en módulos para añadir nuevas funciones con seguridad' },
+        { type: 'imp', text: '📈 Un único bucle de medición en Rust alimenta ahora todas las gráficas; al abrir la ventana ya están llenas y no se consulta nada mientras está oculta en la bandeja' },
         { type: 'imp', text: '💾 Los ajustes y las notas se guardan como archivos en la carpeta de datos de la app; tus datos antiguos se mueven solos en el primer inicio' },
         { type: 'add', text: '📝 Archivo de registro (logs/friday.log en la carpeta de datos) con rotación automática para poder rastrear problemas' },
         { type: 'imp', text: '🔒 Seguridad más estricta: política de seguridad de contenido activada y permisos sin uso eliminados' },
-        { type: 'imp', text: '✅ Pruebas automáticas y comprobación de compilación en Windows para cada cambio' },
+        { type: 'imp', text: '🪶 Más ligero para la CPU: las barras pequeñas de los gráficos ya no se animan cada segundo' },
       ],
     },
     {
