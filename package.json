@@ -15,7 +15,7 @@
     "@tauri-apps/api":  "^2.0.0",
     "@tauri-apps/plugin-shell": "^2.0.0",
     "recharts":         "^2.12.7",
-    "lucide-react":     "^0.446.0",
+    "lucide-react":     "^1.89.0",
     "clsx":             "^2.1.1",
     "tailwind-merge":   "^2.5.2",
     "class-variance-authority": "^0.7.0",
