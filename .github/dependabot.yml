@@ -1,6 +1,9 @@
 version: 2
 updates:
   # Frontend dependencies
+  # Small updates (minor and patch) come together in one pull request. Major updates
+  # (React 19, Vite 8, Tailwind 4 ...) often need code changes, so each one gets its own
+  # pull request and can be handled on its own.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -8,10 +11,11 @@ updates:
     open-pull-requests-limit: 5
     groups:
       npm-dependencies:
-        patterns:
-          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
-  # Rust dependencies
+  # Rust dependencies (same idea as above)
   - package-ecosystem: "cargo"
     directory: "/src-tauri"
     schedule:
@@ -19,8 +23,9 @@ updates:
     open-pull-requests-limit: 5
     groups:
       cargo-dependencies:
-        patterns:
-          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   # GitHub Actions versions
   - package-ecosystem: "github-actions"
