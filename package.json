@@ -14,7 +14,7 @@
     "react-dom":        "^18.3.1",
     "@tauri-apps/api":  "^2.0.0",
     "@tauri-apps/plugin-shell": "^2.0.0",
-    "recharts":         "^2.12.7",
+    "recharts":         "^3.11.3",
     "lucide-react":     "^0.446.0",
     "clsx":             "^2.1.1",
     "tailwind-merge":   "^2.5.2",
