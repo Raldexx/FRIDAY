@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { getStored, setStored } from '@/store/storage';
 import { inTauri } from '@/lib/tauri';
 import { logErrorOnce } from '@/lib/log';
+import { DEFAULT_ALERTS, normalizeAlerts, toRustConfig, type AlertSettings } from '@/lib/alerts';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -82,11 +83,15 @@ export interface Settings {
   photoRotation:    boolean;
   autoModeEnabled:  boolean;    // Enable automatic mode detection
   manualLock:       boolean;    // Lock to current mode (override auto-detection)
+  alerts:           AlertSettings; // Smart Notifications
 }
 
 export function loadSettings(): Settings {
-  try { return { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, ...getStored<Partial<Settings>>('settings', {}) }; }
-  catch { return { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false }; }
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS };
+  try {
+    const merged = { ...defaults, ...getStored<Partial<Settings>>('settings', {}) };
+    return { ...merged, alerts: normalizeAlerts(merged.alerts) };
+  } catch { return defaults; }
 }
 
 export function saveSettings(s: Partial<Settings>) {
@@ -251,6 +256,11 @@ export function useSystemData() {
   useEffect(() => {
     inv('metrics_set_mode', { mode: settings.perfMode });
   }, [settings.perfMode]);
+
+  // Smart Notifications are watched in Rust (alerts.rs); it needs the current settings and language.
+  useEffect(() => {
+    inv('alerts_set_config', { config: toRustConfig(settings.alerts, settings.language) });
+  }, [settings.alerts, settings.language]);
 
   // Listen to the sampler for as long as the app is open.
   useEffect(() => {

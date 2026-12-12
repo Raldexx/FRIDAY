@@ -69,6 +69,38 @@ export interface I18n {
   gotIt: string;
   artistThemeLabel: string;
   photoRotationLabel: string;
+  insights: {
+    title: string;
+    heading: string;
+    tabReport: string;
+    tabAlerts: string;
+    basedOn: (secs: number) => string;
+    waiting: string;
+    desktopOnly: string;
+    noData: string;
+    cpu: string;
+    ram: string;
+    cpuTemp: string;
+    gpuTemp: string;
+    netDown: string;
+    disk: string;
+    temp: string;
+    min: string;
+    avg: string;
+    max: string;
+    free: string;
+    minutes: (n: number) => string;
+    seconds: (n: number) => string;
+    alertsMaster: string;
+    alertsHint: string;
+    above: string;
+    sustain: string;
+    cooldown: string;
+    noTempSensor: string;
+    sendTest: string;
+    recent: string;
+    noRecent: string;
+  };
   changelogEntries: ReadonlyArray<{
     ver: string;
     date: string;

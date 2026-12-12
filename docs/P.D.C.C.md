@@ -127,6 +127,8 @@ Bu tablo 4.3 sürümünün neden "temel sürümü" olduğunu açıklar: yeni mod
 
 ### 4.4 — Hardware Insights + Smart Notifications
 
+**Durum (11 Aralık 2026):** Kod yazıldı, Linux'ta derlendi ve birim testleri geçti. Windows'ta denenmedi. **Eksik:** GPU *kullanım yüzdesi* yok, yalnızca GPU sıcaklığı (okunabiliyorsa) var. Kullanım yüzdesi Windows'a özel bir ölçüm kodu (PDH sayaçları) gerektiriyor ve bunu Windows'ta deneyemeden yazmak riskli; 4.4.1 olarak ayrı yapılacak.
+
 Aynı ölçüm verisini kullandıkları için birlikte yapılır.
 
 - Hardware Insights

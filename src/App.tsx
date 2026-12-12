@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, BarChart2, Zap, Minus, Maximize2, X, Image, Clock } from 'lucide-react';
+import { Settings, BarChart2, Zap, Minus, Maximize2, X, Image, Clock, Activity } from 'lucide-react';
 import { useSystemData, PERF_CONFIG, type PerfMode, type Language } from '@/store/system';
 import { TRANSLATIONS, type I18n } from '@/i18n';
 import { Modal } from '@/components/ui/Modal';
@@ -14,6 +14,7 @@ import { ImageToolsModal } from '@/components/modals/ImageToolsModal';
 import { TourModal } from '@/components/modals/TourModal';
 import { TimerModal } from '@/components/modals/TimerModal';
 import { NotesModal } from '@/components/modals/NotesModal';
+import { InsightsModal } from '@/components/modals/InsightsModal';
 import { useClock } from '@/hooks/useClock';
 import { useNotes } from '@/hooks/useNotes';
 import { getArtistTheme, THEME_CFG, type ArtistTheme, type ThemeConfig } from '@/lib/theme';
@@ -21,7 +22,7 @@ import { ICARDI_IMG, ICARDI_IMG2 } from '@/assets/icardi';
 import { MADISON_IMG, MADISON_IMG2 } from '@/assets/madison';
 import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
 
-type ModalType = 'chart' | 'spotify' | 'settings' | 'actions' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | null;
+type ModalType = 'chart' | 'spotify' | 'settings' | 'actions' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | null;
 type ChartKey = 'cpu' | 'ram' | 'gpu' | 'net' | 'disk';
 
 // ── Window controls ───────────────────────────────────────────────────────────
@@ -345,9 +346,10 @@ export default function App() {
         </div>
 
         {/* ═══ BOTTOM BUTTONS ═══ */}
-        <div className="grid grid-cols-3 gap-2 no-drag">
+        <div className="grid grid-cols-4 gap-2 no-drag">
           {[
             {icon:<Settings size={14}/>,  label:t.settings,  action:()=>setModal('settings')},
+            {icon:<Activity size={14}/>,  label:t.insights.title, action:()=>setModal('insights')},
             {icon:<BarChart2 size={14}/>, label:t.changelog, action:()=>setModal('changelog')},
             {icon:<Image size={14}/>,     label:t.imageTools, action:()=>setModal('imagetools')},
           ].map(({icon,label,action})=>(
@@ -557,6 +559,7 @@ export default function App() {
             {t.close}
           </button>
         </Modal>
+        <InsightsModal open={modal==='insights'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} alerts={settings.alerts} onAlerts={alerts=>updateSettings({alerts})} />
         <WorldClockModal open={modal==='worldclock'} onClose={()=>setModal(null)} t={t} tc={tc} />
         <ImageToolsModal open={modal==='imagetools'} onClose={()=>setModal(null)} tc={tc} />
         <TourModal open={showTour} onClose={closeTour} t={t} tc={tc} />

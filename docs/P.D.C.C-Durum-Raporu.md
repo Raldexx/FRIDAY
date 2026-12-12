@@ -87,12 +87,25 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **−** Performans hedeflerinin gerçek rakamları hâlâ yok, bunu ancak Windows'ta sen ölçebilirsin.
 - **−** `src-tauri/src/commands.rs` (797 satır) adım 2'den kalan eski dosya. `lib.rs` onu kullanmıyor, kod ölü. Silinmeli (`git rm src-tauri/src/commands.rs`), zip dosya silemediği için elle.
 
+### 4.4 — Hardware Insights + Smart Notifications (yazıldı, Windows'ta denenmedi)
+- **+** **Insights:** alt sıradaki yeni "Insights" düğmesi bir pencere açar. Son 5 / 15 / 60 dakikanın CPU, RAM, CPU sıcaklığı, GPU sıcaklığı ve indirme hızı için en düşük / ortalama / en yüksek değerini ve küçük bir grafiği gösterir. Veri Metrics Engine'in zaten tuttuğu geçmişten gelir, ek ölçüm yapılmaz (`insights.rs`).
+- **+** Okunamayan sensör sıfır gibi çizilmez, "Veri yok" yazar (çizgi kopuk gösterilir).
+- **+** **Akıllı bildirimler:** CPU, RAM, disk ve sıcaklık için ayrı açma/kapama ve eşik. Değer eşiğin üstünde belirli süre (varsayılan 30 sn) kalırsa Windows bildirimi gelir, aynı uyarı bekleme süresi (varsayılan 10 dk) dolmadan tekrarlanmaz. Takip Rust'ta (`alerts.rs`) yapılır, bu yüzden pencere tepsideyken de çalışır.
+- **+** Genel anahtar varsayılan olarak **kapalı**, kimse habersiz bildirimle karşılaşmaz. "Deneme bildirimi gönder" düğmesi var.
+- **+** Bildirim metinleri EN / TR / ES.
+- **+** Yeni test: Rust 24, arayüz 17. Uyarı kurallarını bilerek bozunca ilgili testler kırmızıya döndü.
+- **−** **GPU kullanım yüzdesi yok**, yalnızca GPU sıcaklığı (okunabiliyorsa). Kullanım yüzdesi Windows'a özel ölçüm kodu istiyor, denenemeden yazmadım. 4.4.1 olarak ayrı yapılabilir.
+- **−** Yeni bağımlılık: `tauri-plugin-notification` (resmi Tauri eklentisi). `Cargo.toml` ve `Cargo.lock` değişti, `ELLE-KOPYALA` klasöründe.
+- **−** Windows'ta bildirim hiç görülmedi. Odak Yardımı / Rahatsız Etme açıksa bildirim gizlenebilir. `tauri dev` ile çalışırken bildirim uygulama adıyla değil "PowerShell" adıyla görünebilir, kurulu uygulamada düzelir.
+- **−** Arayüz görsel olarak denenmedi (alt sıradaki 4 düğmenin sığması, pencerenin görünümü, sanatçı temasındaki renkler). Kodu derlendi ve tipleri doğru, ama ekranda ilk kez sen göreceksin.
+- **−** Uygulama içi changelog'a 4.4 girişi henüz eklenmedi (4.3 henüz yayınlanmadı).
+
 ---
 
 ## 3. Projenin genel artıları (+)
 
 - **+** Tamamen yerel çalışıyor: telemetri yok, kişisel veri dışarı gitmiyor (tek istisna hava durumu için wttr.in'e giden IP).
-- **+** Rust tarafı modüler ve testli: 40 birim test geçiyor, derleme uyarısız. Arayüzde de 25 test var.
+- **+** Rust tarafı modüler ve testli: 64 birim test geçiyor, derleme uyarısız. Arayüzde de 42 test var.
 - **+** Veri saklama güvenli ve sürümlü, bozuk dosya uygulamayı çökertmiyor.
 - **+** Üç dil desteği (EN, TR, ES), performans modları, otomatik mod algılama.
 - **+** Spotify için PKCE ile Web API girişi (8 test), ağır bir bağımlılık eklemeden.
