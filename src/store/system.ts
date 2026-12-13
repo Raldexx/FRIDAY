@@ -3,6 +3,7 @@ import { getStored, setStored } from '@/store/storage';
 import { inTauri } from '@/lib/tauri';
 import { logErrorOnce } from '@/lib/log';
 import { DEFAULT_ALERTS, normalizeAlerts, toRustConfig, type AlertSettings } from '@/lib/alerts';
+import { defaultDashboard, normalizeDashboard, type DashboardSettings } from '@/lib/dashboard';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -84,13 +85,14 @@ export interface Settings {
   autoModeEnabled:  boolean;    // Enable automatic mode detection
   manualLock:       boolean;    // Lock to current mode (override auto-detection)
   alerts:           AlertSettings; // Smart Notifications
+  dashboard:        DashboardSettings; // Card layout and profiles
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard() };
   try {
     const merged = { ...defaults, ...getStored<Partial<Settings>>('settings', {}) };
-    return { ...merged, alerts: normalizeAlerts(merged.alerts) };
+    return { ...merged, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard) };
   } catch { return defaults; }
 }
 

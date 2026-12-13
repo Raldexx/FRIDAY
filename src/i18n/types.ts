@@ -69,6 +69,26 @@ export interface I18n {
   gotIt: string;
   artistThemeLabel: string;
   photoRotationLabel: string;
+  dashboard: {
+    edit: string;
+    done: string;
+    newProfile: string;
+    rename: string;
+    remove: string;
+    removeConfirm: string;
+    hiddenCards: string;
+    noneHidden: string;
+    moveEarlier: string;
+    moveLater: string;
+    makeWide: string;
+    makeNarrow: string;
+    hide: string;
+    show: string;
+    hint: string;
+    newName: (n: number) => string;
+    presets: { standard: string; minimal: string; monitor: string };
+    cards: { cpu: string; ram: string; gpu: string; net: string; disk: string; spotify: string; procs: string; notes: string; timer: string };
+  };
   insights: {
     title: string;
     heading: string;

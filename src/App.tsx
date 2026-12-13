@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, BarChart2, Zap, Minus, Maximize2, X, Image, Clock, Activity } from 'lucide-react';
 import { useSystemData, PERF_CONFIG, type PerfMode, type Language } from '@/store/system';
@@ -15,12 +15,15 @@ import { TourModal } from '@/components/modals/TourModal';
 import { TimerModal } from '@/components/modals/TimerModal';
 import { NotesModal } from '@/components/modals/NotesModal';
 import { InsightsModal } from '@/components/modals/InsightsModal';
+import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
+import { DashboardControls } from '@/components/dashboard/DashboardControls';
 import { useClock } from '@/hooks/useClock';
 import { useNotes } from '@/hooks/useNotes';
 import { getArtistTheme, THEME_CFG, type ArtistTheme, type ThemeConfig } from '@/lib/theme';
 import { ICARDI_IMG, ICARDI_IMG2 } from '@/assets/icardi';
 import { MADISON_IMG, MADISON_IMG2 } from '@/assets/madison';
 import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
+import { activeProfile, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings } from '@/lib/dashboard';
 
 type ModalType = 'chart' | 'spotify' | 'settings' | 'actions' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | null;
 type ChartKey = 'cpu' | 'ram' | 'gpu' | 'net' | 'disk';
@@ -41,6 +44,13 @@ export default function App() {
   const [modal, setModal] = useState<ModalType>(null);
   const [chartKey, setChartKey] = useState<ChartKey|null>(null);
   const [showTour, setShowTour] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  // Dashboard: the active profile decides which cards are shown, in what order and how wide.
+  const dashboard = settings.dashboard;
+  const profile = activeProfile(dashboard);
+  const saveDashboard = (next: DashboardSettings) => updateSettings({ dashboard: next });
+  const saveCards = (cards: CardLayout[]) => saveDashboard(updateActiveCards(dashboard, cards));
 
   // ── Idle mode (15 min inactivity) ────────────────────────────────────────
   const [isIdle, setIsIdle] = useState(false);
@@ -125,6 +135,104 @@ export default function App() {
   const btnBase = cn('flex flex-col items-center gap-1 py-2.5 rounded-2xl text-[9px] font-bold tracking-[0.05em] transition-all duration-150 border');
   const cardCls = cn('rounded-2xl border p-3.5 transition-all duration-150', !tc&&'bg-white dark:bg-[#1c1c1e] border-black/[0.06] dark:border-white/[0.07]');
   const clickCardCls = cn(cardCls, 'cursor-pointer', !tc&&'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]', tc&&'hover:opacity-90');
+
+  // Every card of the dashboard. The layout decides which of them are shown, in what order and how wide.
+  // (The AI Translator card is hidden for now: components/TranslatorCard.tsx is kept for the planned DeepL rework.)
+  const cardNodes: Record<CardId, ReactNode> = {
+    cpu: (
+      <MetricCard label="CPU" value={`${Math.round(sys.cpu_percent)}%`} sub={`${fmtTemp(sys.cpu_temp)} · load`} color="#3b82f6" history={cpuHist} onClick={()=>openChart('cpu')} tc={tc} />
+    ),
+    ram: (
+      <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} color="#8b5cf6" history={ramHist} onClick={()=>openChart('ram')} tc={tc} />
+    ),
+    gpu: (
+      <MetricCard label="GPU" value={fmtTemp(sys.gpu_temp)} sub="temperature" color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={tc} />
+    ),
+    net: (
+      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} color="#10b981" history={netHist} onClick={()=>openChart('net')} tc={tc} />
+    ),
+    disk: (
+      <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} color="#6b7280" history={Array(60).fill(sys.disk_percent)} onClick={()=>openChart('disk')} tc={tc}>
+        <div className="h-[3px] rounded-full overflow-hidden mt-1" style={{background:tc?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)'}}>
+          <div className="h-full rounded-full transition-all duration-500" style={{width:`${sys.disk_percent}%`,background:tc?tc.sparkline:'#6b7280'}} />
+        </div>
+      </MetricCard>
+    ),
+    spotify: (
+      <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('spotify')}>
+        <div className="text-[9px] font-bold tracking-[0.12em]" style={{color:tc?tc.nowPlayingColor:'#1DB954'}}>{t.nowPlaying}</div>
+        <div className="text-[14px] font-bold truncate" style={tc?{color:tc.textPrimary}:{}}><span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>{settings.perfMode==='eco'?t.ecoNoSpotify:(spotify.playing?spotify.track:t.notPlaying)}</span></div>
+        {spotify.playing&&spotify.artist&&settings.perfMode!=='eco'&&<div className="text-[10px] truncate" style={muted()}><span className={!tc?'text-black/30 dark:text-white/30':''}>{spotify.artist}</span></div>}
+        <div className="absolute top-3 right-3 text-[10px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
+        <div className="flex items-end gap-[2px] h-5 mt-auto">
+          {Array(12).fill(0).map((_,i)=>(
+            <div key={i} className="flex-1 rounded-[2px_2px_0_0]"
+              style={{background:tc?tc.nowPlayingColor:'#1DB954',height:(spotify.playing&&settings.perfMode!=='eco')?`${4+Math.random()*14}px`:'3px',opacity:0.6,transition:'height 0.3s'}} />
+          ))}
+        </div>
+      </div>
+    ),
+    procs: (
+      <div style={cardStyle()} className={cardCls}>
+        <div className="text-[9px] font-bold tracking-[0.14em] mb-2" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/30 dark:text-white/30':''}>{t.topProcesses}</span></div>
+        <div className="flex flex-col gap-1.5">
+          {procs.length===0
+            ? <div className="text-[10px] py-2" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>No data</span></div>
+            : procs.slice(0,5).map(p=>(
+              <div key={p.pid} className="flex items-center gap-2 border-b pb-1.5 last:border-0 last:pb-0" style={tc?{borderColor:'rgba(255,255,255,0.05)'}:{borderColor:'rgba(0,0,0,0.04)'}}>
+                <ProcIcon exe={p.exe} name={p.name.replace(/\.exe$/i,'')} />
+                <div className="flex-1 min-w-0">
+                  <div className="text-[10px] font-semibold truncate" style={tc?{color:tc.textPrimary}:{}}><span className={!tc?'text-[#333] dark:text-[#ccc]':''}>{p.name.replace(/\.exe$/i,'')}</span></div>
+                  <div className="h-[2px] rounded-full mt-0.5 overflow-hidden" style={{background:tc?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.05)'}}>
+                    <div className="h-full rounded-full transition-all duration-300" style={{width:`${Math.min(100,p.cpu_percent)}%`,background:tc?tc.sparkline:'#3b82f6'}} />
+                  </div>
+                </div>
+                <span className="text-[9px] font-mono flex-shrink-0" style={muted()}><span className={!tc?'text-black/30 dark:text-white/30':''}>{p.cpu_percent.toFixed(1)}%</span></span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    ),
+    notes: (
+      <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('notes')}>
+        <div className="flex items-center justify-between">
+          <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/30 dark:text-white/30':''}>{t.notes}</span></div>
+          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={tc?{background:'rgba(255,255,255,0.08)',color:tc.textMuted}:{background:'rgba(0,0,0,0.05)',color:'rgba(0,0,0,0.3)'}}>{notes.length}</span>
+        </div>
+        {notes.length===0
+          ? <div className="text-[11px] flex-1 flex items-center" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>{t.notesAdd}</span></div>
+          : <div className="flex flex-col gap-1 flex-1">
+              {notes.slice(0,3).map(n=>(
+                <div key={n.id} className="flex items-center gap-1.5">
+                  <div className="w-1 h-1 rounded-full flex-shrink-0" style={{background:tc?tc.accent:'#60a5fa'}} />
+                  <span className="text-[10px] truncate" style={muted()}><span className={!tc?'text-[#555] dark:text-[#999]':''}>{n.text.length>28?n.text.slice(0,28)+'…':n.text}</span></span>
+                </div>
+              ))}
+              {notes.length>3&&<div className="text-[9px] pl-2.5" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>{t.notesMore(notes.length-3)}</span></div>}
+            </div>
+        }
+        <div className="text-[9px] mt-auto" style={muted()}><span className={!tc?'text-black/15 dark:text-white/15':''}>{t.noteAddBtn}</span></div>
+        <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
+      </div>
+    ),
+    timer: (
+      <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('timer')}>
+        <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}>
+          <span className={!tc?'text-black/30 dark:text-white/30':''}>{t.timer?.toUpperCase() || 'TIMER'}</span>
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center gap-1">
+          <div className="font-mono text-[22px] font-extrabold tabular-nums" style={tc?{color:tc.textPrimary}:{}}>
+            <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>00:00</span>
+          </div>
+          <div className="text-[9px]" style={muted()}>
+            <span className={!tc?'text-black/25 dark:text-white/25':''}>{t.timerStartHint}</span>
+          </div>
+        </div>
+        <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
+      </div>
+    ),
+  };
 
   return (
     <div
@@ -246,104 +354,15 @@ export default function App() {
         {isDemo && <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2 text-[10px] font-bold text-amber-700 dark:text-amber-400 text-center">{t.demoMode}</div>}
 
 
-        {/* ═══ CPU + RAM ═══ */}
-        <div className="grid grid-cols-2 gap-2">
-          <MetricCard label="CPU" value={`${Math.round(sys.cpu_percent)}%`} sub={`${fmtTemp(sys.cpu_temp)} · load`} color="#3b82f6" history={cpuHist} onClick={()=>openChart('cpu')} tc={tc} />
-          <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} color="#8b5cf6" history={ramHist} onClick={()=>openChart('ram')} tc={tc} />
-        </div>
-
-        {/* ═══ GPU + NETWORK ═══ */}
-        <div className="grid grid-cols-2 gap-2">
-          <MetricCard label="GPU" value={fmtTemp(sys.gpu_temp)} sub="temperature" color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={tc} />
-          <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} color="#10b981" history={netHist} onClick={()=>openChart('net')} tc={tc} />
-        </div>
-
-        {/* ═══ DISK + NOW PLAYING ═══ */}
-        <div className="grid grid-cols-2 gap-2">
-          <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} color="#6b7280" history={Array(60).fill(sys.disk_percent)} onClick={()=>openChart('disk')} tc={tc}>
-            <div className="h-[3px] rounded-full overflow-hidden mt-1" style={{background:tc?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)'}}>
-              <div className="h-full rounded-full transition-all duration-500" style={{width:`${sys.disk_percent}%`,background:tc?tc.sparkline:'#6b7280'}} />
-            </div>
-          </MetricCard>
-          <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('spotify')}>
-            <div className="text-[9px] font-bold tracking-[0.12em]" style={{color:tc?tc.nowPlayingColor:'#1DB954'}}>{t.nowPlaying}</div>
-            <div className="text-[14px] font-bold truncate" style={tc?{color:tc.textPrimary}:{}}><span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>{settings.perfMode==='eco'?t.ecoNoSpotify:(spotify.playing?spotify.track:t.notPlaying)}</span></div>
-            {spotify.playing&&spotify.artist&&settings.perfMode!=='eco'&&<div className="text-[10px] truncate" style={muted()}><span className={!tc?'text-black/30 dark:text-white/30':''}>{spotify.artist}</span></div>}
-            <div className="absolute top-3 right-3 text-[10px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
-            <div className="flex items-end gap-[2px] h-5 mt-auto">
-              {Array(12).fill(0).map((_,i)=>(
-                <div key={i} className="flex-1 rounded-[2px_2px_0_0]"
-                  style={{background:tc?tc.nowPlayingColor:'#1DB954',height:(spotify.playing&&settings.perfMode!=='eco')?`${4+Math.random()*14}px`:'3px',opacity:0.6,transition:'height 0.3s'}} />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ═══ TOP PROCESSES ═══ */}
-        {/* AI Translator card is hidden for now: components/TranslatorCard.tsx is kept for the planned DeepL rework */}
-        <div className="grid grid-cols-1 gap-2">
-          <div style={cardStyle()} className={cardCls}>
-            <div className="text-[9px] font-bold tracking-[0.14em] mb-2" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/30 dark:text-white/30':''}>{t.topProcesses}</span></div>
-            <div className="flex flex-col gap-1.5">
-              {procs.length===0
-                ? <div className="text-[10px] py-2" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>No data</span></div>
-                : procs.slice(0,5).map(p=>(
-                  <div key={p.pid} className="flex items-center gap-2 border-b pb-1.5 last:border-0 last:pb-0" style={tc?{borderColor:'rgba(255,255,255,0.05)'}:{borderColor:'rgba(0,0,0,0.04)'}}>
-                    <ProcIcon exe={p.exe} name={p.name.replace(/\.exe$/i,'')} />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[10px] font-semibold truncate" style={tc?{color:tc.textPrimary}:{}}><span className={!tc?'text-[#333] dark:text-[#ccc]':''}>{p.name.replace(/\.exe$/i,'')}</span></div>
-                      <div className="h-[2px] rounded-full mt-0.5 overflow-hidden" style={{background:tc?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.05)'}}>
-                        <div className="h-full rounded-full transition-all duration-300" style={{width:`${Math.min(100,p.cpu_percent)}%`,background:tc?tc.sparkline:'#3b82f6'}} />
-                      </div>
-                    </div>
-                    <span className="text-[9px] font-mono flex-shrink-0" style={muted()}><span className={!tc?'text-black/30 dark:text-white/30':''}>{p.cpu_percent.toFixed(1)}%</span></span>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-        </div>
-
-        {/* ═══ NOTES + TIMER preview (split 2 cards) ═══ */}
-        <div className="grid grid-cols-2 gap-2">
-          {/* Notes card */}
-          <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('notes')}>
-            <div className="flex items-center justify-between">
-              <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/30 dark:text-white/30':''}>{t.notes}</span></div>
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={tc?{background:'rgba(255,255,255,0.08)',color:tc.textMuted}:{background:'rgba(0,0,0,0.05)',color:'rgba(0,0,0,0.3)'}}>{notes.length}</span>
-            </div>
-            {notes.length===0
-              ? <div className="text-[11px] flex-1 flex items-center" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>{t.notesAdd}</span></div>
-              : <div className="flex flex-col gap-1 flex-1">
-                  {notes.slice(0,3).map(n=>(
-                    <div key={n.id} className="flex items-center gap-1.5">
-                      <div className="w-1 h-1 rounded-full flex-shrink-0" style={{background:tc?tc.accent:'#60a5fa'}} />
-                      <span className="text-[10px] truncate" style={muted()}><span className={!tc?'text-[#555] dark:text-[#999]':''}>{n.text.length>28?n.text.slice(0,28)+'…':n.text}</span></span>
-                    </div>
-                  ))}
-                  {notes.length>3&&<div className="text-[9px] pl-2.5" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>{t.notesMore(notes.length-3)}</span></div>}
-                </div>
-            }
-            <div className="text-[9px] mt-auto" style={muted()}><span className={!tc?'text-black/15 dark:text-white/15':''}>{t.noteAddBtn}</span></div>
-            <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
-          </div>
-
-          {/* Timer preview card */}
-          <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('timer')}>
-            <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}>
-              <span className={!tc?'text-black/30 dark:text-white/30':''}>{t.timer?.toUpperCase() || 'TIMER'}</span>
-            </div>
-            <div className="flex-1 flex flex-col items-center justify-center gap-1">
-              <div className="font-mono text-[22px] font-extrabold tabular-nums" style={tc?{color:tc.textPrimary}:{}}>
-                <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>00:00</span>
-              </div>
-              <div className="text-[9px]" style={muted()}>
-                <span className={!tc?'text-black/25 dark:text-white/25':''}>{t.timerStartHint}</span>
-              </div>
-            </div>
-            <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
-          </div>
-        </div>
+        {/* ═══ DASHBOARD ═══ */}
+        <DashboardControls dashboard={dashboard} editing={editing} t={t.dashboard} tc={tc}
+          onChange={saveDashboard} onEditing={setEditing} />
+        <DashboardGrid cards={profile.cards} nodes={cardNodes} editing={editing} t={t.dashboard}
+          accent={tc ? tc.accent : '#3b82f6'}
+          onMove={(id,toId)=>saveCards(moveCard(profile.cards,id,toId))}
+          onStep={(id,dir)=>saveCards(moveStep(profile.cards,id,dir))}
+          onSize={id=>saveCards(toggleSize(profile.cards,id))}
+          onHide={id=>saveCards(setHidden(profile.cards,id,true))} />
 
         {/* ═══ BOTTOM BUTTONS ═══ */}
         <div className="grid grid-cols-4 gap-2 no-drag">

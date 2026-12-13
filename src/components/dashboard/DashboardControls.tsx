@@ -1,0 +1,115 @@
+import { useEffect, useRef, useState } from 'react';
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  activeProfile, addProfile, deleteProfile, profileLabel, renameProfile, setActive, setHidden,
+  type CardId, type DashboardSettings,
+} from '@/lib/dashboard';
+import type { I18n } from '@/i18n';
+import type { ThemeConfig } from '@/lib/theme';
+
+interface Props {
+  dashboard: DashboardSettings;
+  editing:   boolean;
+  t:         I18n['dashboard'];
+  tc:        ThemeConfig | null;
+  onChange:  (next: DashboardSettings) => void;
+  onEditing: (editing: boolean) => void;
+}
+
+/** The row above the cards (profiles and the edit button) and, while editing, the edit panel. */
+export function DashboardControls({ dashboard, editing, t, tc, onChange, onEditing }: Props) {
+  const active = activeProfile(dashboard);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (confirmTimer.current) clearTimeout(confirmTimer.current); }, []);
+  // Switching profile or leaving edit mode cancels a half-done rename or delete.
+  useEffect(() => { setRenaming(null); setConfirmDelete(false); }, [active.id, editing]);
+
+  const label = (p: typeof active) => profileLabel(p, t.presets, t.newName(dashboard.profiles.indexOf(p) + 1));
+
+  const chip = (on: boolean) => cn(
+    'px-2.5 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap transition-all flex items-center gap-1',
+    !tc && (on ? 'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/45 dark:text-white/45'),
+  );
+  const chipStyle = (on: boolean): React.CSSProperties | undefined =>
+    tc ? (on ? { background: tc.accent, color: '#000' } : { background: 'rgba(255,255,255,0.08)', color: tc.textMuted }) : undefined;
+  const mutedCls = !tc ? 'text-black/35 dark:text-white/35' : '';
+  const mutedStyle = tc ? { color: tc.textMuted } : undefined;
+
+  function askDelete() {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      confirmTimer.current = setTimeout(() => setConfirmDelete(false), 3000);
+      return;
+    }
+    setConfirmDelete(false);
+    onChange(deleteProfile(dashboard, active.id));
+  }
+
+  const hidden = active.cards.filter(c => c.hidden);
+
+  return (
+    <div className="flex flex-col gap-2 no-drag">
+      <div className="flex items-center gap-1.5">
+        <div className="flex gap-1 overflow-x-auto flex-1 min-w-0 pb-0.5">
+          {dashboard.profiles.map(p => (
+            <button key={p.id} onClick={() => onChange(setActive(dashboard, p.id))}
+              className={chip(p.id === active.id)} style={chipStyle(p.id === active.id)}>
+              {label(p)}
+            </button>
+          ))}
+        </div>
+        <button onClick={() => onEditing(!editing)} className={chip(editing)} style={chipStyle(editing)}>
+          {editing ? <Check size={11} /> : <Pencil size={11} />}
+          {editing ? t.done : t.edit}
+        </button>
+      </div>
+
+      {editing && (
+        <div className={cn('rounded-2xl border p-3 flex flex-col gap-2.5', !tc && 'bg-white dark:bg-[#1c1c1e] border-black/[0.06] dark:border-white/[0.07]')}
+          style={tc ? { background: tc.cardBg, borderColor: tc.cardBorder } : undefined}>
+          {renaming !== null ? (
+            <form className="flex gap-1.5" onSubmit={e => { e.preventDefault(); onChange(renameProfile(dashboard, active.id, renaming)); setRenaming(null); }}>
+              <input autoFocus value={renaming} maxLength={24} onChange={e => setRenaming(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Escape') setRenaming(null); }}
+                className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-[11px] bg-black/[0.05] dark:bg-white/[0.08] outline-none"
+                style={tc ? { background: 'rgba(255,255,255,0.08)', color: tc.textPrimary } : undefined} />
+              <button type="submit" className={chip(true)} style={chipStyle(true)}><Check size={11} /></button>
+            </form>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              <button onClick={() => onChange(addProfile(dashboard, t.newName(dashboard.profiles.length + 1)))}
+                disabled={dashboard.profiles.length >= 12} className={chip(false)} style={chipStyle(false)}><Plus size={11} />{t.newProfile}</button>
+              <button onClick={() => setRenaming(active.name ?? label(active))} className={chip(false)} style={chipStyle(false)}><Pencil size={11} />{t.rename}</button>
+              <button onClick={askDelete} disabled={dashboard.profiles.length <= 1}
+                className={cn(chip(false), 'disabled:opacity-30', confirmDelete && '!bg-red-500 !text-white')}
+                style={confirmDelete ? undefined : chipStyle(false)}>
+                <Trash2 size={11} />{confirmDelete ? t.removeConfirm : t.remove}
+              </button>
+            </div>
+          )}
+
+          <div>
+            <div className={cn('text-[9px] font-bold tracking-[0.12em] mb-1', mutedCls)} style={mutedStyle}>{t.hiddenCards.toUpperCase()}</div>
+            {hidden.length === 0
+              ? <div className={cn('text-[10px]', mutedCls)} style={mutedStyle}>{t.noneHidden}</div>
+              : <div className="flex flex-wrap gap-1">
+                  {hidden.map(c => (
+                    <button key={c.id} title={t.show} aria-label={`${t.show}: ${t.cards[c.id as CardId]}`}
+                      onClick={() => onChange({ ...dashboard, profiles: dashboard.profiles.map(p => p.id === active.id ? { ...p, cards: setHidden(p.cards, c.id, false) } : p) })}
+                      className={chip(false)} style={chipStyle(false)}>
+                      <Plus size={11} />{t.cards[c.id as CardId]}
+                    </button>
+                  ))}
+                </div>}
+          </div>
+
+          <p className={cn('text-[9px]', mutedCls)} style={mutedStyle}>{t.hint}</p>
+        </div>
+      )}
+    </div>
+  );
+}

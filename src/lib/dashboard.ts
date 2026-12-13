@@ -1,0 +1,196 @@
+// Dashboard layout: which cards are shown, in what order, how wide, and the profiles that
+// remember a layout. Pure data and pure functions, no React, so it is easy to test.
+
+export const CARD_IDS = ['cpu', 'ram', 'gpu', 'net', 'disk', 'spotify', 'procs', 'notes', 'timer'] as const;
+export type CardId = typeof CARD_IDS[number];
+
+/** The window is narrow: a card is either half of a row or a whole row. */
+export type CardSize = 'half' | 'full';
+
+export interface CardLayout {
+  id:     CardId;
+  size:   CardSize;
+  hidden: boolean;
+}
+
+export type PresetId = 'standard' | 'minimal' | 'monitor';
+const PRESET_IDS: PresetId[] = ['standard', 'minimal', 'monitor'];
+
+export interface Profile {
+  id:      string;
+  /** What the user typed. Without it a preset shows its translated name. */
+  name?:   string;
+  preset?: PresetId;
+  /** Every card, in display order; hidden ones keep their place in the list. */
+  cards:   CardLayout[];
+}
+
+export interface DashboardSettings {
+  activeId: string;
+  profiles: Profile[];
+}
+
+export const MAX_PROFILES = 12;
+export const MAX_NAME_LENGTH = 24;
+
+const DEFAULT_SIZE: Record<CardId, CardSize> = {
+  cpu: 'half', ram: 'half', gpu: 'half', net: 'half', disk: 'half',
+  spotify: 'half', procs: 'full', notes: 'half', timer: 'half',
+};
+
+/** The listed cards first, in that order; every other card follows, hidden. */
+function layoutOf(shown: [CardId, CardSize?][]): CardLayout[] {
+  const shownIds = shown.map(([id]) => id);
+  return [
+    ...shown.map(([id, size]) => ({ id, size: size ?? DEFAULT_SIZE[id], hidden: false })),
+    ...CARD_IDS.filter(id => !shownIds.includes(id)).map(id => ({ id, size: DEFAULT_SIZE[id], hidden: true })),
+  ];
+}
+
+function preset(id: PresetId): Profile {
+  switch (id) {
+    case 'minimal': return { id, preset: id, cards: layoutOf([['cpu'], ['ram'], ['spotify', 'full']]) };
+    case 'monitor': return { id, preset: id, cards: layoutOf([['cpu'], ['ram'], ['gpu'], ['net'], ['disk', 'full'], ['procs']]) };
+    default:        return { id, preset: id, cards: layoutOf(CARD_IDS.map(c => [c] as [CardId])) };
+  }
+}
+
+/** "standard" is exactly the screen the app had before dashboards existed. */
+export function defaultDashboard(): DashboardSettings {
+  return { activeId: 'standard', profiles: PRESET_IDS.map(preset) };
+}
+
+// ── Reading saved data ────────────────────────────────────────────────────────
+
+const isCardId = (v: unknown): v is CardId => typeof v === 'string' && (CARD_IDS as readonly string[]).includes(v);
+
+function normalizeCards(raw: unknown): CardLayout[] {
+  const seen = new Set<CardId>();
+  const cards: CardLayout[] = [];
+  for (const item of Array.isArray(raw) ? raw : []) {
+    const r = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+    if (!isCardId(r.id) || seen.has(r.id)) continue;
+    seen.add(r.id);
+    cards.push({
+      id: r.id,
+      size: r.size === 'half' || r.size === 'full' ? r.size : DEFAULT_SIZE[r.id],
+      hidden: r.hidden === true,
+    });
+  }
+  // A card that is missing (for example one added in a later version) shows up at the end.
+  for (const id of CARD_IDS) if (!seen.has(id)) cards.push({ id, size: DEFAULT_SIZE[id], hidden: false });
+  return cards;
+}
+
+function cleanName(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const name = v.trim().slice(0, MAX_NAME_LENGTH);
+  return name || undefined;
+}
+
+/** Turns whatever is in the settings file into valid dashboard settings. */
+export function normalizeDashboard(raw: unknown): DashboardSettings {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const profiles: Profile[] = [];
+  const ids = new Set<string>();
+  for (const item of Array.isArray(r.profiles) ? r.profiles : []) {
+    const p = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+    if (typeof p.id !== 'string' || !p.id || ids.has(p.id) || profiles.length >= MAX_PROFILES) continue;
+    ids.add(p.id);
+    const presetId = PRESET_IDS.find(x => x === p.preset);
+    const profile: Profile = { id: p.id, cards: normalizeCards(p.cards) };
+    const name = cleanName(p.name);
+    if (name) profile.name = name;
+    if (presetId) profile.preset = presetId;
+    profiles.push(profile);
+  }
+  if (profiles.length === 0) return defaultDashboard();
+  const activeId = typeof r.activeId === 'string' && ids.has(r.activeId) ? r.activeId : profiles[0].id;
+  return { activeId, profiles };
+}
+
+// ── Reading the current state ─────────────────────────────────────────────────
+
+export function activeProfile(d: DashboardSettings): Profile {
+  return d.profiles.find(p => p.id === d.activeId) ?? d.profiles[0];
+}
+
+/** The name to show: the user's own, else the translated preset name, else the fallback. */
+export function profileLabel(p: Profile, presetNames: Record<PresetId, string>, fallback: string): string {
+  return p.name ?? (p.preset ? presetNames[p.preset] : fallback);
+}
+
+// ── Changing cards (all return new arrays) ────────────────────────────────────
+
+const indexOf = (cards: CardLayout[], id: CardId) => cards.findIndex(c => c.id === id);
+
+/** The moved card takes the place of the card it is dropped on. */
+export function moveCard(cards: CardLayout[], id: CardId, toId: CardId): CardLayout[] {
+  const from = indexOf(cards, id);
+  const to = indexOf(cards, toId);
+  if (from < 0 || to < 0 || from === to) return cards;
+  const next = cards.slice();
+  const [card] = next.splice(from, 1);
+  next.splice(to, 0, card);
+  return next;
+}
+
+/** One step earlier (-1) or later (1) among the cards that are shown. */
+export function moveStep(cards: CardLayout[], id: CardId, dir: -1 | 1): CardLayout[] {
+  const visible = cards.filter(c => !c.hidden);
+  const at = visible.findIndex(c => c.id === id);
+  const neighbour = visible[at + dir];
+  if (at < 0 || !neighbour) return cards;
+  return moveCard(cards, id, neighbour.id);
+}
+
+export function toggleSize(cards: CardLayout[], id: CardId): CardLayout[] {
+  return cards.map(c => (c.id === id ? { ...c, size: c.size === 'half' ? 'full' : 'half' } : c));
+}
+
+export function setHidden(cards: CardLayout[], id: CardId, hidden: boolean): CardLayout[] {
+  return cards.map(c => (c.id === id ? { ...c, hidden } : c));
+}
+
+// ── Changing profiles (all return new settings) ───────────────────────────────
+
+export function setActive(d: DashboardSettings, id: string): DashboardSettings {
+  return d.profiles.some(p => p.id === id) ? { ...d, activeId: id } : d;
+}
+
+export function updateActiveCards(d: DashboardSettings, cards: CardLayout[]): DashboardSettings {
+  return { ...d, profiles: d.profiles.map(p => (p.id === d.activeId ? { ...p, cards } : p)) };
+}
+
+/** A new profile starts as a copy of the current one and becomes the active one. */
+export function addProfile(d: DashboardSettings, name: string): DashboardSettings {
+  if (d.profiles.length >= MAX_PROFILES) return d;
+  let n = 1;
+  while (d.profiles.some(p => p.id === `custom-${n}`)) n++;
+  const id = `custom-${n}`;
+  const current = activeProfile(d);
+  const profile: Profile = { id, cards: current.cards.map(c => ({ ...c })) };
+  const clean = cleanName(name);
+  if (clean) profile.name = clean;
+  return { activeId: id, profiles: [...d.profiles, profile] };
+}
+
+/** An empty name removes the custom name (a preset goes back to its translated name). */
+export function renameProfile(d: DashboardSettings, id: string, name: string): DashboardSettings {
+  const clean = cleanName(name);
+  return {
+    ...d,
+    profiles: d.profiles.map(p => {
+      if (p.id !== id) return p;
+      const { name: _old, ...rest } = p;
+      return clean ? { ...rest, name: clean } : rest;
+    }),
+  };
+}
+
+/** The last profile cannot be deleted. */
+export function deleteProfile(d: DashboardSettings, id: string): DashboardSettings {
+  if (d.profiles.length <= 1 || !d.profiles.some(p => p.id === id)) return d;
+  const profiles = d.profiles.filter(p => p.id !== id);
+  return { activeId: d.activeId === id ? profiles[0].id : d.activeId, profiles };
+}
