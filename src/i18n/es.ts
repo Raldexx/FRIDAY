@@ -76,6 +76,7 @@ export const es: I18n = {
     done: 'Listo',
     newProfile: 'Nuevo',
     rename: 'Renombrar',
+    reset: 'Restablecer',
     remove: 'Eliminar',
     removeConfirm: '¿Seguro?',
     hiddenCards: 'Tarjetas ocultas',

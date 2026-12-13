@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cn, colorForPct, fmtSpeed, fmtTemp, fmtUptime } from '@/lib/utils';
+import { cn, colorForPct, fitFontSize, fmtSpeed, fmtTemp, fmtUptime } from '@/lib/utils';
 
 describe('fmtSpeed', () => {
   it('stays in KB/s below 1 MB/s', () => {
@@ -44,6 +44,23 @@ describe('colorForPct', () => {
     expect(colorForPct(66)).toBe('#f59e0b');
     expect(colorForPct(85)).toBe('#f59e0b');
     expect(colorForPct(86)).toBe('#ef4444');
+  });
+});
+
+describe('fitFontSize', () => {
+  it('never goes above the biggest size', () => {
+    expect(fitFontSize(3)).toBe('min(38px, calc(100cqw / 3 / 0.62))');
+    expect(fitFontSize(3, 30)).toContain('min(30px');
+  });
+
+  it('divides the card width by the number of characters, so longer values get smaller', () => {
+    // 100cqw is the card width: the CSS is what makes "12.3 MB/s" smaller than "45%"
+    expect(fitFontSize(9)).toContain('/ 9 /');
+    expect(fitFontSize(2)).toContain('/ 2 /');
+  });
+
+  it('survives an empty value', () => {
+    expect(fitFontSize(0)).toContain('/ 1 /');
   });
 });
 

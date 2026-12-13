@@ -10,6 +10,16 @@ export function fmtSpeed(kbs: number): string {
   return `${kbs.toFixed(0)} KB/s`;
 }
 
+/**
+ * Font size for the big number on a card, as CSS. The number shrinks with the width of the
+ * card and with the number of characters, so "12.3 MB/s" fits as well as "45%" does and the
+ * card never grows. `cqw` is the card's own width (the card is a container, see MetricCard);
+ * 0.62 is roughly the width of one character in em.
+ */
+export function fitFontSize(chars: number, maxPx = 38): string {
+  return `min(${maxPx}px, calc(100cqw / ${Math.max(1, chars)} / 0.62))`;
+}
+
 export function fmtTemp(t: number | null): string {
   return t != null ? `${Math.round(t)}°C` : 'N/A';
 }

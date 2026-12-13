@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
-  activeProfile, addProfile, deleteProfile, profileLabel, renameProfile, setActive, setHidden,
+  activeProfile, addProfile, deleteProfile, isPresetDefault, profileLabel, renameProfile, resetProfile, setActive, setHidden,
   type CardId, type DashboardSettings,
 } from '@/lib/dashboard';
 import type { I18n } from '@/i18n';
@@ -21,12 +21,12 @@ interface Props {
 export function DashboardControls({ dashboard, editing, t, tc, onChange, onEditing }: Props) {
   const active = activeProfile(dashboard);
   const [renaming, setRenaming] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirming, setConfirming] = useState<'delete' | 'reset' | null>(null);
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => { if (confirmTimer.current) clearTimeout(confirmTimer.current); }, []);
   // Switching profile or leaving edit mode cancels a half-done rename or delete.
-  useEffect(() => { setRenaming(null); setConfirmDelete(false); }, [active.id, editing]);
+  useEffect(() => { setRenaming(null); setConfirming(null); }, [active.id, editing]);
 
   const label = (p: typeof active) => profileLabel(p, t.presets, t.newName(dashboard.profiles.indexOf(p) + 1));
 
@@ -39,15 +39,19 @@ export function DashboardControls({ dashboard, editing, t, tc, onChange, onEditi
   const mutedCls = !tc ? 'text-black/35 dark:text-white/35' : '';
   const mutedStyle = tc ? { color: tc.textMuted } : undefined;
 
-  function askDelete() {
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      confirmTimer.current = setTimeout(() => setConfirmDelete(false), 3000);
+  // Delete and reset throw work away, so they ask twice: the first click turns the button into
+  // "Sure?" for three seconds, the second click does it.
+  function ask(action: 'delete' | 'reset') {
+    if (confirming !== action) {
+      setConfirming(action);
+      if (confirmTimer.current) clearTimeout(confirmTimer.current);
+      confirmTimer.current = setTimeout(() => setConfirming(null), 3000);
       return;
     }
-    setConfirmDelete(false);
-    onChange(deleteProfile(dashboard, active.id));
+    setConfirming(null);
+    onChange(action === 'delete' ? deleteProfile(dashboard, active.id) : resetProfile(dashboard, active.id));
   }
+  const canReset = !!active.preset && !isPresetDefault(active);
 
   const hidden = active.cards.filter(c => c.hidden);
 
@@ -84,10 +88,17 @@ export function DashboardControls({ dashboard, editing, t, tc, onChange, onEditi
               <button onClick={() => onChange(addProfile(dashboard, t.newName(dashboard.profiles.length + 1)))}
                 disabled={dashboard.profiles.length >= 12} className={chip(false)} style={chipStyle(false)}><Plus size={11} />{t.newProfile}</button>
               <button onClick={() => setRenaming(active.name ?? label(active))} className={chip(false)} style={chipStyle(false)}><Pencil size={11} />{t.rename}</button>
-              <button onClick={askDelete} disabled={dashboard.profiles.length <= 1}
-                className={cn(chip(false), 'disabled:opacity-30', confirmDelete && '!bg-red-500 !text-white')}
-                style={confirmDelete ? undefined : chipStyle(false)}>
-                <Trash2 size={11} />{confirmDelete ? t.removeConfirm : t.remove}
+              {active.preset && (
+                <button onClick={() => ask('reset')} disabled={!canReset}
+                  className={cn(chip(false), 'disabled:opacity-30', confirming === 'reset' && '!bg-amber-500 !text-white')}
+                  style={confirming === 'reset' ? undefined : chipStyle(false)}>
+                  <RotateCcw size={11} />{confirming === 'reset' ? t.removeConfirm : t.reset}
+                </button>
+              )}
+              <button onClick={() => ask('delete')} disabled={dashboard.profiles.length <= 1}
+                className={cn(chip(false), 'disabled:opacity-30', confirming === 'delete' && '!bg-red-500 !text-white')}
+                style={confirming === 'delete' ? undefined : chipStyle(false)}>
+                <Trash2 size={11} />{confirming === 'delete' ? t.removeConfirm : t.remove}
               </button>
             </div>
           )}

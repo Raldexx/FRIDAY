@@ -1,4 +1,4 @@
-import { colorForPct, cn } from '@/lib/utils';
+import { colorForPct, fitFontSize, cn } from '@/lib/utils';
 
 interface ArtistTC {
   cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; sparkline: string; accent: string;
@@ -27,9 +27,11 @@ export function MetricCard({ label, value, sub, color, history, onClick, childre
   const cardStyle: React.CSSProperties = tc
     ? { background: tc.cardBg, borderColor: tc.cardBorder, backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)' }
     : {};
+  // The card measures its own width, so the big number can shrink to fit (see fitFontSize).
+  const rootStyle: React.CSSProperties = { ...cardStyle, containerType: 'inline-size' };
 
   return (
-    <div onClick={onClick} style={cardStyle}
+    <div onClick={onClick} style={rootStyle}
       className={cn('rounded-2xl border p-3.5 transition-all duration-150 relative flex flex-col gap-1.5',
         !tc && 'bg-white dark:bg-[#1c1c1e] border-black/[0.06] dark:border-white/[0.07]',
         onClick && 'cursor-pointer',
@@ -37,12 +39,17 @@ export function MetricCard({ label, value, sub, color, history, onClick, childre
         onClick && tc && 'hover:opacity-90',
       )}>
       <div className="text-[9px] font-bold tracking-[0.12em] uppercase" style={{ color: labelClr, textShadow: tc ? '0 1px 4px rgba(0,0,0,0.8)' : undefined }}>{label}</div>
-      <div className="text-[38px] font-extrabold leading-none tracking-tight"
-        style={{ color: bigClr || (tc ? tc.textPrimary : undefined),
-                 textShadow: tc ? '0 1px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.7)' : undefined }}>
-        <span className={!tc ? 'text-[#1a1a1a] dark:text-[#e8e8ea]' : ''}>{value}</span>
+      {/* One line with a fixed height: a long value gets a smaller font instead of a taller card.
+          The ellipsis is only a safety net in case the font size could not be applied. */}
+      <div className="h-[38px] flex items-center min-w-0">
+        <div className="font-extrabold leading-none tracking-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-full"
+          style={{ fontSize: fitFontSize(value.length),
+                   color: bigClr || (tc ? tc.textPrimary : undefined),
+                   textShadow: tc ? '0 1px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.7)' : undefined }}>
+          <span className={!tc ? 'text-[#1a1a1a] dark:text-[#e8e8ea]' : ''}>{value}</span>
+        </div>
       </div>
-      {sub && <div className="text-[10px]" style={{ color: tc ? tc.textMuted : undefined }}><span className={!tc ? 'text-black/30 dark:text-white/30' : ''}>{sub}</span></div>}
+      {sub && <div className="text-[10px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: tc ? tc.textMuted : undefined }}><span className={!tc ? 'text-black/30 dark:text-white/30' : ''}>{sub}</span></div>}
       {onClick && <div className="absolute top-3 right-3 text-[10px] font-bold" style={{ color: tc ? 'rgba(255,255,255,0.2)' : undefined }}><span className={!tc ? 'text-black/20 dark:text-white/20' : ''}>↗</span></div>}
       <div className="flex items-end gap-[2px] h-6 mt-1">
         {/* No CSS transition on the bars: with a new sample every second, a 300 ms transition on

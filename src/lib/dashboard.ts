@@ -188,6 +188,21 @@ export function renameProfile(d: DashboardSettings, id: string, name: string): D
   };
 }
 
+/** True when a ready profile still has exactly its original layout. */
+export function isPresetDefault(p: Profile): boolean {
+  if (!p.preset) return false;
+  const original = preset(p.preset).cards;
+  return p.cards.length === original.length && p.cards.every((c, i) => c.id === original[i].id && c.size === original[i].size && c.hidden === original[i].hidden);
+}
+
+/** Puts a ready profile back to its original layout. Profiles made by the user have no original. */
+export function resetProfile(d: DashboardSettings, id: string): DashboardSettings {
+  const target = d.profiles.find(p => p.id === id);
+  if (!target?.preset) return d;
+  const original = preset(target.preset).cards;
+  return { ...d, profiles: d.profiles.map(p => (p.id === id ? { ...p, cards: original } : p)) };
+}
+
 /** The last profile cannot be deleted. */
 export function deleteProfile(d: DashboardSettings, id: string): DashboardSettings {
   if (d.profiles.length <= 1 || !d.profiles.some(p => p.id === id)) return d;

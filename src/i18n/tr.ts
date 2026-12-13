@@ -76,6 +76,7 @@ export const tr: I18n = {
     done: 'Bitti',
     newProfile: 'Yeni',
     rename: 'Adlandır',
+    reset: 'Varsayılana dön',
     remove: 'Sil',
     removeConfirm: 'Emin misin?',
     hiddenCards: 'Gizli kartlar',

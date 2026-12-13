@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   CARD_IDS, MAX_NAME_LENGTH, MAX_PROFILES, activeProfile, addProfile, defaultDashboard, deleteProfile,
-  moveCard, moveStep, normalizeDashboard, profileLabel, renameProfile, setActive, setHidden, toggleSize,
-  updateActiveCards, type CardLayout, type DashboardSettings,
+  isPresetDefault, moveCard, moveStep, normalizeDashboard, profileLabel, renameProfile, resetProfile, setActive, setHidden,
+  toggleSize, updateActiveCards, type CardLayout, type DashboardSettings,
 } from '@/lib/dashboard';
 
 const ids = (cards: CardLayout[]) => cards.map(c => c.id);
@@ -174,6 +174,33 @@ describe('profiles', () => {
   it('a custom profile without a name uses the fallback', () => {
     const d = addProfile(defaultDashboard(), '');
     expect(profileLabel(activeProfile(d), names, 'Profile')).toBe('Profile');
+  });
+
+  it('a ready profile can be put back to its original layout', () => {
+    const original = defaultDashboard();
+    let d = setActive(original, 'minimal');
+    const changed = toggleSize(setHidden(activeProfile(d).cards, 'ram', true), 'cpu');
+    d = updateActiveCards(d, changed);
+    expect(isPresetDefault(activeProfile(d))).toBe(false);
+
+    d = resetProfile(d, 'minimal');
+    expect(activeProfile(d).cards).toEqual(original.profiles[1].cards);
+    expect(isPresetDefault(activeProfile(d))).toBe(true);
+  });
+
+  it('resetting only touches that profile and keeps its custom name', () => {
+    let d = renameProfile(defaultDashboard(), 'monitor', 'My monitor');
+    d = updateActiveCards(setActive(d, 'standard'), setHidden(activeProfile(d).cards, 'cpu', true));
+    d = resetProfile(d, 'monitor');
+    expect(d.profiles.find(p => p.id === 'monitor')?.name).toBe('My monitor');
+    expect(shown(d.profiles[0].cards)).not.toContain('cpu'); // standard was not reset
+  });
+
+  it('a profile made by the user has no original to go back to', () => {
+    const d = addProfile(defaultDashboard(), 'Mine');
+    expect(isPresetDefault(activeProfile(d))).toBe(false);
+    expect(resetProfile(d, 'custom-1')).toBe(d);
+    expect(resetProfile(d, 'nope')).toBe(d);
   });
 
   it('deleting the active profile activates the first one, the last one cannot be deleted', () => {

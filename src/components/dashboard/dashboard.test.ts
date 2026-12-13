@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
 import { DashboardControls } from '@/components/dashboard/DashboardControls';
-import { defaultDashboard, activeProfile, setActive, setHidden, toggleSize } from '@/lib/dashboard';
+import { defaultDashboard, activeProfile, addProfile, setActive, setHidden, toggleSize, updateActiveCards } from '@/lib/dashboard';
 import { en } from '@/i18n/en';
 import { tr } from '@/i18n/tr';
 import { es } from '@/i18n/es';
@@ -66,6 +66,20 @@ describe('DashboardControls', () => {
     expect(html).toContain(t.hiddenCards.toUpperCase());
     expect(html).toContain(t.cards.procs); // hidden in "minimal"
     expect(html).toContain(t.hint);
+  });
+
+  it('offers a reset on a ready profile, but only once it was changed', () => {
+    const untouched = controls(true);
+    expect(untouched).toContain(t.reset);
+    expect(untouched).toMatch(new RegExp(`disabled=""[^>]*>(<svg[^>]*>.*?</svg>)${t.reset}`));
+
+    const d = defaultDashboard();
+    const changed = updateActiveCards(d, setHidden(activeProfile(d).cards, 'cpu', true));
+    expect(controls(true, changed)).not.toMatch(new RegExp(`disabled=""[^>]*>(<svg[^>]*>.*?</svg>)${t.reset}`));
+  });
+
+  it('has no reset on a profile the user made', () => {
+    expect(controls(true, addProfile(defaultDashboard(), 'Mine'))).not.toContain(t.reset);
   });
 
   it('says so when no card is hidden', () => {

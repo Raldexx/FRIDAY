@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowDown, ArrowUp, EyeOff, Maximize2, Minimize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CardId, CardLayout } from '@/lib/dashboard';
@@ -21,6 +22,9 @@ interface Props {
  * also catches the mouse, so a click opens nothing and a drag moves the card.
  * Dragging uses plain pointer events: the browser's own drag and drop does not work reliably
  * inside Tauri windows on Windows.
+ *
+ * Animations only run while editing. Outside edit mode the cards are plain elements and the
+ * layout animation is switched off, so the screen costs nothing extra.
  */
 export function DashboardGrid({ cards, nodes, editing, t, accent, onMove, onStep, onSize, onHide }: Props) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -72,6 +76,8 @@ export function DashboardGrid({ cards, nodes, editing, t, accent, onMove, onStep
   }
 
   const shown = cards.filter(c => !c.hidden);
+  // The layout is only measured when the order or a width really changed, not on every refresh.
+  const layoutKey = shown.map(c => `${c.id}:${c.size}`).join(',');
   const btn = 'w-6 h-6 rounded-md flex items-center justify-center bg-black/60 text-white hover:bg-black/80 disabled:opacity-30 disabled:cursor-default';
 
   return (
@@ -80,12 +86,16 @@ export function DashboardGrid({ cards, nodes, editing, t, accent, onMove, onStep
         const dragged = drag?.id === card.id;
         const over = drag?.overId === card.id;
         return (
-          <div key={card.id} data-card-id={card.id}
-            className={cn('relative grid min-w-0', dragged && 'opacity-40')}
+          <motion.div key={card.id} data-card-id={card.id}
+            layout={editing ? 'position' : false}
+            layoutDependency={layoutKey}
+            transition={{ type: 'spring', stiffness: 520, damping: 40 }}
+            className={cn('relative grid min-w-0', editing && 'transition-opacity duration-150', dragged && 'opacity-40')}
             style={card.size === 'full' ? { gridColumn: 'span 2' } : undefined}>
             {nodes[card.id]}
             {editing && (
-              <div
+              <motion.div
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}
                 className="absolute inset-0 z-10 rounded-2xl cursor-grab select-none no-drag"
                 style={{ outline: `2px dashed ${accent}`, outlineOffset: -2, background: over ? `${accent}44` : 'rgba(0,0,0,0.05)' }}
                 onPointerDown={e => startDrag(e, card.id)}>
@@ -100,9 +110,9 @@ export function DashboardGrid({ cards, nodes, editing, t, accent, onMove, onStep
                 <div className="absolute bottom-1 left-2 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/60 text-white pointer-events-none">
                   {t.cards[card.id]}
                 </div>
-              </div>
+              </motion.div>
             )}
-          </div>
+          </motion.div>
         );
       })}
     </div>

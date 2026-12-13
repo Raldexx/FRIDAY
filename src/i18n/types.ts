@@ -74,6 +74,7 @@ export interface I18n {
     done: string;
     newProfile: string;
     rename: string;
+    reset: string;
     remove: string;
     removeConfirm: string;
     hiddenCards: string;

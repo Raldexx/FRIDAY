@@ -76,6 +76,7 @@ export const en: I18n = {
     done: 'Done',
     newProfile: 'New',
     rename: 'Rename',
+    reset: 'Reset',
     remove: 'Delete',
     removeConfirm: 'Sure?',
     hiddenCards: 'Hidden cards',
