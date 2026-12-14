@@ -99,6 +99,16 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **+** Performans ölçümünde iki sorun bulunup çözüldü: tepsiye gizliyken sayfanın yoklamaya devam etmesi (pencere görünürlüğünü artık Rust bildiriyor) ve normal modda 100 grafik çubuğunun her saniye animasyon yapması (ana ekranda ~%8 CPU, şimdi %1–4). Ölçümler `P.D.C.C.md` Bölüm 5'te.
 - **+** 4.3 ile 4.4 tek sürüm olarak (`4.4.0`) yayınlanacak. Uygulama içi changelog tek girişte birleştirildi.
 
+### 4.5 — Custom Dashboard (tamamlandı, Windows'ta denendi)
+- **+** Ana ekranda profil satırı ve **Customize** düğmesi. Üç hazır profil: **Standard** (eski ekranın birebir aynısı), **Minimal** (CPU, RAM, Spotify), **Monitor** (CPU, RAM, GPU, Ağ, Disk, İşlemler). Kendi profillerini ekleyebilir, adlandırabilir ve silebilirsin (en fazla 12).
+- **+** Düzenleme modunda kartlar sürüklenip yer değiştirir, düğmelerle öne/sona alınır, yarım/tam genişlik yapılır, gizlenir. Gizlenenler panelden geri eklenir. Hazır profiller için "Varsayılana dön" düğmesi var (iki adımlı onay).
+- **+** Düzen `settings.json` içinde saklanır, bozuk veya eksik kayıt otomatik onarılır, yeni bir kart eklenirse eski kayıtlarda sonda görünür.
+- **+** Sürükleme için ek kütüphane yok, fare olaylarıyla yazıldı. Animasyonlar yalnızca düzenleme modunda çalışır, normal kullanımda ek yük yok.
+- **+** Büyük sayılar kartın genişliğine göre küçülür, hızlı bir ağ hızı artık Network kartını uzatıp düzeni bozmuyor.
+- **+** Spotify durunca sanatçı adının ekranda kalması düzeltildi.
+- **+** Yeni test: 38 (düzen mantığı 25, ızgara ve kontrollerin çizimi ile çeviriler 10, sayı boyutu 3). Arayüzde toplam 80 test var.
+- **−** Network kartının renk sorunu açık (aşağıda "Küçük açık işler").
+
 ---
 
 ## 3. Projenin genel artıları (+)
@@ -145,6 +155,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - GPU grafiğinin "veri yok" durumu.
 - `tauri-plugin-shell` bağımlılığını elle silmek.
 - `src-tauri/src/commands.rs` dosyasını silmek (ölü kod).
+- **Network kartının renk sorunu (hatırlatma):** `MetricCard` değerin başındaki sayıyı yüzde sanıyor, bu yüzden 86–100 KB/s gibi bir hız yüksek bir yüzde gibi kırmızı/turuncu boyanıyor. Bir sonraki hata düzeltme turunda hatırlatılacak.
 - `build.yml`'den macOS ve Linux paketlerini çıkarmak (Windows-only kararı).
 - `index.html`, `SECURITY.md`, sürüm tablosundaki eski isimler (5.0 listesine de yazılacak).
 

@@ -4,8 +4,8 @@ project: P.D.C.C.
 codename: FRIDAY  
 type: Desktop Application  
 status: In Development  
-current_version: 4.2.0  
-next_version: 4.3 (Foundation)  
+current_version: 4.5.0  
+next_version: 4.6 (Application Manager + Storage Analyzer)  
 target_version: 5.0  
 platform: Windows (only)  
 stack:
@@ -161,6 +161,8 @@ Aynı ölçüm verisini kullandıkları için birlikte yapılır.
     
 
 ### 4.5 — Custom Dashboard
+
+**Durum (15 Aralık 2026):** Tamamlandı, Windows'ta denendi. Yarım / tam genişlik (pencere dar olduğu için yükseklik ayarı yok), sürükle-bırak (kendi yazdığımız fare olaylarıyla, ek kütüphane yok) ve düğmelerle taşıma, gizleme ve geri ekleme, üç hazır profil (Standard, Minimal, Monitor) ile kendi profiller, hazır profili ilk haline döndürme ve ayarlar dosyasında saklama var. Animasyonlar yalnızca düzenleme modunda çalışır.
 
 - Sürükle-bırak kart sistemi
     

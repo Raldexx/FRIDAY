@@ -126,7 +126,16 @@ export const tr: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.4.0', date: 'Güncel — Altyapı, Analiz ve bildirimler',
+      ver: 'v4.5.0', date: 'Güncel — Özel Dashboard',
+      items: [
+        { type: 'add', text: '🧩 Özel dashboard: hangi kartların görüneceğini seç, istediğin sıraya sürükle, her birini yarım ya da tam genişlikte yap' },
+        { type: 'add', text: '🗂️ Dashboard profilleri: üç hazır düzen (Standart, Minimal, İzleme) ve kendi profillerin. Tek tıkla geçiş yap, hazır bir profili istediğin zaman ilk haline döndür' },
+        { type: 'imp', text: '🔢 Kartlardaki büyük sayılar sığacak şekilde küçülüyor, hızlı bir ağ hızı artık kartı uzatmıyor' },
+        { type: 'fix', text: '🎵 Müzik durunca sanatçı adı artık ekranda kalmıyor' },
+      ],
+    },
+    {
+      ver: 'v4.4.0', date: 'Altyapı, Analiz ve bildirimler',
       items: [
         { type: 'add', text: '📊 Analiz: CPU, RAM, sıcaklıklar ve indirme hızı için son 5, 15 veya 60 dakikanın en az / ortalama / en çok değerlerini ve küçük bir grafiği gösteren yeni pencere' },
         { type: 'add', text: '🔔 Akıllı bildirimler: CPU, RAM, disk ya da sıcaklık çok yüksek kalırsa Windows bildirimi (varsayılan kapalı, sınırları sen belirlersin, pencere gizliyken de çalışır)' },

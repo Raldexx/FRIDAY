@@ -126,7 +126,16 @@ export const es: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.4.0', date: 'Actual — Base, Análisis y notificaciones',
+      ver: 'v4.5.0', date: 'Actual — Panel personalizable',
+      items: [
+        { type: 'add', text: '🧩 Panel personalizable: elige qué tarjetas mostrar, arrástralas al orden que quieras y haz cada una de medio ancho o ancho completo' },
+        { type: 'add', text: '🗂️ Perfiles del panel: tres diseños listos (Estándar, Mínimo, Monitor) y los tuyos. Cambia con un clic y devuelve un perfil listo a su diseño original cuando quieras' },
+        { type: 'imp', text: '🔢 Los números grandes de las tarjetas se reducen para caber, así una velocidad de red alta ya no estira la tarjeta' },
+        { type: 'fix', text: '🎵 El nombre del artista ya no se queda en pantalla cuando se detiene la música' },
+      ],
+    },
+    {
+      ver: 'v4.4.0', date: 'Base, Análisis y notificaciones',
       items: [
         { type: 'add', text: '📊 Análisis: nueva ventana con mínimo / promedio / máximo y un pequeño gráfico de CPU, RAM, temperaturas y velocidad de descarga de los últimos 5, 15 o 60 minutos' },
         { type: 'add', text: '🔔 Notificaciones inteligentes: aviso de Windows cuando CPU, RAM, disco o temperatura se mantienen demasiado altos (desactivadas por defecto, tú defines los límites, funcionan con la ventana oculta)' },

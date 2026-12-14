@@ -1,6 +1,6 @@
 [package]
-name = "jarvis"
-version = "4.2.0"
+name = "JARVIS"
+version = "4.5.0"
 description = "JARVIS System Monitor"
 authors = ["Raldexx"]
 edition = "2021"

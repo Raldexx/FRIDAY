@@ -126,7 +126,16 @@ export const en: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.4.0', date: 'Current — Foundation, Insights and notifications',
+      ver: 'v4.5.0', date: 'Current — Custom Dashboard',
+      items: [
+        { type: 'add', text: '🧩 Custom dashboard: choose which cards to show, drag them into any order, and make each one half or full width' },
+        { type: 'add', text: '🗂️ Dashboard profiles: three ready layouts (Standard, Minimal, Monitor) plus your own. Switch with one click, and put a ready profile back to its original layout any time' },
+        { type: 'imp', text: '🔢 The big numbers on the cards shrink to fit, so a fast network speed no longer stretches the card' },
+        { type: 'fix', text: '🎵 The artist name no longer stays on screen after the music stops' },
+      ],
+    },
+    {
+      ver: 'v4.4.0', date: 'Foundation, Insights and notifications',
       items: [
         { type: 'add', text: '📊 Insights: a new window with min / average / max and a small graph for CPU, RAM, temperatures and download speed over the last 5, 15 or 60 minutes' },
         { type: 'add', text: '🔔 Smart notifications: a Windows notification when CPU, RAM, disk or temperature stays too high (off by default, you set the limits, works while the window is hidden)' },
