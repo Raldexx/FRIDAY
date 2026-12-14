@@ -1,5 +1,5 @@
 # F.R.I.D.A.Y.
-
+...
 ### A Modern Desktop Companion
 
 F.R.I.D.A.Y. is a cross-platform desktop application that brings system monitoring, productivity utilities, media integration, and desktop customization together in a unified interface.
