@@ -37,6 +37,7 @@ export const es: I18n = {
   sleep: '😴 Modo Reposo',
   confirmRestart: '¿Confirmar reinicio?',
   confirmShutdown: '¿Confirmar apagado?',
+  actionFailed: 'No se pudo ejecutar la acción:',
   music: 'MÚSICA',
   recentlyPlayed: 'REPRODUCIDO RECIENTEMENTE',
   visualizer: 'VISUALIZADOR',
@@ -69,6 +70,7 @@ export const es: I18n = {
     clock: '🕐 Reloj — Haz clic para ver la hora en otras ciudades.',
   },
   gotIt: '¡Entendido!',
+  crash: { title: 'Algo salió mal', hint: 'La ventana encontró un error inesperado. Recargar suele solucionarlo, y los detalles se guardaron en el archivo de registro.', reload: 'Recargar' },
   artistThemeLabel: 'Tema de artista',
   photoRotationLabel: 'Rotación de foto',
   dashboard: {
@@ -126,7 +128,16 @@ export const es: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.5.0', date: 'Actual — Panel personalizable',
+      ver: 'v4.5.1', date: 'Actual — Correcciones',
+      items: [
+        { type: 'fix', text: '🌐 La tarjeta de red ya no se pone roja o naranja solo porque el número de velocidad es alto' },
+        { type: 'fix', text: '📉 La tarjeta de GPU y su gráfico muestran «Sin datos» cuando no se puede leer la temperatura, en vez de una línea plana' },
+        { type: 'fix', text: '⏻ Si no se puede iniciar reiniciar, apagar o suspender, la ventana lo indica. Reiniciar y apagar piden un segundo toque para confirmar' },
+        { type: 'add', text: '🛟 Si la ventana falla al dibujarse, aparece una pantalla «Recargar» en vez de una ventana en blanco' },
+      ],
+    },
+    {
+      ver: 'v4.5.0', date: 'Panel personalizable',
       items: [
         { type: 'add', text: '🧩 Panel personalizable: elige qué tarjetas mostrar, arrástralas al orden que quieras y haz cada una de medio ancho o ancho completo' },
         { type: 'add', text: '🗂️ Perfiles del panel: tres diseños listos (Estándar, Mínimo, Monitor) y los tuyos. Cambia con un clic y devuelve un perfil listo a su diseño original cuando quieras' },

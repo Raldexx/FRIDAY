@@ -2,19 +2,18 @@
 
 ## Supported Versions
 
-Only the latest release of JARVIS is actively maintained and receives security updates.
+Only the latest release of F.R.I.D.A.Y. is actively maintained and receives security updates.
 
 | Version | Supported |
 |---------|-----------|
-| 3.x (latest) | ✅ |
-| 2.x | ❌ |
-| 1.x | ❌ |
+| 4.x (latest) | ✅ |
+| 3.x and older | ❌ |
 
 ---
 
 ## Scope
 
-JARVIS is a **local desktop application** — it does not run a server, expose network ports, or transmit personal data to any remote service. The attack surface is intentionally minimal.
+F.R.I.D.A.Y. is a **local desktop application** — it does not run a server, expose network ports, or transmit personal data to any remote service. The attack surface is intentionally minimal.
 
 ### In scope
 
@@ -28,22 +27,23 @@ JARVIS is a **local desktop application** — it does not run a server, expose n
 
 - Vulnerabilities in WebView2, Chromium, or the underlying OS
 - Physical access attacks
-- Issues in officially archived versions (v1, v2)
+- Issues in versions that are no longer supported (3.x and older)
 - Social engineering
 
 ---
 
 ## Data & Privacy
 
-JARVIS collects **no personal data** and makes **no telemetry calls**.
+F.R.I.D.A.Y. collects **no personal data** and makes **no telemetry calls**.
 
 | What | Where it goes |
 |------|--------------|
 | CPU / RAM / GPU / Disk stats | Local display only — never leaves the device |
 | Network speed | Local display only |
 | Spotify track info | Read from Windows window title, displayed locally, never transmitted |
+| Spotify Web API (optional) | Only after you connect your own Spotify account (PKCE login). Requests go to Spotify's servers to read the current track and playback state. |
 | Weather | Fetched from [wttr.in](https://wttr.in) — your IP is sent to wttr.in as part of the HTTP request. No other data is sent. |
-| App config / notes | Stored as JSON files in the app data folder (`settings.json`, `notes.json`, `secrets.json`) — local only |
+| App config / notes | Stored as JSON files in the app data folder (`settings.json`, `notes.json`, `secrets.json`; the optional Spotify login is in `spotify_auth.json`) — local only |
 | Error log | `logs/friday.log` in the app data folder, capped at about 1.5 MB, local only. Contains error messages, never notes, settings or keys |
 
 ---
@@ -92,7 +92,7 @@ Report security issues privately via one of these methods:
 
 The Spotify detection feature uses `unsafe` Rust to call Windows API functions (`EnumWindows`, `GetWindowTextW`, `OpenProcess`). This code:
 
-- Runs with the **same privileges as the user** who launched JARVIS (no elevation)
+- Runs with the **same privileges as the user** who launched F.R.I.D.A.Y. (no elevation)
 - Only reads window titles — it does not inject code or modify other processes
 - Is isolated to `src-tauri/src/spotify.rs` in the `find_spotify_title()` function
 
@@ -102,9 +102,13 @@ This is a known architectural limitation. A future version may replace this with
 
 The `system_action` Tauri command can trigger `shutdown`, `restart`, and `sleep`. These commands:
 
-- Are only invokable from the JARVIS frontend (same machine, same user)
+- Are only invokable from the F.R.I.D.A.Y. frontend (same machine, same user)
 - Require explicit user confirmation in the UI before execution
 - Run with user-level privileges — no UAC elevation
+
+### Stored keys are not encrypted
+
+The optional Spotify login (`spotify_auth.json`) and anything saved in `secrets.json` are plain JSON files in the app data folder. They are protected only by your Windows user account: a program running as you can read them.
 
 ### No code signing
 

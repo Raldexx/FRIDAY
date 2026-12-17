@@ -37,6 +37,7 @@ export const en: I18n = {
   sleep: '😴 Sleep Mode',
   confirmRestart: 'Confirm restart?',
   confirmShutdown: 'Confirm shutdown?',
+  actionFailed: 'Could not run the action:',
   music: 'MUSIC',
   recentlyPlayed: 'RECENTLY PLAYED',
   visualizer: 'VISUALIZER',
@@ -69,6 +70,7 @@ export const en: I18n = {
     clock: '🕐 Clock — Click the clock to check world times.',
   },
   gotIt: 'Got it!',
+  crash: { title: 'Something went wrong', hint: 'The window hit an unexpected error. Reloading usually fixes it, and the details were saved to the log file.', reload: 'Reload' },
   artistThemeLabel: 'Artist Theme',
   photoRotationLabel: 'Photo Rotation',
   dashboard: {
@@ -126,7 +128,16 @@ export const en: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.5.0', date: 'Current — Custom Dashboard',
+      ver: 'v4.5.1', date: 'Current — Bug fixes',
+      items: [
+        { type: 'fix', text: '🌐 The network card no longer turns red or orange just because the speed number is high' },
+        { type: 'fix', text: '📉 The GPU card and its chart now say “No data” when the temperature cannot be read, instead of drawing a flat line' },
+        { type: 'fix', text: '⏻ If restart, shutdown or sleep cannot be started, the window now says so. Restart and shutdown ask for a second tap to confirm' },
+        { type: 'add', text: '🛟 If the window ever fails to draw, a “Reload” screen appears instead of a blank window' },
+      ],
+    },
+    {
+      ver: 'v4.5.0', date: 'Custom Dashboard',
       items: [
         { type: 'add', text: '🧩 Custom dashboard: choose which cards to show, drag them into any order, and make each one half or full width' },
         { type: 'add', text: '🗂️ Dashboard profiles: three ready layouts (Standard, Minimal, Monitor) plus your own. Switch with one click, and put a ready profile back to its original layout any time' },

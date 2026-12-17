@@ -37,6 +37,7 @@ export const tr: I18n = {
   sleep: '😴 Uyku Modu',
   confirmRestart: 'Yeniden başlatılsın mı?',
   confirmShutdown: 'Kapatılsın mı?',
+  actionFailed: 'Eylem çalıştırılamadı:',
   music: 'MÜZİK',
   recentlyPlayed: 'SON ÇALINANLAR',
   visualizer: 'GÖRSELLEŞTİRİCİ',
@@ -69,6 +70,7 @@ export const tr: I18n = {
     clock: '🕐 Saat — Dünya saatlerini kontrol etmek için saate tıkla.',
   },
   gotIt: 'Anladım!',
+  crash: { title: 'Bir şeyler ters gitti', hint: 'Pencere beklenmedik bir hatayla karşılaştı. Yeniden yüklemek çoğu zaman çözer; ayrıntılar günlük dosyasına yazıldı.', reload: 'Yeniden yükle' },
   artistThemeLabel: 'Sanatçı Teması',
   photoRotationLabel: 'Foto Rotasyonu',
   dashboard: {
@@ -126,7 +128,16 @@ export const tr: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.5.0', date: 'Güncel — Özel Dashboard',
+      ver: 'v4.5.1', date: 'Güncel — Hata düzeltmeleri',
+      items: [
+        { type: 'fix', text: '🌐 Network kartı artık hız sayısı büyük diye kırmızıya ya da turuncuya dönmüyor' },
+        { type: 'fix', text: '📉 GPU kartı ve grafiği sıcaklık okunamayınca düz çizgi çizmek yerine “Veri yok” yazıyor' },
+        { type: 'fix', text: '⏻ Yeniden başlat, kapat ya da uyku başlatılamazsa pencere bunu söylüyor. Yeniden başlat ve kapat için onay artık ikinci bir dokunuşla alınıyor' },
+        { type: 'add', text: '🛟 Pencere bir gün çizilemezse boş ekran yerine “Yeniden yükle” ekranı çıkıyor' },
+      ],
+    },
+    {
+      ver: 'v4.5.0', date: 'Özel Dashboard',
       items: [
         { type: 'add', text: '🧩 Özel dashboard: hangi kartların görüneceğini seç, istediğin sıraya sürükle, her birini yarım ya da tam genişlikte yap' },
         { type: 'add', text: '🗂️ Dashboard profilleri: üç hazır düzen (Standart, Minimal, İzleme) ve kendi profillerin. Tek tıkla geçiş yap, hazır bir profili istediğin zaman ilk haline döndür' },

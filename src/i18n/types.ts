@@ -35,6 +35,7 @@ export interface I18n {
   sleep: string;
   confirmRestart: string;
   confirmShutdown: string;
+  actionFailed: string;
   music: string;
   recentlyPlayed: string;
   visualizer: string;
@@ -67,6 +68,7 @@ export interface I18n {
     clock: string;
   };
   gotIt: string;
+  crash: { title: string; hint: string; reload: string };
   artistThemeLabel: string;
   photoRotationLabel: string;
   dashboard: {

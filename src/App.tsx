@@ -46,6 +46,26 @@ export default function App() {
   const [showTour, setShowTour] = useState(false);
   const [editing, setEditing] = useState(false);
 
+  // Quick actions: restart/shutdown ask for a second tap (window.confirm is unreliable in the
+  // WebView), and a failure is shown instead of being swallowed.
+  const [pendingAction, setPendingAction] = useState<string|null>(null);
+  const [actionError, setActionError] = useState<string|null>(null);
+  useEffect(() => { if (modal !== 'actions') { setPendingAction(null); setActionError(null); } }, [modal]);
+  useEffect(() => {
+    if (!pendingAction) return;
+    const id = setTimeout(() => setPendingAction(null), 4000);
+    return () => clearTimeout(id);
+  }, [pendingAction]);
+  async function runAction(cmd: string) {
+    setActionError(null);
+    if ((cmd === 'restart' || cmd === 'shutdown') && pendingAction !== cmd) { setPendingAction(cmd); return; }
+    setPendingAction(null);
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      await invoke('system_action', { action: cmd });
+    } catch (e) { setActionError(String(e)); }
+  }
+
   // Dashboard: the active profile decides which cards are shown, in what order and how wide.
   const dashboard = settings.dashboard;
   const profile = activeProfile(dashboard);
@@ -146,10 +166,10 @@ export default function App() {
       <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} color="#8b5cf6" history={ramHist} onClick={()=>openChart('ram')} tc={tc} />
     ),
     gpu: (
-      <MetricCard label="GPU" value={fmtTemp(sys.gpu_temp)} sub="temperature" color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={tc} />
+      <MetricCard label="GPU" value={fmtTemp(sys.gpu_temp)} sub="temperature" color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={tc} noData={sys.gpu_temp==null ? t.insights.noData : undefined} />
     ),
     net: (
-      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} color="#10b981" history={netHist} onClick={()=>openChart('net')} tc={tc} />
+      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} color="#10b981" history={netHist} onClick={()=>openChart('net')} tc={tc} colorize={false} />
     ),
     disk: (
       <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} color="#6b7280" history={Array(60).fill(sys.disk_percent)} onClick={()=>openChart('disk')} tc={tc}>
@@ -312,7 +332,7 @@ export default function App() {
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[20px] font-extrabold tracking-tight" style={tc?{color:tc.textPrimary}:{}}>
                 <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>F.R.I.D.A.Y.</span>
-                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.5</span></span>
+                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.5.1</span></span>
               </span>
               <AnimatePresence mode="wait">
                 <motion.div key={settings.perfMode}
@@ -390,7 +410,7 @@ export default function App() {
         </button>
 
         {/* ═══ MODALS ═══ */}
-        <ChartModal open={modal==='chart'} onClose={()=>setModal(null)} chartKey={chartKey} sys={sys} net={net} sysInfo={sysInfo} cpuHist={cpuHist} ramHist={ramHist} gpuHist={gpuHist} netHist={netHist} />
+        <ChartModal open={modal==='chart'} onClose={()=>setModal(null)} chartKey={chartKey} sys={sys} net={net} sysInfo={sysInfo} cpuHist={cpuHist} ramHist={ramHist} gpuHist={gpuHist} netHist={netHist} noDataLabel={t.insights.noData} />
         <SpotifyPanel open={modal==='spotify'} onClose={()=>setModal(null)} spotify={spotify} t={t} isEco={settings.perfMode==='eco'} tc={tc} />
 
         {/* Settings */}
@@ -536,20 +556,22 @@ export default function App() {
         {/* Actions */}
         <Modal open={modal==='actions'} onClose={()=>setModal(null)} title={t.quickActions} tc={tc}>
           <div className="flex flex-col gap-2">
-            {[{label:t.restart,cmd:'restart'},{label:t.shutdown,cmd:'shutdown'},{label:t.sleep,cmd:'sleep'}].map(({label,cmd})=>(
-              <button key={cmd} onClick={async()=>{
-                const confirmMsg = cmd==='restart'?t.confirmRestart:cmd==='shutdown'?t.confirmShutdown:null;
-                if(confirmMsg&&!confirm(confirmMsg)) return;
-                const {invoke}=await import('@tauri-apps/api/core'); invoke('system_action',{action:cmd}).catch(()=>{});
-              }}
-                style={tc?{background:tc.cardBg,borderColor:tc.cardBorder,color:tc.textPrimary}:undefined}
+            {[{label:t.restart,cmd:'restart'},{label:t.shutdown,cmd:'shutdown'},{label:t.sleep,cmd:'sleep'}].map(({label,cmd})=>{
+              const confirming = pendingAction===cmd;
+              const confirmMsg = cmd==='restart'?t.confirmRestart:t.confirmShutdown;
+              return (
+              <button key={cmd} onClick={()=>runAction(cmd)}
+                style={tc&&!confirming?{background:tc.cardBg,borderColor:tc.cardBorder,color:tc.textPrimary}:undefined}
                 className={cn('px-4 py-3 rounded-xl border text-[12px] font-semibold text-left transition-colors',
-                  !tc&&'bg-black/[0.03] dark:bg-white/[0.04] border-black/[0.05] dark:border-white/[0.06] text-[#333] dark:text-[#ccc] hover:bg-black/[0.06] dark:hover:bg-white/[0.08]',
-                  tc&&'hover:opacity-80')}>
-                {label}
+                  !tc&&!confirming&&'bg-black/[0.03] dark:bg-white/[0.04] border-black/[0.05] dark:border-white/[0.06] text-[#333] dark:text-[#ccc] hover:bg-black/[0.06] dark:hover:bg-white/[0.08]',
+                  tc&&!confirming&&'hover:opacity-80',
+                  confirming&&'!bg-red-500 !border-red-500 !text-white')}>
+                {confirming?confirmMsg:label}
               </button>
-            ))}
+              );
+            })}
           </div>
+          {actionError&&<div className="mt-2 text-[10px] text-red-400 break-words">{t.actionFailed} {actionError}</div>}
           <button onClick={()=>setModal(null)} className="mt-3 w-full py-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 text-[12px] font-semibold text-red-400 hover:bg-red-100 transition-colors">✕ {t.close}</button>
         </Modal>
 

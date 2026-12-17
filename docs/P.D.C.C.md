@@ -4,7 +4,7 @@ project: P.D.C.C.
 codename: FRIDAY  
 type: Desktop Application  
 status: In Development  
-current_version: 4.5.0  
+current_version: 4.5.1  
 next_version: 4.6 (Application Manager + Storage Analyzer)  
 target_version: 5.0  
 platform: Windows (only)  
@@ -83,7 +83,7 @@ Bu tablo 4.3 sürümünün neden "temel sürümü" olduğunu açıklar: yeni mod
 | Kod bölme | Yazıldı (`App.tsx` 1166 → 568 satır, `commands.rs` 9 modüle bölündü; `system.ts` hâlâ büyük) |
 | Metrics Engine | Yazıldı (Rust döngüsü, halka tampon, mod başına aralık) |
 | Kalıcı Depolama | Tamamlandı (JSON, `schema_version`, `localStorage` taşıma); gerçek eski veriyle Windows'ta denendi |
-| Hata Yönetimi ve Kayıt | Yazıldı (`AppError`, dönen log dosyası); GPU grafiğinde "veri yok" durumu açık iş |
+| Hata Yönetimi ve Kayıt | Tamamlandı (`AppError`, dönen log dosyası, GPU grafiğinde "veri yok" durumu, render hatasında "yeniden yükle" ekranı) |
 | Güvenlik | Tamamlandı (CSP ve izin daraltma); gerçek WebView2'de denendi, veriler normal geliyor |
 | Altyapı: `windows` crate | Yeni Windows kodu yazılmadığı için henüz kullanılmadı; eski `winapi` kodu dokunuldukça taşınacak |
 | Altyapı: testler | Yazıldı (Rust 40, arayüz 25 test; arayüz için Vitest) |
@@ -204,24 +204,74 @@ Aynı ölçüm verisini kullandıkları için birlikte yapılır.
         
     
 
-### 4.7 — Automation Profiles
+### 4.6.1 — Hata düzeltme turu (4.6'dan sonra)
 
-- Gaming Profile
+**Not:** 4.5.1 turunda görülüp bilerek dokunulmayan üç madde. Yeni özellik yok.
+
+- **Spotify ayrıntı paneli ile ana kart tutarsız:** duraklatılmış şarkıda panel adı ve sanatçıyı gösteriyor, ana kart ikisini de gizliyor. Hangisinin doğru olduğu kullanıcı kararı.
     
-- Work Profile
+- **Zamanlayıcı (`TimerModal.tsx`):** süre dolunca bildirim izni yoksa `alert()` kullanıyor (WebView'da güvenilmez, uyarı hiç görünmeyebilir). Metin sabit Türkçe ve başlıkta eski isim var. Çözüm: uyarıyı arayüz içinde göstermek, metni EN/TR/ES'e taşımak (isim değişikliği 5.0 listesinde).
     
-- Night Profile
+- **`system_action` yalnızca programın başlamasını yakalıyor:** `shutdown` başlayıp sonra kendi hata koduyla başarısız olursa bu görülmüyor. Çıkış kodunu beklemek gerekirse uyku komutuna dikkat: `rundll32 ... SetSuspendState` bilgisayar uyanana kadar dönmeyebilir.
     
-- Otomatik profil değiştirme
+
+### 4.7 — Automation Profiles + Özel Tema
+
+**Fikir:** Bir profil artık yalnızca kart düzeni değil, görünümü de taşır. Kullanıcı kendi resmini arka plan yapar, uygulama o resme uyan renkleri seçer ve arayüzü resmin üstüne bugünkü sanatçı temaları gibi yerleştirir. Profiller koşula bağlanabilir: koşul gerçekleşince profil kendiliğinden devreye girer.
+
+**Profiller**
+
+- Gaming Profile, Work Profile, Night Profile (hazır)
     
 - Kullanıcı tanımlı profiller
     
 - Tray menüsünden hızlı profil değiştirme
     
+- Bir profil şunları taşır: kart düzeni (4.5 dashboard profili), tema, arka plan resmi (varsa)
+    
+
+**Özel resim teması**
+
+- Kullanıcı bir resim seçer, resim arka plan olur
+    
+- Resimden baskın renkler çıkarılır, vurgu ve yazı renkleri buna göre seçilir
+    
+- Yazı her zaman okunur kalmalı: resim çok açık ya da çok karışıksa uygulama kendi koyulaştırma katmanını ekler
+    
+- Arayüz (kartlar, modallar) resmin üstüne bugünkü sanatçı temalarındaki gibi oturur; bugünkü sanatçı teması aynı sistemin hazır bir örneği olur
+    
+- Resim yerelde kalır, hiçbir yere gönderilmez
+    
+
+**Koşullar (tetikleyiciler)**
+
+- **Şarkı:** Spotify'da belirli bir şarkı ya da sanatçı çalınca (bugünkü sanatçıya göre otomatik tema değişiminin genel hali)
+    
+- **Program:** belirli bir `.exe` açılınca (örn. bir oyun) ve kapanınca
+    
+- **Saat:** belirli bir saat ya da aralıkta (örn. 12:00'yi geçince, gece saatleri)
+    
+- Koşul bitince önceki profile dönülür
+    
+- Birden fazla koşul aynı anda doğruysa hangisinin kazanacağı için açık bir öncelik sırası olur
+    
+- Elle seçilmiş profil, otomatik değişimi kilitleyebilir (bugünkü `manualLock` mantığı)
+    
+
+**Tasarım notları (başlamadan karar verilecek)**
+
+- **Resmin saklanması:** `storage.rs` bugün yalnızca üç sabit dosya adını ve en çok 5 MB yazmayı kabul ediyor. Resim `settings.json` içine konmaz. Uygulama veri klasöründe ayrı bir `backgrounds/` klasörü gerekir, içe aktarırken resim küçültülüp kopyalanır, ayarlarda yalnızca dosya adı tutulur. Bu klasör için aynı güvenlik kuralları geçerli olmalı (yol dışına çıkamaz, boyut sınırı).
+    
+- **Performans:** resim önceden küçültülür. Bulanıklık (`backdrop-filter`) GPU maliyeti getirdiği için varsayılan kapalı ya da hafif tutulur. Eco modunda ağır efekt yok.
+    
+- **Program ve şarkı algılama:** çalışan programları izleyen parça Metrics Engine kuralına uymalı (kendi döngüsünü kurmaz). 4.8'deki oyun algılama aynı parçayı kullanacağı için tek kez yazılır.
+    
+- **Kullanıcı arayüzü:** koşul eklemek basit olmalı ("şu olunca → şu profil" satırları). Her koşul için EN/TR/ES metin ve klavye erişimi gerekir.
+    
 
 ### 4.8 — Gaming Mode (FPS hariç)
 
-- Oyun algılama
+- Oyun algılama (4.7'deki "program açılınca" koşuluyla aynı izleme parçasını kullanır)
     
 - Oyun sırasında sistem takibi
     
@@ -359,6 +409,25 @@ Uygulama kimliği (`com.raldexx.friday`) Windows'ta kullanıcı veri klasörün�
 
 **Goal:** P.D.C.C.'yi genişletilebilir bir masaüstü platformuna dönüştürmek.
 
+### 5.1 — Donanım Detayı (5.0'dan sonra)
+
+**Not:** GPU kullanım yüzdesi daha önce 4.4.1 olarak planlanmıştı. Karar: bu iş 5.0'dan sonraya alındı, 4.x'te yapılmayacak.
+
+- GPU kullanım yüzdesi (Windows PDH sayaçları, üreticiden bağımsız yol düşünülüyor; ekran kartı markası önce öğrenilir)
+    
+- GPU sıcaklığı ve CPU sıcaklığı, geliştirilmiş okuma (bugün ikisi de makineye göre okunamayabiliyor, CPU sıcaklığı bazı makinelerde yönetici izni ister)
+    
+- RAM modüllerinin çalışma hızı (MHz)
+    
+- **CPU kutucuğuna tıklayınca açılan ekran:** bugün yalnızca tek satır sıcaklık var. Sıcaklığın kendi grafiği (Metrics Engine geçmişinden) ve ilgili donanım bilgileri eklenir. GPU ve RAM kutucuklarında da aynı mantıkta ayrıntı ekranı
+    
+- **Hazır "Sıcaklık" profili:** kullanıcı bu profili seçince kartların ana değeri kullanım yüzdesi yerine sıcaklık olur. Bunun için kart başına bir "hangi değeri göster" seçeneği gerekir
+    
+- Okunamayan değer her yerde hata değil "Veri yok" olarak gösterilir (mevcut kural)
+    
+
+**Açık soru:** "Sıcaklık" profilinde her kart için sıcaklık okunamayabilir (RAM ve ağ için genelde yok, disk için ayrı bir okuma gerekir). Öneri: profil yalnızca sıcaklığı olan kartları gösterir ya da olmayanlarda "Veri yok" yazar. Kullanıcı kararı bekliyor.
+
 ### Future Possibilities
 
 - FPS ve frametime takibi (ETW tabanlı)
@@ -368,8 +437,6 @@ Uygulama kimliği (`com.raldexx.friday`) Windows'ta kullanıcı veri klasörün�
 - Gelişmiş otomasyon sistemi
     
 - Dashboard paylaşımı
-    
-- Daha gelişmiş donanım analizleri
     
 - Gelişmiş uygulama yönetimi
     
@@ -395,11 +462,13 @@ Uygulama kimliği (`com.raldexx.friday`) Windows'ta kullanıcı veri klasörün�
 |4.4|FRIDAY|Hardware Insights + Smart Notifications|
 |4.5|FRIDAY|Custom Dashboard|
 |4.6|FRIDAY|Application Manager + Storage Analyzer|
-|4.7|FRIDAY|Automation Profiles|
+|4.6.1|FRIDAY|Hata düzeltme turu (4.6'dan sonra)|
+|4.7|FRIDAY|Automation Profiles + Özel Tema (resim arka plan, koşullar)|
 |4.8|FRIDAY|Gaming Mode (FPS hariç)|
 |4.9|FRIDAY|Son hazırlık, stabilizasyon, otomatik güncelleme|
 |5.0|P.D.C.C.|Rebranding ve büyük dönüşüm|
-|5.1+|P.D.C.C.|Yeni özellikler ve genişletilebilirlik|
+|5.1|P.D.C.C.|Donanım detayı (GPU kullanımı, sıcaklıklar, RAM MHz, Sıcaklık profili)|
+|5.2+|P.D.C.C.|Yeni özellikler ve genişletilebilirlik|
 
 ---
 
@@ -468,7 +537,9 @@ Hedefler başlangıç değerleriydi, aşağıdakiler gerçek ölçümler. CPU de
     
 - M5 — Storage Analyzer (4.6)
     
-- M6 — Automation Profiles (4.7)
+- M5b — Hata düzeltme turu (4.6.1)
+    
+- M6 — Automation Profiles + Özel Tema (4.7)
     
 - M7 — Gaming Mode (4.8)
     
@@ -477,6 +548,8 @@ Hedefler başlangıç değerleriydi, aşağıdakiler gerçek ölçümler. CPU de
 - M9 — P.D.C.C. Branding
     
 - M10 — P.D.C.C. 5.0 Release
+    
+- M11 — Donanım Detayı (5.1)
     
 
 ---

@@ -12,11 +12,15 @@ interface MetricCardProps {
   onClick?:  () => void;
   children?: React.ReactNode;
   tc?:       ArtistTC | null;
+  /** Only cards whose value is a percentage or a temperature turn red/orange when it is high.
+   *  A speed such as "90 KB/s" must not be read as "90 %", so the network card turns this off. */
+  colorize?: boolean;
+  /** Text shown in place of the bars when the sensor cannot be read (instead of a flat line at zero). */
+  noData?:   string;
 }
 
-export function MetricCard({ label, value, sub, color, history, onClick, children, tc }: MetricCardProps) {
-  const pct      = parseFloat(value);
-  const danger   = colorForPct(pct);
+export function MetricCard({ label, value, sub, color, history, onClick, children, tc, colorize = true, noData }: MetricCardProps) {
+  const danger   = colorize ? colorForPct(parseFloat(value)) : '';
   const labelClr = tc ? tc.accent : color;
   const barClr   = tc ? tc.sparkline : (danger || color);
   const bigClr   = tc ? tc.textPrimary : (danger || undefined);
@@ -52,13 +56,17 @@ export function MetricCard({ label, value, sub, color, history, onClick, childre
       {sub && <div className="text-[10px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: tc ? tc.textMuted : undefined }}><span className={!tc ? 'text-black/30 dark:text-white/30' : ''}>{sub}</span></div>}
       {onClick && <div className="absolute top-3 right-3 text-[10px] font-bold" style={{ color: tc ? 'rgba(255,255,255,0.2)' : undefined }}><span className={!tc ? 'text-black/20 dark:text-white/20' : ''}>↗</span></div>}
       <div className="flex items-end gap-[2px] h-6 mt-1">
-        {/* No CSS transition on the bars: with a new sample every second, a 300 ms transition on
-            100 bars keeps the page animating most of the time, which costs CPU and GPU. */}
-        {recent.map((v, i) => {
-          const h = Math.max(2, (v / max) * 24);
-          const opacity = 0.3 + (v / max) * 0.7;
-          return <div key={i} className="flex-1 rounded-[2px_2px_0_0]" style={{ height: h, background: barClr, opacity }} />;
-        })}
+        {noData
+          ? <div className="w-full self-center text-[10px]" style={{ color: tc ? tc.textMuted : undefined }}>
+              <span className={!tc ? 'text-black/20 dark:text-white/20' : ''}>{noData}</span>
+            </div>
+          : /* No CSS transition on the bars: with a new sample every second, a 300 ms transition on
+               100 bars keeps the page animating most of the time, which costs CPU and GPU. */
+            recent.map((v, i) => {
+              const h = Math.max(2, (v / max) * 24);
+              const opacity = 0.3 + (v / max) * 0.7;
+              return <div key={i} className="flex-1 rounded-[2px_2px_0_0]" style={{ height: h, background: barClr, opacity }} />;
+            })}
       </div>
       {children}
     </div>

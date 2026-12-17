@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { initStorage } from './store/storage';
 import { logError } from './lib/log';
 import './index.css';
@@ -13,7 +14,9 @@ window.addEventListener('unhandledrejection', e => logError('unhandled promise r
 initStorage().then(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </React.StrictMode>
   );
 });

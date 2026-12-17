@@ -107,7 +107,16 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **+** Büyük sayılar kartın genişliğine göre küçülür, hızlı bir ağ hızı artık Network kartını uzatıp düzeni bozmuyor.
 - **+** Spotify durunca sanatçı adının ekranda kalması düzeltildi.
 - **+** Yeni test: 38 (düzen mantığı 25, ızgara ve kontrollerin çizimi ile çeviriler 10, sayı boyutu 3). Arayüzde toplam 80 test var.
-- **−** Network kartının renk sorunu açık (aşağıda "Küçük açık işler").
+- **−** Network kartının renk sorunu 4.5.1'de düzeltildi (aşağıda "Küçük açık işler").
+
+### 4.5.1 — Hata düzeltme turu
+- **+** Network kartı artık hız sayısını yüzde sanıp boyamıyor (`MetricCard` `colorize` seçeneği).
+- **+** GPU kartı ve grafiği, sıcaklık okunamayınca düz çizgi yerine "Veri yok" yazıyor.
+- **+** Yeniden başlat / kapat / uyku / Görev Yöneticisi başlatılamazsa hata arayüzde gösterilir ve loga yazılır (eskiden `spawn().ok()` ile yutuluyordu). Yeniden başlat ve kapat için `window.confirm` yerine arayüz içinde ikinci dokunuşla onay.
+- **+** Çizim hatasında beyaz ekran yerine "Yeniden yükle" ekranı (EN/TR/ES), hata loga yazılır.
+- **+** `build.yml` yalnızca Windows üretir, release metni düzeltildi. README ve `SECURITY.md` güncellendi.
+- **+** Yeni test: arayüzde 11 (toplam 91), Rust'ta 3 (toplam 68). Testler bilerek kod bozularak denendi, kırmızıya döndü.
+- **−** Windows'a özel kod (`system_actions.rs` içindeki `cfg(windows)` kolları) ve çökme ekranının görünümü Linux'ta denenemedi; Windows'ta elle denenmeli.
 
 ---
 
@@ -149,26 +158,22 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 1. Yok. Windows testi ve performans ölçümü yapıldı. Kalanlar: `4.4.0` sürüm numarası, yayın, açık Dependabot PR'ları.
 2. Testten sonra: ölçülen rakamlarla performans hedeflerini güncelle, sürüm numarasını 4.3.0 yap.
 
-### Küçük açık işler (istersen 4.3'e, istersen sonrasına)
-- `system_action` içindeki yutulan hataları düzeltmek.
-- Render hatası için "yeniden yükle" ekranı.
-- GPU grafiğinin "veri yok" durumu.
-- `tauri-plugin-shell` bağımlılığını elle silmek.
-- `src-tauri/src/commands.rs` dosyasını silmek (ölü kod).
-- **Network kartının renk sorunu (hatırlatma):** `MetricCard` değerin başındaki sayıyı yüzde sanıyor, bu yüzden 86–100 KB/s gibi bir hız yüksek bir yüzde gibi kırmızı/turuncu boyanıyor. Bir sonraki hata düzeltme turunda hatırlatılacak.
-- `build.yml`'den macOS ve Linux paketlerini çıkarmak (Windows-only kararı).
-- `index.html`, `SECURITY.md`, sürüm tablosundaki eski isimler (5.0 listesine de yazılacak).
+### Küçük açık işler
+4.5.1 ile kapatıldı: `commands.rs` (zaten silinmişti), `system_action` hataları (artık arayüze döner ve loga yazılır), render hatası için "yeniden yükle" ekranı, GPU grafiğinde "veri yok", Network kartı rengi, `build.yml` Windows-only, README ve `SECURITY.md`.
+- **Elle yapılacak:** `tauri-plugin-shell` satırlarını silmek (`Cargo.toml`, `package.json`) ve üç dosyadaki sürümü `4.5.1` yapmak.
+- `index.html` ve sürüm tablosundaki eski isimler hâlâ duruyor (5.0 listesinde).
+- 4.5.1'de görülüp bilerek bırakılan üç madde 4.6.1 turuna yazıldı (`P.D.C.C.md`).
 
 ### Sonraki sürümler
 | Sürüm | İçerik |
 |---|---|
-| 4.4 | Hardware Insights + Smart Notifications |
-| 4.5 | Custom Dashboard |
 | 4.6 | Application Manager + Storage Analyzer |
-| 4.7 | Automation Profiles |
+| 4.6.1 | Hata düzeltme turu (Spotify paneli tutarlılığı, zamanlayıcı uyarısı, `system_action` çıkış kodu) |
+| 4.7 | Automation Profiles + Özel Tema (resim arka plan, şarkı / program / saat koşulları) |
 | 4.8 | Gaming Mode (FPS hariç) |
 | 4.9 | Stabilizasyon, otomatik güncelleme, ayar yedekleme |
 | 5.0 | Rebranding (rename listesi, kimlik kararı, veri taşıma) |
+| 5.1 | Donanım detayı: GPU kullanımı, GPU / CPU sıcaklığı, RAM MHz, Sıcaklık profili |
 | 5.x | RAM Cleaner entegrasyonu, FPS takibi, plugin sistemi |
 
 ---

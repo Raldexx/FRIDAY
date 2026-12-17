@@ -13,6 +13,8 @@ interface ChartModalProps {
   ramHist: number[];
   gpuHist: number[];
   netHist: number[];
+  /** Shown instead of the bars when the GPU temperature cannot be read. */
+  noDataLabel: string;
 }
 
 const CHART_META = {
@@ -23,7 +25,7 @@ const CHART_META = {
   disk: { title: 'Disk Usage', color: '#6b7280' },
 };
 
-export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist, ramHist, gpuHist, netHist }: ChartModalProps) {
+export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist, ramHist, gpuHist, netHist, noDataLabel }: ChartModalProps) {
   if (!chartKey) return null;
 
   const meta = CHART_META[chartKey];
@@ -46,9 +48,11 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
         {currentVal}
       </div>
 
-      {/* Chart bars */}
+      {/* Chart bars (an unreadable GPU sensor gets a message, not a flat line at zero) */}
       <div className="flex items-end gap-[2px] h-[100px] mb-2">
-        {history.map((v, i) => (
+        {chartKey === 'gpu' && sys.gpu_temp == null
+          ? <div className="w-full self-center text-center text-[12px] font-semibold text-black/25 dark:text-white/25">{noDataLabel}</div>
+          : history.map((v, i) => (
           <div
             key={i}
             className="flex-1 rounded-[3px_3px_0_0] transition-all duration-300"
@@ -58,7 +62,7 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
               opacity: 0.25 + 0.75 * (v / max),
             }}
           />
-        ))}
+          ))}
       </div>
       <div className="flex justify-between text-[10px] text-black/20 dark:text-white/20 mb-4">
         <span>60s ago</span><span>now</span>

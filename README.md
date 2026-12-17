@@ -2,7 +2,7 @@
 ...
 ### A Modern Desktop Companion
 
-F.R.I.D.A.Y. is a cross-platform desktop application that brings system monitoring, productivity utilities, media integration, and desktop customization together in a unified interface.
+F.R.I.D.A.Y. is a Windows desktop application that brings system monitoring, productivity utilities, media integration, and desktop customization together in a unified interface.
 
 Built with **Rust, Tauri 2, React, and TypeScript**, it combines native system capabilities with a modern frontend architecture to deliver a responsive and lightweight desktop experience.
 
@@ -39,7 +39,7 @@ The project focuses on:
 - Native desktop integration.
 - Responsive and intuitive user interfaces.
 - Lightweight application architecture.
-- Cross-platform compatibility.
+- Windows 10 / 11 support.
 - Practical everyday functionality.
 - Customization and accessibility.
 
@@ -58,6 +58,31 @@ Monitor important system metrics through a centralized dashboard.
 - Top CPU-consuming processes.
 - Historical performance charts.
 - Interactive metric cards with 60-second history.
+
+### Custom Dashboard
+
+Arrange the main screen the way you want it.
+
+- Nine cards: CPU, RAM, GPU, Network, Disk, Spotify, Processes, Notes and Timer.
+- Show or hide each card, and make it half or full width.
+- Drag cards into any order. Move-earlier and move-later buttons work from the keyboard.
+- Profiles: three ready layouts (Standard, Minimal, Monitor) plus your own, up to 12. A ready profile can be put back to its original layout at any time.
+
+### Hardware Insights
+
+A report on how your computer behaved over the last 5, 15 or 60 minutes.
+
+- Minimum, average and maximum for CPU, RAM, CPU temperature, GPU temperature and download speed, each with a small chart.
+- Disk usage.
+- A sensor that cannot be read shows "No data" instead of a made-up number.
+
+### Smart Notifications
+
+Windows notifications when something stays too high for too long.
+
+- Rules for CPU, RAM, disk and temperature.
+- A notification appears only when the value stays above the limit for a set time (30 seconds by default), and the same alert is not repeated until a cooldown has passed (10 minutes by default).
+- Off by default. Works while the window is hidden in the tray.
 
 ### Media Integration
 
@@ -147,8 +172,9 @@ Access common operating system operations.
 - Restart.
 - Shutdown.
 - Sleep.
-- Open the native system task manager or activity monitor.
-- Confirmation dialogs for power operations.
+- Open Task Manager.
+- Restart and shutdown ask for a second tap to confirm.
+- If an action cannot be started, the reason is shown in the window and written to the log.
 
 ### Desktop Experience
 
@@ -165,35 +191,13 @@ The interface is designed around a clean and consistent desktop experience.
 
 ## Supported Platforms
 
-F.R.I.D.A.Y. is designed for the following desktop environments.
+F.R.I.D.A.Y. is a Windows-only application.
 
 | Operating System | Architecture |
 |---|---|
 | Windows 10 / 11 | x64 |
-| macOS | Intel x64 |
-| macOS | Apple Silicon |
-| Linux | x64 |
 
-### Platform Compatibility
-
-Feature availability may vary depending on the operating system, hardware, and installed dependencies.
-
-| Feature | Windows | macOS | Linux |
-|---|:---:|:---:|:---:|
-| CPU Monitoring | Yes | Yes | Yes |
-| RAM Monitoring | Yes | Yes | Yes |
-| Disk Monitoring | Yes | Yes | Yes |
-| Network Monitoring | Yes | Yes | Yes |
-| GPU Temperature | Hardware dependent | Hardware dependent | Hardware dependent |
-| Spotify Detection | Yes | Yes | Yes |
-| Image Processing | Yes | Yes | Yes |
-| File Management | Yes | Yes | Yes |
-| Power Actions | Yes | Yes | Yes |
-
-**Additional Linux dependencies:**
-- `playerctl` for recommended Spotify detection.
-- `systemctl` for system power operations.
-- `zenity` or `kdialog` for folder selection.
+Feature availability may depend on your hardware. For example, the GPU and CPU temperature can only be shown when the hardware reports them, and reading the CPU temperature may need administrator rights on some computers. A value that cannot be read is shown as "No data" (or "N/A").
 
 ---
 
@@ -265,27 +269,19 @@ This starts the development environment and launches the desktop application.
 
 ## Building from Source
 
-Create a production build for your operating system using:
+Create a production build using:
 
 ```bash
 npm run tauri build
 ```
 
-Tauri generates the appropriate application bundles for the current build environment.
+The installers are written to:
 
-Typical output locations:
+```text
+src-tauri/target/release/bundle/
+```
 
-| Platform | Output Directory |
-|---|---|
-| Windows | `src-tauri/target/release/bundle/` |
-| macOS | `src-tauri/target/release/bundle/` |
-| Linux | `src-tauri/target/release/bundle/` |
-
-Depending on the operating system and configuration, available formats may include:
-
-- Windows: NSIS and MSI.
-- macOS: DMG and application bundles.
-- Linux: AppImage and Debian packages.
+Two formats are produced: NSIS (`.exe` setup) and MSI.
 
 The first production build may take longer because Rust dependencies need to be compiled.
 
@@ -297,13 +293,7 @@ F.R.I.D.A.Y. supports basic playback detection and optional Spotify Web API inte
 
 ### Basic Playback Detection
 
-Playback information can be detected through operating system integrations.
-
-| Platform | Integration |
-|---|---|
-| Windows | WinAPI |
-| macOS | AppleScript |
-| Linux | playerctl / D-Bus |
+Playback information is read from the Spotify window through the Windows API (WinAPI).
 
 ### Spotify Web API Setup
 
@@ -339,9 +329,11 @@ FRIDAY/
 │
 ├── src/
 │   ├── components/
+│   │   ├── dashboard/
 │   │   ├── modals/
 │   │   ├── ui/
 │   │   ├── ArtistBackground.tsx
+│   │   ├── ErrorBoundary.tsx
 │   │   ├── MetricCard.tsx
 │   │   ├── ChartModal.tsx
 │   │   ├── SpotifyPanel.tsx
@@ -362,9 +354,11 @@ FRIDAY/
 │   ├── src/
 │   │   ├── main.rs
 │   │   ├── lib.rs
+│   │   ├── alerts.rs
 │   │   ├── applog.rs
 │   │   ├── engine.rs
 │   │   ├── error.rs
+│   │   ├── insights.rs
 │   │   ├── metrics.rs
 │   │   ├── process_icon.rs
 │   │   ├── spotify.rs
@@ -443,8 +437,8 @@ F.R.I.D.A.Y. uses GitHub Actions. The workflows live in:
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `ci.yml` | every push and pull request to `main` | Frontend: runs the tests and the production build. Backend: runs the Rust tests on Linux, and compiles the Rust code on Windows so the Windows-only code is checked too. |
-| `build.yml` | tags starting with `v`, or manually | Builds the installers and publishes the GitHub Release. |
+| `ci.yml` | every push and pull request to `main` | Frontend: runs the tests and the production build. Backend: runs the Rust tests on Linux, and compiles the Rust code on Windows so the Windows-only code is checked too (the tests themselves are not run on Windows). |
+| `build.yml` | tags starting with `v`, or manually | Builds the Windows installers and publishes the GitHub Release. The release name comes from the version in `src-tauri/tauri.conf.json`, so raise it before pushing the tag. |
 
 See the [Actions tab](https://github.com/Raldexx/FRIDAY/actions) for workflow executions.
 
