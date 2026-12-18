@@ -91,7 +91,7 @@ export const es: I18n = {
     show: 'Mostrar',
     hint: 'Arrastra una tarjeta sobre otra para intercambiarlas. Los cambios se guardan solos.',
     newName: (n) => `Perfil ${n}`,
-    presets: { standard: 'Estándar', minimal: 'Mínimo', monitor: 'Monitor' },
+    presets: { standard: 'Estándar', minimal: 'Mínimo', monitor: 'Monitor', work: 'Trabajo', night: 'Noche', gaming: 'Juego' },
     cards: { cpu: 'CPU', ram: 'RAM', gpu: 'GPU', net: 'Red', disk: 'Disco', spotify: 'Spotify', procs: 'Procesos', notes: 'Notas', timer: 'Temporizador' },
   },
   insights: {

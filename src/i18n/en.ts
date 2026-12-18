@@ -91,7 +91,7 @@ export const en: I18n = {
     show: 'Show',
     hint: 'Drag a card onto another one to swap places. Changes are saved automatically.',
     newName: (n) => `Profile ${n}`,
-    presets: { standard: 'Standard', minimal: 'Minimal', monitor: 'Monitor' },
+    presets: { standard: 'Standard', minimal: 'Minimal', monitor: 'Monitor', work: 'Work', night: 'Night', gaming: 'Gaming' },
     cards: { cpu: 'CPU', ram: 'RAM', gpu: 'GPU', net: 'Network', disk: 'Disk', spotify: 'Spotify', procs: 'Processes', notes: 'Notes', timer: 'Timer' },
   },
   insights: {

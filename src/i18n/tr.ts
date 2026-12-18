@@ -91,7 +91,7 @@ export const tr: I18n = {
     show: 'Göster',
     hint: 'Bir kartı başka bir kartın üstüne bırakınca yer değiştirirler. Değişiklikler otomatik kaydedilir.',
     newName: (n) => `Profil ${n}`,
-    presets: { standard: 'Standart', minimal: 'Minimal', monitor: 'İzleme' },
+    presets: { standard: 'Standart', minimal: 'Minimal', monitor: 'İzleme', work: 'İş', night: 'Gece', gaming: 'Oyun' },
     cards: { cpu: 'CPU', ram: 'RAM', gpu: 'GPU', net: 'Ağ', disk: 'Disk', spotify: 'Spotify', procs: 'İşlemler', notes: 'Notlar', timer: 'Zamanlayıcı' },
   },
   insights: {

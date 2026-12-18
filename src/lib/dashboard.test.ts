@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CARD_IDS, MAX_NAME_LENGTH, MAX_PROFILES, activeProfile, addProfile, defaultDashboard, deleteProfile,
+  CARD_IDS, MAX_CONDITION_LENGTH, MAX_NAME_LENGTH, MAX_PROFILES, activeProfile, addProfile, defaultDashboard, deleteProfile,
   isPresetDefault, moveCard, moveStep, normalizeDashboard, profileLabel, renameProfile, resetProfile, setActive, setHidden,
   toggleSize, updateActiveCards, type CardLayout, type DashboardSettings,
 } from '@/lib/dashboard';
 
 const ids = (cards: CardLayout[]) => cards.map(c => c.id);
 const shown = (cards: CardLayout[]) => cards.filter(c => !c.hidden).map(c => c.id);
-const names = { standard: 'Standard', minimal: 'Minimal', monitor: 'Monitor' };
+const names = { standard: 'Standard', minimal: 'Minimal', monitor: 'Monitor', work: 'Work', night: 'Night', gaming: 'Gaming' };
 
 describe('default dashboard', () => {
-  it('has three ready profiles and starts on the standard one', () => {
+  it('has five ready profiles and starts on the standard one', () => {
     const d = defaultDashboard();
-    expect(d.profiles.map(p => p.id)).toEqual(['standard', 'minimal', 'monitor']);
+    expect(d.profiles.map(p => p.id)).toEqual(['standard', 'minimal', 'monitor', 'work', 'night']);
     expect(d.activeId).toBe('standard');
   });
 
@@ -32,6 +32,100 @@ describe('default dashboard', () => {
     const d = defaultDashboard();
     expect(shown(d.profiles[1].cards)).toEqual(['cpu', 'ram', 'spotify']);
     expect(shown(d.profiles[2].cards)).toEqual(['cpu', 'ram', 'gpu', 'net', 'disk', 'procs']);
+  });
+});
+
+describe('appearance, conditions and the auto switch', () => {
+  const byId = (id: string) => defaultDashboard().profiles.find(p => p.id === id)!;
+
+  it('every ready profile starts with its auto switch off', () => {
+    for (const p of defaultDashboard().profiles) expect(p.autoEnabled).toBe(false);
+  });
+
+  it('work and night come with their hours, the others have no condition', () => {
+    expect(byId('work').condition).toEqual({ kind: 'time', from: '09:00', to: '18:00' });
+    expect(byId('night').condition).toEqual({ kind: 'time', from: '22:00', to: '06:00' });
+    for (const id of ['standard', 'minimal', 'monitor']) expect(byId(id).condition).toBeUndefined();
+  });
+
+  it('only night asks for dark mode; the rest leave the look alone', () => {
+    expect(byId('night').appearance).toEqual({ mode: 'dark', theme: 'keep' });
+    for (const id of ['standard', 'minimal', 'monitor', 'work']) expect(byId(id).appearance).toEqual({ mode: 'keep', theme: 'keep' });
+  });
+
+  it('gaming is not in the default list, but a saved gaming profile is read back', () => {
+    expect(defaultDashboard().profiles.some(p => p.id === 'gaming')).toBe(false);
+    const d = normalizeDashboard({ profiles: [{ id: 'g', preset: 'gaming' }] });
+    expect(d.profiles[0].preset).toBe('gaming');
+    expect(d.profiles[0].autoEnabled).toBe(false);
+  });
+
+  it('a profile saved before these fields existed opens with the defaults', () => {
+    const d = normalizeDashboard({ activeId: 'old', profiles: [{ id: 'old', name: 'Old', cards: [{ id: 'cpu', size: 'half', hidden: false }] }] });
+    expect(d.profiles[0].appearance).toEqual({ mode: 'keep', theme: 'keep' });
+    expect(d.profiles[0].condition).toBeUndefined();
+    expect(d.profiles[0].autoEnabled).toBe(false);
+    expect(d.profiles[0].name).toBe('Old');
+  });
+
+  it('keeps a valid saved appearance, condition and switch', () => {
+    const saved = {
+      id: 'a', appearance: { mode: 'light', theme: 'madison' }, autoEnabled: true,
+      condition: { kind: 'program', exe: ' game.exe ' },
+    };
+    const p = normalizeDashboard({ profiles: [saved] }).profiles[0];
+    expect(p.appearance).toEqual({ mode: 'light', theme: 'madison' });
+    expect(p.condition).toEqual({ kind: 'program', exe: 'game.exe' });
+    expect(p.autoEnabled).toBe(true);
+  });
+
+  it('repairs a wrong appearance', () => {
+    const p = normalizeDashboard({ profiles: [{ id: 'a', appearance: { mode: 'purple', theme: 5 } }] }).profiles[0];
+    expect(p.appearance).toEqual({ mode: 'keep', theme: 'keep' });
+  });
+
+  it('drops a condition that is wrong or incomplete', () => {
+    const bad = [
+      { kind: 'time', from: '9:00', to: '18:00' },
+      { kind: 'time', from: '24:00', to: '18:00' },
+      { kind: 'time', from: '09:00' },
+      { kind: 'program', exe: '   ' },
+      { kind: 'song' },
+      { kind: 'weather', city: 'x' },
+      'time',
+      null,
+    ];
+    for (const condition of bad) {
+      const p = normalizeDashboard({ profiles: [{ id: 'a', autoEnabled: true, condition }] }).profiles[0];
+      expect(p.condition).toBeUndefined();
+    }
+  });
+
+  it('the switch cannot be on without a condition', () => {
+    const p = normalizeDashboard({ profiles: [{ id: 'a', autoEnabled: true }] }).profiles[0];
+    expect(p.autoEnabled).toBe(false);
+  });
+
+  it('only a real true turns the switch on', () => {
+    const condition = { kind: 'song', match: 'x' };
+    for (const autoEnabled of ['true', 1, null, undefined]) {
+      expect(normalizeDashboard({ profiles: [{ id: 'a', autoEnabled, condition }] }).profiles[0].autoEnabled).toBe(false);
+    }
+  });
+
+  it('shortens a long program or song text', () => {
+    const p = normalizeDashboard({ profiles: [{ id: 'a', condition: { kind: 'song', match: 'x'.repeat(200) } }] }).profiles[0];
+    expect(p.condition).toEqual({ kind: 'song', match: 'x'.repeat(MAX_CONDITION_LENGTH) });
+  });
+
+  it('a new profile copies the look but not the condition or the switch', () => {
+    let d = setActive(defaultDashboard(), 'night');
+    d = addProfile(d, 'Mine');
+    const p = activeProfile(d);
+    expect(p.appearance).toEqual({ mode: 'dark', theme: 'keep' });
+    expect(p.condition).toBeUndefined();
+    expect(p.autoEnabled).toBe(false);
+    expect(byId('night').condition).toBeDefined();
   });
 });
 
@@ -126,7 +220,7 @@ describe('profiles', () => {
     let d = defaultDashboard();
     d = setActive(d, 'minimal');
     d = addProfile(d, 'My view');
-    expect(d.profiles).toHaveLength(4);
+    expect(d.profiles).toHaveLength(6);
     expect(d.activeId).toBe('custom-1');
     expect(activeProfile(d).name).toBe('My view');
     expect(activeProfile(d).preset).toBeUndefined();
@@ -206,9 +300,9 @@ describe('profiles', () => {
   it('deleting the active profile activates the first one, the last one cannot be deleted', () => {
     let d = setActive(defaultDashboard(), 'monitor');
     d = deleteProfile(d, 'monitor');
-    expect(d.profiles.map(p => p.id)).toEqual(['standard', 'minimal']);
+    expect(d.profiles.map(p => p.id)).toEqual(['standard', 'minimal', 'work', 'night']);
     expect(d.activeId).toBe('standard');
-    d = deleteProfile(deleteProfile(d, 'minimal'), 'standard');
+    for (const id of ['minimal', 'work', 'night', 'standard']) d = deleteProfile(d, id);
     expect(d.profiles).toHaveLength(1);
     const same: DashboardSettings = deleteProfile(d, 'nope');
     expect(same).toBe(d);

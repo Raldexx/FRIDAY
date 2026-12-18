@@ -89,7 +89,7 @@ export interface I18n {
     show: string;
     hint: string;
     newName: (n: number) => string;
-    presets: { standard: string; minimal: string; monitor: string };
+    presets: { standard: string; minimal: string; monitor: string; work: string; night: string; gaming: string };
     cards: { cpu: string; ram: string; gpu: string; net: string; disk: string; spotify: string; procs: string; notes: string; timer: string };
   };
   insights: {

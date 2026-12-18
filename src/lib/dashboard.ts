@@ -13,8 +13,24 @@ export interface CardLayout {
   hidden: boolean;
 }
 
-export type PresetId = 'standard' | 'minimal' | 'monitor';
-const PRESET_IDS: PresetId[] = ['standard', 'minimal', 'monitor'];
+export type PresetId = 'standard' | 'minimal' | 'monitor' | 'work' | 'night' | 'gaming';
+/** The ready profiles a new install starts with. Gaming is written but stays hidden until game detection arrives (4.8). */
+const PRESET_IDS: PresetId[] = ['standard', 'minimal', 'monitor', 'work', 'night'];
+const KNOWN_PRESET_IDS: PresetId[] = [...PRESET_IDS, 'gaming'];
+
+/** How the screen looks while a profile is active. 'keep' leaves the current setting alone. */
+export interface Appearance {
+  mode:  'keep' | 'light' | 'dark';
+  theme: 'keep' | 'none' | 'madison' | 'icardi';
+}
+
+/** "When this happens, use this profile". Only stored here; the app starts acting on it in a later step. */
+export type Condition =
+  | { kind: 'time'; from: string; to: string }
+  | { kind: 'program'; exe: string }
+  | { kind: 'song'; match: string };
+
+export const MAX_CONDITION_LENGTH = 64;
 
 export interface Profile {
   id:      string;
@@ -23,6 +39,10 @@ export interface Profile {
   preset?: PresetId;
   /** Every card, in display order; hidden ones keep their place in the list. */
   cards:   CardLayout[];
+  appearance: Appearance;
+  condition?: Condition;
+  /** The switch for the condition. Off unless the user turns it on; it cannot be on without a condition. */
+  autoEnabled: boolean;
 }
 
 export interface DashboardSettings {
@@ -47,11 +67,17 @@ function layoutOf(shown: [CardId, CardSize?][]): CardLayout[] {
   ];
 }
 
+const keepAppearance = (): Appearance => ({ mode: 'keep', theme: 'keep' });
+
 function preset(id: PresetId): Profile {
+  const base = { id, preset: id, autoEnabled: false };
   switch (id) {
-    case 'minimal': return { id, preset: id, cards: layoutOf([['cpu'], ['ram'], ['spotify', 'full']]) };
-    case 'monitor': return { id, preset: id, cards: layoutOf([['cpu'], ['ram'], ['gpu'], ['net'], ['disk', 'full'], ['procs']]) };
-    default:        return { id, preset: id, cards: layoutOf(CARD_IDS.map(c => [c] as [CardId])) };
+    case 'minimal': return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['spotify', 'full']]) };
+    case 'monitor': return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['gpu'], ['net'], ['disk', 'full'], ['procs']]) };
+    case 'work':    return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['notes'], ['timer'], ['procs']]), condition: { kind: 'time', from: '09:00', to: '18:00' } };
+    case 'night':   return { ...base, appearance: { mode: 'dark', theme: 'keep' }, cards: layoutOf([['cpu'], ['ram'], ['spotify', 'full']]), condition: { kind: 'time', from: '22:00', to: '06:00' } };
+    case 'gaming':  return { ...base, appearance: { mode: 'dark', theme: 'keep' }, cards: layoutOf([['cpu'], ['gpu'], ['ram'], ['net'], ['spotify']]) };
+    default:        return { ...base, appearance: keepAppearance(), cards: layoutOf(CARD_IDS.map(c => [c] as [CardId])) };
   }
 }
 
@@ -82,6 +108,41 @@ function normalizeCards(raw: unknown): CardLayout[] {
   return cards;
 }
 
+const TIME_OF_DAY = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function normalizeAppearance(raw: unknown): Appearance {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  return {
+    mode:  r.mode === 'light' || r.mode === 'dark' ? r.mode : 'keep',
+    theme: r.theme === 'none' || r.theme === 'madison' || r.theme === 'icardi' ? r.theme : 'keep',
+  };
+}
+
+function cleanText(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const text = v.trim().slice(0, MAX_CONDITION_LENGTH);
+  return text || undefined;
+}
+
+/** A condition that is not complete or not valid is dropped. */
+function normalizeCondition(raw: unknown): Condition | undefined {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  if (r.kind === 'time') {
+    return typeof r.from === 'string' && typeof r.to === 'string' && TIME_OF_DAY.test(r.from) && TIME_OF_DAY.test(r.to)
+      ? { kind: 'time', from: r.from, to: r.to }
+      : undefined;
+  }
+  if (r.kind === 'program') {
+    const exe = cleanText(r.exe);
+    return exe ? { kind: 'program', exe } : undefined;
+  }
+  if (r.kind === 'song') {
+    const match = cleanText(r.match);
+    return match ? { kind: 'song', match } : undefined;
+  }
+  return undefined;
+}
+
 function cleanName(v: unknown): string | undefined {
   if (typeof v !== 'string') return undefined;
   const name = v.trim().slice(0, MAX_NAME_LENGTH);
@@ -97,11 +158,16 @@ export function normalizeDashboard(raw: unknown): DashboardSettings {
     const p = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
     if (typeof p.id !== 'string' || !p.id || ids.has(p.id) || profiles.length >= MAX_PROFILES) continue;
     ids.add(p.id);
-    const presetId = PRESET_IDS.find(x => x === p.preset);
-    const profile: Profile = { id: p.id, cards: normalizeCards(p.cards) };
+    const presetId = KNOWN_PRESET_IDS.find(x => x === p.preset);
+    const profile: Profile = { id: p.id, cards: normalizeCards(p.cards), appearance: normalizeAppearance(p.appearance), autoEnabled: false };
     const name = cleanName(p.name);
     if (name) profile.name = name;
     if (presetId) profile.preset = presetId;
+    const condition = normalizeCondition(p.condition);
+    if (condition) {
+      profile.condition = condition;
+      profile.autoEnabled = p.autoEnabled === true;
+    }
     profiles.push(profile);
   }
   if (profiles.length === 0) return defaultDashboard();
@@ -162,14 +228,14 @@ export function updateActiveCards(d: DashboardSettings, cards: CardLayout[]): Da
   return { ...d, profiles: d.profiles.map(p => (p.id === d.activeId ? { ...p, cards } : p)) };
 }
 
-/** A new profile starts as a copy of the current one and becomes the active one. */
+/** A new profile starts as a copy of the current one and becomes the active one. The condition is not copied: two profiles would then fire on the same thing. */
 export function addProfile(d: DashboardSettings, name: string): DashboardSettings {
   if (d.profiles.length >= MAX_PROFILES) return d;
   let n = 1;
   while (d.profiles.some(p => p.id === `custom-${n}`)) n++;
   const id = `custom-${n}`;
   const current = activeProfile(d);
-  const profile: Profile = { id, cards: current.cards.map(c => ({ ...c })) };
+  const profile: Profile = { id, cards: current.cards.map(c => ({ ...c })), appearance: { ...current.appearance }, autoEnabled: false };
   const clean = cleanName(name);
   if (clean) profile.name = clean;
   return { activeId: id, profiles: [...d.profiles, profile] };
