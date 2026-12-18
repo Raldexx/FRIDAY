@@ -16,7 +16,7 @@
     "recharts":         "^2.12.7",
     "lucide-react":     "^1.92.0",
     "clsx":             "^2.1.1",
-    "tailwind-merge":   "^2.5.2",
+    "tailwind-merge":   "^3.7.3",
     "class-variance-authority": "^0.7.0",
     "framer-motion":    "^11.5.6"
   },
