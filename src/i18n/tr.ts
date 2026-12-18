@@ -146,6 +146,7 @@ export const tr: I18n = {
     allUsers: 'Tüm kullanıcılar',
     viewOnly: 'Bu kayıt bilgisayarın tüm kullanıcılarına ait, bu yüzden burada yalnızca görüntülenebilir.',
     startupFailed: 'Bu açılış uygulaması değiştirilemedi',
+    startupChanged: 'Kaydedildi. Görev Yöneticisi, kapatıp yeniden açana kadar eski durumu göstermeye devam edebilir.',
   },
   disk: {
     title: 'Depolama',

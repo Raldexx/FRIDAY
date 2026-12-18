@@ -144,6 +144,7 @@ export interface I18n {
     allUsers: string;
     viewOnly: string;
     startupFailed: string;
+    startupChanged: string;
   };
   disk: {
     title: string;

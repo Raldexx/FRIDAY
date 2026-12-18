@@ -146,6 +146,7 @@ export const es: I18n = {
     allUsers: 'Todos los usuarios',
     viewOnly: 'Esta entrada es compartida por todos los usuarios del equipo, así que aquí solo se puede ver.',
     startupFailed: 'No se pudo cambiar esta aplicación de inicio',
+    startupChanged: 'Guardado. Es posible que el Administrador de tareas siga mostrando el estado anterior hasta que lo cierres y lo vuelvas a abrir.',
   },
   disk: {
     title: 'Almacenamiento',

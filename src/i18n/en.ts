@@ -146,6 +146,7 @@ export const en: I18n = {
     allUsers: 'All users',
     viewOnly: 'This one is shared by every user of the PC, so it can only be viewed here.',
     startupFailed: 'Could not change this startup app',
+    startupChanged: 'Saved. Task Manager may keep showing the old state until you close and reopen it.',
   },
   disk: {
     title: 'Storage',

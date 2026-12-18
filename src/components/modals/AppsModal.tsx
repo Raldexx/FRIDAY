@@ -35,6 +35,7 @@ export function AppsModal({ open, onClose, t, tc, recents, onRecents }: Props) {
   const [startup, setStartup] = useState<StartupEntry[] | null>(null);
   const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadRunning = useCallback(async () => {
@@ -70,7 +71,7 @@ export function AppsModal({ open, onClose, t, tc, recents, onRecents }: Props) {
     if (tab === 'startup') loadStartup();
   }, [open, tab, loadLaunchable, loadStartup]);
 
-  useEffect(() => { setError(null); }, [tab, open]);
+  useEffect(() => { setError(null); setNotice(null); }, [tab, open]);
 
   async function launch(app: LaunchableApp) {
     setError(null);
@@ -81,10 +82,12 @@ export function AppsModal({ open, onClose, t, tc, recents, onRecents }: Props) {
 
   async function toggle(entry: StartupEntry) {
     setError(null);
+    setNotice(null);
     setBusyId(entry.id);
     const r = await tryInvoke<void>('apps_startup_set', { id: entry.id, enabled: !entry.enabled });
     setBusyId(null);
-    if (!r.ok) setError(`${i.startupFailed}: ${r.error}`);
+    if (r.ok) setNotice(i.startupChanged);
+    else setError(`${i.startupFailed}: ${r.error}`);
     await loadStartup();
   }
 
@@ -203,6 +206,7 @@ export function AppsModal({ open, onClose, t, tc, recents, onRecents }: Props) {
         <button onClick={() => setTab('startup')} className={chip(tab === 'startup')} style={chipStyle(tab === 'startup')}>{i.tabStartup}</button>
       </div>
       {error && <p role="alert" className="text-[11px] text-red-400 mb-2">{error}</p>}
+      {notice && <p role="status" className={cn('text-[11px] mb-2', mutedCls)} style={muted}>{notice}</p>}
       {body}
       <button onClick={onClose}
         style={tc ? { background: 'rgba(255,255,255,0.07)', color: tc.textMuted } : undefined}
