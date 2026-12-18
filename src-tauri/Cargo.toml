@@ -1,6 +1,6 @@
 [package]
 name = "JARVIS"
-version = "4.5.1"
+version = "4.6.0"
 description = "JARVIS System Monitor"
 authors = ["Raldexx"]
 edition = "2021"
@@ -32,3 +32,4 @@ rand              = "0.8"
 winapi = { version = "0.3", features = [
   "winuser", "processthreadsapi", "psapi", "winnt", "minwindef", "windef", "dwmapi"
 ] }
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Registry"] }

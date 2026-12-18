@@ -4,8 +4,8 @@ project: P.D.C.C.
 codename: FRIDAY  
 type: Desktop Application  
 status: In Development  
-current_version: 4.5.1  
-next_version: 4.6 (Application Manager + Storage Analyzer)  
+current_version: 4.6.0  
+next_version: 4.6.1 (hata düzeltme turu)  
 target_version: 5.0  
 platform: Windows (only)  
 stack:
@@ -176,6 +176,8 @@ Aynı ölçüm verisini kullandıkları için birlikte yapılır.
     
 
 ### 4.6 — Application Manager + Storage Analyzer
+
+**Durum (18 Aralık 2026):** Kodlandı, Windows'ta denenmedi. Rust testleri ve arayüz testleri Linux'ta geçti; kayıt defteri (başlangıç uygulamaları), Explorer ile açma ve gerçek sürücü taraması Windows'ta denenecek. Sınırlar: Başlat Menüsü kısayolları taranır (Microsoft Store uygulamalarının bir kısmı çıkmayabilir). Tüm kullanıcılara ait başlangıç kayıtları yalnızca görüntülenir. Disk taraması yalnızca okur, boyutlar dosya boyutudur (diskte kapladığı yer değil).
 
 - Application Manager
     

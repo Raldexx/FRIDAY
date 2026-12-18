@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, BarChart2, Zap, Minus, Maximize2, X, Image, Clock, Activity } from 'lucide-react';
+import { Settings, BarChart2, Zap, Minus, Maximize2, X, Image, Clock, Activity, LayoutGrid, HardDrive } from 'lucide-react';
 import { useSystemData, PERF_CONFIG, type PerfMode, type Language } from '@/store/system';
 import { TRANSLATIONS, type I18n } from '@/i18n';
 import { Modal } from '@/components/ui/Modal';
@@ -15,6 +15,8 @@ import { TourModal } from '@/components/modals/TourModal';
 import { TimerModal } from '@/components/modals/TimerModal';
 import { NotesModal } from '@/components/modals/NotesModal';
 import { InsightsModal } from '@/components/modals/InsightsModal';
+import { AppsModal } from '@/components/modals/AppsModal';
+import { StorageModal } from '@/components/modals/StorageModal';
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
 import { DashboardControls } from '@/components/dashboard/DashboardControls';
 import { useClock } from '@/hooks/useClock';
@@ -25,7 +27,7 @@ import { MADISON_IMG, MADISON_IMG2 } from '@/assets/madison';
 import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
 import { activeProfile, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings } from '@/lib/dashboard';
 
-type ModalType = 'chart' | 'spotify' | 'settings' | 'actions' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | null;
+type ModalType = 'chart' | 'spotify' | 'settings' | 'actions' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | 'apps' | 'storage' | null;
 type ChartKey = 'cpu' | 'ram' | 'gpu' | 'net' | 'disk';
 
 // ── Window controls ───────────────────────────────────────────────────────────
@@ -332,7 +334,7 @@ export default function App() {
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[20px] font-extrabold tracking-tight" style={tc?{color:tc.textPrimary}:{}}>
                 <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>F.R.I.D.A.Y.</span>
-                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.5.1</span></span>
+                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.6.0</span></span>
               </span>
               <AnimatePresence mode="wait">
                 <motion.div key={settings.perfMode}
@@ -385,12 +387,14 @@ export default function App() {
           onHide={id=>saveCards(setHidden(profile.cards,id,true))} />
 
         {/* ═══ BOTTOM BUTTONS ═══ */}
-        <div className="grid grid-cols-4 gap-2 no-drag">
+        <div className="grid grid-cols-3 gap-2 no-drag">
           {[
             {icon:<Settings size={14}/>,  label:t.settings,  action:()=>setModal('settings')},
             {icon:<Activity size={14}/>,  label:t.insights.title, action:()=>setModal('insights')},
             {icon:<BarChart2 size={14}/>, label:t.changelog, action:()=>setModal('changelog')},
             {icon:<Image size={14}/>,     label:t.imageTools, action:()=>setModal('imagetools')},
+            {icon:<LayoutGrid size={14}/>, label:t.apps.title, action:()=>setModal('apps')},
+            {icon:<HardDrive size={14}/>, label:t.disk.title, action:()=>setModal('storage')},
           ].map(({icon,label,action})=>(
             <button key={label} onClick={action}
               style={tc?{background:tc.cardBg,borderColor:tc.cardBorder,color:tc.textMuted}:undefined}
@@ -601,6 +605,8 @@ export default function App() {
           </button>
         </Modal>
         <InsightsModal open={modal==='insights'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} alerts={settings.alerts} onAlerts={alerts=>updateSettings({alerts})} />
+        <AppsModal open={modal==='apps'} onClose={()=>setModal(null)} t={t} tc={tc} recents={settings.recentApps} onRecents={recentApps=>updateSettings({recentApps})} />
+        <StorageModal open={modal==='storage'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} />
         <WorldClockModal open={modal==='worldclock'} onClose={()=>setModal(null)} t={t} tc={tc} />
         <ImageToolsModal open={modal==='imagetools'} onClose={()=>setModal(null)} tc={tc} />
         <TourModal open={showTour} onClose={closeTour} t={t} tc={tc} />

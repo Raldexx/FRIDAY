@@ -1,7 +1,9 @@
 mod active_window;
 mod alerts;
 mod applog;
+mod apps;
 mod auto_mode;
+mod disk_scan;
 mod engine;
 mod error;
 mod files;
@@ -10,6 +12,8 @@ mod metrics;
 mod process_icon;
 mod spotify;
 mod spotify_api;
+#[cfg(target_os = "windows")]
+mod startup_reg;
 mod storage;
 mod system_actions;
 mod system_info;
@@ -88,6 +92,15 @@ pub fn run() {
             alerts::alerts_set_config,
             alerts::alerts_recent,
             alerts::alerts_send_test,
+            apps::apps_running,
+            apps::apps_launchable,
+            apps::apps_launch,
+            apps::apps_startup_list,
+            apps::apps_startup_set,
+            disk_scan::disk_scan_start,
+            disk_scan::disk_scan_status,
+            disk_scan::disk_scan_cancel,
+            disk_scan::disk_reveal,
             metrics::get_processes,
             process_icon::get_process_icon,
             weather::get_weather,

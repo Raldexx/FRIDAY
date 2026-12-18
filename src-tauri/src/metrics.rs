@@ -183,40 +183,41 @@ fn read_network() -> NetworkStats {
     })
 }
 
+/// System and background processes that nobody wants to see in a list of apps.
+pub(crate) fn is_background_process(name: &str) -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        const EXCLUDE: &[&str] = &[
+            "msedgewebview2.exe", "RuntimeBroker.exe", "svchost.exe",
+            "SearchHost.exe", "SearchIndexer.exe", "WmiPrvSE.exe",
+            "audiodg.exe", "dwm.exe", "csrss.exe", "lsass.exe",
+            "services.exe", "smss.exe", "wininit.exe", "winlogon.exe",
+            "System", "Registry", "Idle", "conhost.exe", "fontdrvhost.exe",
+            "MsMpEng.exe", "NisSrv.exe", "SecurityHealthService.exe",
+            "spoolsv.exe", "msdtc.exe", "dllhost.exe", "taskhostw.exe",
+            "ctfmon.exe", "sihost.exe", "ShellExperienceHost.exe",
+            "StartMenuExperienceHost.exe", "TextInputHost.exe",
+        ];
+        EXCLUDE.contains(&name)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        const EXCLUDE_PREFIXES: &[&str] = &[
+            "kernel_task", "launchd", "kextd", "notifyd", "configd",
+            "diskarbitrationd", "systemd", "kworker", "ksoftirqd",
+            "migration", "rcu_", "irq/", "scsi_",
+        ];
+        EXCLUDE_PREFIXES.iter().any(|e| name.starts_with(e))
+    }
+}
+
 #[tauri::command(async)]
 pub fn get_processes() -> Vec<ProcessInfo> {
     with_sys(|st| {
         refresh_processes_throttled(st);
         let ram_total = st.sys.total_memory() as f32;
         let mut procs: Vec<ProcessInfo> = st.sys.processes().values()
-            .filter(|p| {
-                let name = p.name().to_string_lossy();
-                #[cfg(target_os = "windows")]
-                {
-                    let exclude: &[&str] = &[
-                        "msedgewebview2.exe", "RuntimeBroker.exe", "svchost.exe",
-                        "SearchHost.exe", "SearchIndexer.exe", "WmiPrvSE.exe",
-                        "audiodg.exe", "dwm.exe", "csrss.exe", "lsass.exe",
-                        "services.exe", "smss.exe", "wininit.exe", "winlogon.exe",
-                        "System", "Registry", "Idle", "conhost.exe", "fontdrvhost.exe",
-                        "MsMpEng.exe", "NisSrv.exe", "SecurityHealthService.exe",
-                        "spoolsv.exe", "msdtc.exe", "dllhost.exe", "taskhostw.exe",
-                        "ctfmon.exe", "sihost.exe", "ShellExperienceHost.exe",
-                        "StartMenuExperienceHost.exe", "TextInputHost.exe",
-                    ];
-                    if exclude.contains(&name.as_ref()) { return false; }
-                }
-                #[cfg(not(target_os = "windows"))]
-                {
-                    let exclude_prefixes = [
-                        "kernel_task", "launchd", "kextd", "notifyd", "configd",
-                        "diskarbitrationd", "systemd", "kworker", "ksoftirqd",
-                        "migration", "rcu_", "irq/", "scsi_",
-                    ];
-                    if exclude_prefixes.iter().any(|e| name.starts_with(e)) { return false; }
-                }
-                p.cpu_usage() > 0.0
-            })
+            .filter(|p| !is_background_process(&p.name().to_string_lossy()) && p.cpu_usage() > 0.0)
             .map(|p| ProcessInfo {
                 name:        p.name().to_string_lossy().to_string(),
                 cpu_percent: p.cpu_usage(),

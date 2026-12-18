@@ -3,6 +3,7 @@ import { getStored, setStored } from '@/store/storage';
 import { inTauri } from '@/lib/tauri';
 import { logErrorOnce } from '@/lib/log';
 import { DEFAULT_ALERTS, normalizeAlerts, toRustConfig, type AlertSettings } from '@/lib/alerts';
+import { normalizeRecents } from '@/lib/apps';
 import { defaultDashboard, normalizeDashboard, type DashboardSettings } from '@/lib/dashboard';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -86,13 +87,14 @@ export interface Settings {
   manualLock:       boolean;    // Lock to current mode (override auto-detection)
   alerts:           AlertSettings; // Smart Notifications
   dashboard:        DashboardSettings; // Card layout and profiles
+  recentApps:       string[];   // Application Manager: shortcut paths of the apps started from FRIDAY
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard() };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [] };
   try {
     const merged = { ...defaults, ...getStored<Partial<Settings>>('settings', {}) };
-    return { ...merged, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard) };
+    return { ...merged, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard), recentApps: normalizeRecents(merged.recentApps) };
   } catch { return defaults; }
 }
 
