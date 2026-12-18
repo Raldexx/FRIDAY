@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, BarChart2, Zap, Minus, Maximize2, X, Image, Clock, Activity, LayoutGrid, HardDrive } from 'lucide-react';
 import { useSystemData, PERF_CONFIG, type PerfMode, type Language } from '@/store/system';
@@ -15,8 +15,9 @@ import { TourModal } from '@/components/modals/TourModal';
 import { TimerModal } from '@/components/modals/TimerModal';
 import { NotesModal } from '@/components/modals/NotesModal';
 import { InsightsModal } from '@/components/modals/InsightsModal';
-import { AppsModal } from '@/components/modals/AppsModal';
-import { StorageModal } from '@/components/modals/StorageModal';
+
+const AppsModal    = lazy(() => import('@/components/modals/AppsModal').then(m => ({ default: m.AppsModal })));
+const StorageModal = lazy(() => import('@/components/modals/StorageModal').then(m => ({ default: m.StorageModal })));
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
 import { DashboardControls } from '@/components/dashboard/DashboardControls';
 import { useClock } from '@/hooks/useClock';
@@ -44,6 +45,11 @@ export default function App() {
   const { notes, add: addNote, remove: removeNote, update: updateNote } = useNotes();
 
   const [modal, setModal] = useState<ModalType>(null);
+  // The Apps and Storage windows are loaded the first time they are opened, not at start-up
+  const [seen, setSeen] = useState({ apps: false, storage: false });
+  useEffect(() => {
+    if (modal === 'apps' || modal === 'storage') setSeen(prev => (prev[modal] ? prev : { ...prev, [modal]: true }));
+  }, [modal]);
   const [chartKey, setChartKey] = useState<ChartKey|null>(null);
   const [showTour, setShowTour] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -605,8 +611,8 @@ export default function App() {
           </button>
         </Modal>
         <InsightsModal open={modal==='insights'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} alerts={settings.alerts} onAlerts={alerts=>updateSettings({alerts})} />
-        <AppsModal open={modal==='apps'} onClose={()=>setModal(null)} t={t} tc={tc} recents={settings.recentApps} onRecents={recentApps=>updateSettings({recentApps})} />
-        <StorageModal open={modal==='storage'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} />
+        {seen.apps && <Suspense fallback={null}><AppsModal open={modal==='apps'} onClose={()=>setModal(null)} t={t} tc={tc} recents={settings.recentApps} onRecents={recentApps=>updateSettings({recentApps})} /></Suspense>}
+        {seen.storage && <Suspense fallback={null}><StorageModal open={modal==='storage'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} /></Suspense>}
         <WorldClockModal open={modal==='worldclock'} onClose={()=>setModal(null)} t={t} tc={tc} />
         <ImageToolsModal open={modal==='imagetools'} onClose={()=>setModal(null)} tc={tc} />
         <TourModal open={showTour} onClose={closeTour} t={t} tc={tc} />

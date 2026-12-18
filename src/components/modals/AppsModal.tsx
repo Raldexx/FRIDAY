@@ -107,7 +107,7 @@ export function AppsModal({ open, onClose, t, tc, recents, onRecents }: Props) {
     <p className={cn('text-[12px] py-6 text-center', mutedCls)} style={muted}>{text}</p>
   );
   const label = (text: string) => (
-    <div className={cn('text-[10px] font-bold tracking-[0.1em] mt-1', mutedCls)} style={muted}>{text.toUpperCase()}</div>
+    <div className={cn('text-[10px] font-bold tracking-[0.1em] mt-1 shrink-0', mutedCls)} style={muted}>{text.toUpperCase()}</div>
   );
   const listCls = 'flex flex-col gap-1 max-h-[340px] overflow-y-auto pr-1 no-drag';
 
@@ -115,7 +115,7 @@ export function AppsModal({ open, onClose, t, tc, recents, onRecents }: Props) {
   const runningView = running === null ? note(i.loading) : running.length === 0 ? note(i.runningEmpty) : (
     <div className={listCls}>
       {running.map((app, index) => (
-        <div key={app.name.toLowerCase()} className={cn('flex items-center gap-2.5 rounded-xl px-3 py-2', boxCls)} style={boxStyle}>
+        <div key={app.name.toLowerCase()} className={cn('shrink-0 flex items-center gap-2.5 rounded-xl px-3 py-2', boxCls)} style={boxStyle}>
           <ProcIcon exe={index < ICON_ROWS ? app.exe : null} name={app.name} />
           <div className="flex-1 min-w-0">
             <div className={cn('text-[12px] font-semibold truncate', primaryCls)} style={primary} title={app.exe ?? app.name}>{app.name}</div>
@@ -133,9 +133,10 @@ export function AppsModal({ open, onClose, t, tc, recents, onRecents }: Props) {
   // ── Start ───────────────────────────────────────────────────────────────────
   const appButton = (app: LaunchableApp) => (
     <button key={app.path} onClick={() => launch(app)} title={app.name}
-      className={cn('w-full text-left rounded-xl px-3 py-2 text-[12px] font-semibold truncate transition-opacity hover:opacity-70', primaryCls, boxCls)}
+      className={cn('shrink-0 w-full flex items-center gap-2.5 text-left rounded-xl px-3 py-2 text-[12px] font-semibold transition-opacity hover:opacity-70', primaryCls, boxCls)}
       style={{ ...boxStyle, ...primary }}>
-      {app.name}
+      <ProcIcon exe={app.path} name={app.name} shortcut lazy />
+      <span className="truncate">{app.name}</span>
     </button>
   );
 
@@ -170,7 +171,7 @@ export function AppsModal({ open, onClose, t, tc, recents, onRecents }: Props) {
       {startup === null ? note(i.loading) : startup.length === 0 ? note(i.startupEmpty) : (
         <div className={listCls}>
           {startup.map(entry => (
-            <div key={entry.id} className={cn('flex items-center gap-2.5 rounded-xl px-3 py-2', boxCls)} style={boxStyle}>
+            <div key={entry.id} className={cn('shrink-0 flex items-center gap-2.5 rounded-xl px-3 py-2', boxCls)} style={boxStyle}>
               <div className="flex-1 min-w-0">
                 <div className={cn('text-[12px] font-semibold truncate', primaryCls)} style={primary}>{entry.name}</div>
                 <div className={cn('text-[10px] truncate', mutedCls)} style={muted} title={entry.command}>{entry.command}</div>

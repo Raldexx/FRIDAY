@@ -103,6 +103,7 @@ pub fn run() {
             disk_scan::disk_reveal,
             metrics::get_processes,
             process_icon::get_process_icon,
+            process_icon::get_shortcut_icon,
             weather::get_weather,
             storage::storage_load,
             storage::storage_save,

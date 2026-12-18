@@ -199,6 +199,11 @@ fn is_allowed_shortcut(path: &Path, roots: &[PathBuf]) -> bool {
         .any(|root| real.starts_with(&root))
 }
 
+/// Used by the icon reader: is this a shortcut from the Start Menu?
+pub(crate) fn is_start_menu_shortcut(path: &Path) -> bool {
+    is_allowed_shortcut(path, &start_menu_roots())
+}
+
 fn launch(path: &Path, roots: &[PathBuf]) -> Result<(), AppError> {
     if !is_allowed_shortcut(path, roots) {
         return Err(AppError::invalid("That is not a Start Menu shortcut"));
