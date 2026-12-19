@@ -125,7 +125,7 @@ function cleanText(v: unknown): string | undefined {
 }
 
 /** A condition that is not complete or not valid is dropped. */
-function normalizeCondition(raw: unknown): Condition | undefined {
+export function normalizeCondition(raw: unknown): Condition | undefined {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   if (r.kind === 'time') {
     return typeof r.from === 'string' && typeof r.to === 'string' && TIME_OF_DAY.test(r.from) && TIME_OF_DAY.test(r.to)
@@ -267,6 +267,43 @@ export function resetProfile(d: DashboardSettings, id: string): DashboardSetting
   if (!target?.preset) return d;
   const original = preset(target.preset).cards;
   return { ...d, profiles: d.profiles.map(p => (p.id === id ? { ...p, cards: original } : p)) };
+}
+
+/** Replaces the look of one profile. */
+export function setAppearance(d: DashboardSettings, id: string, appearance: Appearance): DashboardSettings {
+  const clean = normalizeAppearance(appearance);
+  return { ...d, profiles: d.profiles.map(p => (p.id === id ? { ...p, appearance: clean } : p)) };
+}
+
+/** Sets or (with null) removes the condition of one profile. A wrong one counts as none. Without a condition the auto switch goes off. */
+export function setCondition(d: DashboardSettings, id: string, condition: Condition | null): DashboardSettings {
+  const clean = condition ? normalizeCondition(condition) : undefined;
+  return {
+    ...d,
+    profiles: d.profiles.map(p => {
+      if (p.id !== id) return p;
+      const { condition: _old, ...rest } = p;
+      return clean ? { ...rest, condition: clean } : { ...rest, autoEnabled: false };
+    }),
+  };
+}
+
+/** Turns the auto switch of one profile on or off. It cannot go on without a condition. */
+export function setAutoEnabled(d: DashboardSettings, id: string, on: boolean): DashboardSettings {
+  return { ...d, profiles: d.profiles.map(p => (p.id === id ? { ...p, autoEnabled: on && p.condition !== undefined } : p)) };
+}
+
+/** The ready profiles this dashboard does not have (any more). Gaming is not offered yet. */
+export function missingPresets(d: DashboardSettings): PresetId[] {
+  return PRESET_IDS.filter(id => !d.profiles.some(p => p.preset === id));
+}
+
+/** Adds a ready profile at the end. The active profile stays as it is. */
+export function addPreset(d: DashboardSettings, id: PresetId): DashboardSettings {
+  if (d.profiles.length >= MAX_PROFILES || !PRESET_IDS.includes(id) || d.profiles.some(p => p.preset === id)) return d;
+  let unique = id as string;
+  for (let n = 2; d.profiles.some(p => p.id === unique); n++) unique = `${id}-${n}`;
+  return { ...d, profiles: [...d.profiles, { ...preset(id), id: unique }] };
 }
 
 /** The last profile cannot be deleted. */

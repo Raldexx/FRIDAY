@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
 import { DashboardControls } from '@/components/dashboard/DashboardControls';
-import { defaultDashboard, activeProfile, addProfile, setActive, setHidden, toggleSize, updateActiveCards } from '@/lib/dashboard';
+import { defaultDashboard, activeProfile, addProfile, deleteProfile, setActive, setHidden, toggleSize, updateActiveCards } from '@/lib/dashboard';
 import { en } from '@/i18n/en';
 import { tr } from '@/i18n/tr';
 import { es } from '@/i18n/es';
@@ -18,6 +18,51 @@ function grid(cards = activeProfile(defaultDashboard()).cards, editing = false) 
     cards, nodes, editing, t, accent: '#3b82f6', onMove: noop, onStep: noop, onSize: noop, onHide: noop,
   }));
 }
+
+function controls(dashboard = defaultDashboard(), lang = en.dashboard, extra: Record<string, unknown> = {}) {
+  return renderToStaticMarkup(createElement(DashboardControls, {
+    dashboard, editing: true, t: lang, tc: null, onChange: noop, onEditing: noop, ...extra,
+  }));
+}
+
+describe('DashboardControls: look and automation', () => {
+  it('shows the look, the condition and the switch while editing, and nothing of it otherwise', () => {
+    const html = controls();
+    for (const word of ['LOOK', 'AUTOMATIC', 'Automatic: off', 'Never', 'Program']) expect(html).toContain(word);
+    expect(controls(defaultDashboard(), en.dashboard, { editing: false })).not.toContain('AUTOMATIC');
+  });
+
+  it('the switch is disabled for a profile with no condition and enabled for one with', () => {
+    expect(controls()).toMatch(/<button disabled=""[^>]*>Automatic: off<\/button>/);
+    expect(controls(setActive(defaultDashboard(), 'work'))).not.toMatch(/<button disabled=""[^>]*>Automatic: off<\/button>/);
+  });
+
+  it('shows the hours of a profile that has a time condition', () => {
+    const html = controls(setActive(defaultDashboard(), 'night'));
+    expect(html).toContain('value="22:00"');
+    expect(html).toContain('value="06:00"');
+  });
+
+  it('offers a ready profile only when it is missing, and never gaming', () => {
+    expect(controls()).not.toContain('Ready profiles'.toUpperCase());
+    const html = controls(deleteProfile(defaultDashboard(), 'night'));
+    expect(html).toContain('READY PROFILES');
+    expect(html).toContain('Add Night');
+    expect(html).not.toContain('Gaming');
+  });
+
+  it('offers "my picture" as a look only when there is one', () => {
+    expect(controls()).not.toContain('My picture');
+    expect(controls(defaultDashboard(), en.dashboard, { hasCustom: true })).toContain('My picture');
+  });
+
+  it('has the same texts in every language', () => {
+    for (const lang of [tr.dashboard, es.dashboard]) {
+      expect(Object.keys(lang.auto).sort()).toEqual(Object.keys(en.dashboard.auto).sort());
+      expect(controls(defaultDashboard(), lang)).toContain(lang.auto.autoTitle.toUpperCase());
+    }
+  });
+});
 
 describe('DashboardGrid', () => {
   it('shows the visible cards in order and leaves hidden ones out', () => {

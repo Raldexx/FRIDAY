@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { AutomationSection } from '@/components/dashboard/AutomationSection';
 import {
   activeProfile, addProfile, deleteProfile, isPresetDefault, profileLabel, renameProfile, resetProfile, setActive, setHidden,
   type CardId, type DashboardSettings,
@@ -13,12 +14,14 @@ interface Props {
   editing:   boolean;
   t:         I18n['dashboard'];
   tc:        ThemeConfig | null;
+  /** Whether the user has their own picture theme (so a profile can choose it). */
+  hasCustom?: boolean;
   onChange:  (next: DashboardSettings) => void;
   onEditing: (editing: boolean) => void;
 }
 
 /** The row above the cards (profiles and the edit button) and, while editing, the edit panel. */
-export function DashboardControls({ dashboard, editing, t, tc, onChange, onEditing }: Props) {
+export function DashboardControls({ dashboard, editing, t, tc, hasCustom = false, onChange, onEditing }: Props) {
   const active = activeProfile(dashboard);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<'delete' | 'reset' | null>(null);
@@ -117,6 +120,9 @@ export function DashboardControls({ dashboard, editing, t, tc, onChange, onEditi
                   ))}
                 </div>}
           </div>
+
+          <AutomationSection dashboard={dashboard} active={active} t={t} tc={tc} hasCustom={hasCustom} onChange={onChange}
+            chip={chip} chipStyle={chipStyle} mutedCls={mutedCls} mutedStyle={mutedStyle} />
 
           <p className={cn('text-[9px]', mutedCls)} style={mutedStyle}>{t.hint}</p>
         </div>

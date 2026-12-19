@@ -412,7 +412,7 @@ export default function App() {
 
 
         {/* ═══ DASHBOARD ═══ */}
-        <DashboardControls dashboard={shownDashboard} editing={editing} t={t.dashboard} tc={tc}
+        <DashboardControls dashboard={shownDashboard} editing={editing} t={t.dashboard} tc={tc} hasCustom={settings.customTheme !== null}
           onChange={saveDashboard} onEditing={setEditing} />
         <DashboardGrid cards={profile.cards} nodes={cardNodes} editing={editing} t={t.dashboard}
           accent={tc ? tc.accent : '#3b82f6'}

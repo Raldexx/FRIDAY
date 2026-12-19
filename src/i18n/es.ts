@@ -94,6 +94,7 @@ export const es: I18n = {
     newName: (n) => `Perfil ${n}`,
     presets: { standard: 'Estándar', minimal: 'Mínimo', monitor: 'Monitor', work: 'Trabajo', night: 'Noche', gaming: 'Juego' },
     cards: { cpu: 'CPU', ram: 'RAM', gpu: 'GPU', net: 'Red', disk: 'Disco', spotify: 'Spotify', procs: 'Procesos', notes: 'Notas', timer: 'Temporizador' },
+    auto: { lookTitle: 'Aspecto', mode: 'Modo', modeKeep: 'Mantener', modeLight: 'Claro', modeDark: 'Oscuro', theme: 'Tema', themeKeep: 'Mantener', themeNone: 'Ninguno', themeMine: 'Mi imagen', autoTitle: 'Automático', when: 'Cuándo', whenNone: 'Nunca', whenTime: 'Hora', whenProgram: 'Programa', whenSong: 'Canción', from: 'Desde', to: 'hasta', programHint: 'programa.exe', songHint: 'Artista o canción', on: 'Automático: sí', off: 'Automático: no', needsCondition: 'Primero define una condición', explain: 'Cuando se cumple la condición, este perfil se muestra solo. Si eliges un perfil a mano, se pausa hasta que cambie la situación.', readyTitle: 'Perfiles listos', addReady: (n) => `Añadir ${n}` },
   },
   insights: {
     title: 'Análisis',

@@ -94,6 +94,7 @@ export const tr: I18n = {
     newName: (n) => `Profil ${n}`,
     presets: { standard: 'Standart', minimal: 'Minimal', monitor: 'İzleme', work: 'İş', night: 'Gece', gaming: 'Oyun' },
     cards: { cpu: 'CPU', ram: 'RAM', gpu: 'GPU', net: 'Ağ', disk: 'Disk', spotify: 'Spotify', procs: 'İşlemler', notes: 'Notlar', timer: 'Zamanlayıcı' },
+    auto: { lookTitle: 'Görünüm', mode: 'Mod', modeKeep: 'Koru', modeLight: 'Açık', modeDark: 'Koyu', theme: 'Tema', themeKeep: 'Koru', themeNone: 'Yok', themeMine: 'Resmim', autoTitle: 'Otomatik', when: 'Ne zaman', whenNone: 'Hiç', whenTime: 'Saat', whenProgram: 'Program', whenSong: 'Şarkı', from: 'Başlangıç', to: 'bitiş', programHint: 'program.exe', songHint: 'Sanatçı veya şarkı', on: 'Otomatik: açık', off: 'Otomatik: kapalı', needsCondition: 'Önce bir koşul gir', explain: 'Koşul tutunca bu profil kendiliğinden görünür. Bir profili kendin seçersen, durum değişene kadar otomatik beklemeye alınır.', readyTitle: 'Hazır profiller', addReady: (n) => `${n} ekle` },
   },
   insights: {
     title: 'Analiz',

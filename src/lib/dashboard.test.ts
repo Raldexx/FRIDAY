@@ -3,6 +3,7 @@ import {
   CARD_IDS, MAX_CONDITION_LENGTH, MAX_NAME_LENGTH, MAX_PROFILES, activeProfile, addProfile, defaultDashboard, deleteProfile,
   isPresetDefault, moveCard, moveStep, normalizeDashboard, profileLabel, renameProfile, resetProfile, setActive, setHidden,
   toggleSize, updateActiveCards, type CardLayout, type DashboardSettings,
+  addPreset, missingPresets, setAppearance, setAutoEnabled, setCondition,
 } from '@/lib/dashboard';
 
 const ids = (cards: CardLayout[]) => cards.map(c => c.id);
@@ -126,6 +127,80 @@ describe('appearance, conditions and the auto switch', () => {
     expect(p.condition).toBeUndefined();
     expect(p.autoEnabled).toBe(false);
     expect(byId('night').condition).toBeDefined();
+  });
+});
+
+describe('editing the look, the condition and the switch', () => {
+  const profileOf = (d: ReturnType<typeof defaultDashboard>, id: string) => d.profiles.find(p => p.id === id)!;
+
+  it('changes only the look of the chosen profile', () => {
+    const d = setAppearance(defaultDashboard(), 'minimal', { mode: 'dark', theme: 'icardi' });
+    expect(profileOf(d, 'minimal').appearance).toEqual({ mode: 'dark', theme: 'icardi' });
+    expect(profileOf(d, 'standard').appearance).toEqual({ mode: 'keep', theme: 'keep' });
+  });
+
+  it('a wrong look is repaired, not stored', () => {
+    const d = setAppearance(defaultDashboard(), 'minimal', { mode: 'purple', theme: 3 } as never);
+    expect(profileOf(d, 'minimal').appearance).toEqual({ mode: 'keep', theme: 'keep' });
+  });
+
+  it('sets a condition, and changes the hours of a ready profile', () => {
+    const d = setCondition(defaultDashboard(), 'work', { kind: 'time', from: '08:30', to: '17:00' });
+    expect(profileOf(d, 'work').condition).toEqual({ kind: 'time', from: '08:30', to: '17:00' });
+    expect(profileOf(d, 'night').condition).toEqual({ kind: 'time', from: '22:00', to: '06:00' });
+  });
+
+  it('a wrong or empty condition removes it and turns the switch off', () => {
+    let d = setAutoEnabled(defaultDashboard(), 'work', true);
+    expect(profileOf(d, 'work').autoEnabled).toBe(true);
+    d = setCondition(d, 'work', { kind: 'program', exe: '   ' });
+    expect(profileOf(d, 'work').condition).toBeUndefined();
+    expect(profileOf(d, 'work').autoEnabled).toBe(false);
+    d = setAutoEnabled(setCondition(defaultDashboard(), 'work', null), 'work', true);
+    expect(profileOf(d, 'work').autoEnabled).toBe(false);
+  });
+
+  it('the switch cannot go on without a condition, and goes on with one', () => {
+    expect(profileOf(setAutoEnabled(defaultDashboard(), 'standard', true), 'standard').autoEnabled).toBe(false);
+    const d = setAutoEnabled(defaultDashboard(), 'night', true);
+    expect(profileOf(d, 'night').autoEnabled).toBe(true);
+    expect(profileOf(setAutoEnabled(d, 'night', false), 'night').autoEnabled).toBe(false);
+  });
+
+  it('what is edited survives a save and load', () => {
+    let d = setCondition(defaultDashboard(), 'standard', { kind: 'song', match: 'Madison' });
+    d = setAutoEnabled(setAppearance(d, 'standard', { mode: 'light', theme: 'madison' }), 'standard', true);
+    expect(normalizeDashboard(JSON.parse(JSON.stringify(d)))).toEqual(d);
+  });
+
+  it('offers the ready profiles that are missing, never gaming', () => {
+    expect(missingPresets(defaultDashboard())).toEqual([]);
+    const old = normalizeDashboard({ profiles: [{ id: 'standard', preset: 'standard' }, { id: 'mine' }] });
+    expect(missingPresets(old)).toEqual(['minimal', 'monitor', 'work', 'night']);
+    expect(missingPresets(old)).not.toContain('gaming');
+  });
+
+  it('adds a ready profile at the end with its switch off, and keeps the active one', () => {
+    const old = normalizeDashboard({ activeId: 'mine', profiles: [{ id: 'mine' }] });
+    const d = addPreset(old, 'night');
+    expect(d.profiles.map(p => p.id)).toEqual(['mine', 'night']);
+    expect(d.activeId).toBe('mine');
+    expect(d.profiles[1]).toMatchObject({ preset: 'night', autoEnabled: false, condition: { kind: 'time', from: '22:00', to: '06:00' } });
+  });
+
+  it('does not add the same ready profile twice, gaming, or past the limit', () => {
+    const d = defaultDashboard();
+    expect(addPreset(d, 'work')).toBe(d);
+    expect(addPreset(deleteProfile(d, 'work'), 'gaming').profiles).toHaveLength(4);
+    let full = deleteProfile(d, 'work');
+    while (full.profiles.length < MAX_PROFILES) full = addProfile(full, 'x');
+    expect(addPreset(full, 'work')).toBe(full);
+  });
+
+  it('gives an added ready profile its own id when the name is taken', () => {
+    const d = normalizeDashboard({ profiles: [{ id: 'work' }] });
+    const added = addPreset(d, 'work');
+    expect(added.profiles.map(p => p.id)).toEqual(['work', 'work-2']);
   });
 });
 

@@ -92,6 +92,7 @@ export interface I18n {
     newName: (n: number) => string;
     presets: { standard: string; minimal: string; monitor: string; work: string; night: string; gaming: string };
     cards: { cpu: string; ram: string; gpu: string; net: string; disk: string; spotify: string; procs: string; notes: string; timer: string };
+    auto: { lookTitle: string; mode: string; modeKeep: string; modeLight: string; modeDark: string; theme: string; themeKeep: string; themeNone: string; themeMine: string; autoTitle: string; when: string; whenNone: string; whenTime: string; whenProgram: string; whenSong: string; from: string; to: string; programHint: string; songHint: string; on: string; off: string; needsCondition: string; explain: string; readyTitle: string; addReady: (name: string) => string };
   };
   insights: {
     title: string;
