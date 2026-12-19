@@ -365,6 +365,35 @@ describe('profiles', () => {
     expect(shown(d.profiles[0].cards)).not.toContain('cpu'); // standard was not reset
   });
 
+  it('reset also brings back the look, the hours and a switched-off switch', () => {
+    let d = setAutoEnabled(defaultDashboard(), 'night', true);
+    d = setCondition(d, 'night', { kind: 'program', exe: 'game' });
+    d = setAutoEnabled(setAppearance(d, 'night', { mode: 'light', theme: 'madison' }), 'night', true);
+    expect(isPresetDefault(d.profiles.find(p => p.id === 'night')!)).toBe(false);
+
+    d = resetProfile(d, 'night');
+    expect(d.profiles.find(p => p.id === 'night')).toEqual(defaultDashboard().profiles.find(p => p.id === 'night'));
+    expect(isPresetDefault(d.profiles.find(p => p.id === 'night')!)).toBe(true);
+  });
+
+  it('only the switch being on already counts as a change that reset can undo', () => {
+    const d = setAutoEnabled(defaultDashboard(), 'work', true);
+    expect(isPresetDefault(d.profiles.find(p => p.id === 'work')!)).toBe(false);
+    expect(resetProfile(d, 'work').profiles.find(p => p.id === 'work')!.autoEnabled).toBe(false);
+  });
+
+  it('reset removes a condition that a ready profile did not come with, and puts back one that was removed', () => {
+    const added = setCondition(defaultDashboard(), 'standard', { kind: 'song', match: 'x' });
+    expect(resetProfile(added, 'standard').profiles[0].condition).toBeUndefined();
+    const removed = setCondition(defaultDashboard(), 'work', null);
+    expect(resetProfile(removed, 'work').profiles.find(p => p.id === 'work')!.condition).toEqual({ kind: 'time', from: '09:00', to: '18:00' });
+  });
+
+  it('reset keeps the custom name', () => {
+    const d = resetProfile(renameProfile(setAutoEnabled(defaultDashboard(), 'night', true), 'night', 'Evening'), 'night');
+    expect(d.profiles.find(p => p.id === 'night')?.name).toBe('Evening');
+  });
+
   it('a profile made by the user has no original to go back to', () => {
     const d = addProfile(defaultDashboard(), 'Mine');
     expect(isPresetDefault(activeProfile(d))).toBe(false);

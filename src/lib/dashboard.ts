@@ -254,19 +254,31 @@ export function renameProfile(d: DashboardSettings, id: string, name: string): D
   };
 }
 
-/** True when a ready profile still has exactly its original layout. */
+/** True when a ready profile is still exactly as it came: layout, look, condition and a switch that is off. */
 export function isPresetDefault(p: Profile): boolean {
   if (!p.preset) return false;
-  const original = preset(p.preset).cards;
-  return p.cards.length === original.length && p.cards.every((c, i) => c.id === original[i].id && c.size === original[i].size && c.hidden === original[i].hidden);
+  const original = preset(p.preset);
+  return p.cards.length === original.cards.length
+    && p.cards.every((c, i) => c.id === original.cards[i].id && c.size === original.cards[i].size && c.hidden === original.cards[i].hidden)
+    && p.appearance.mode === original.appearance.mode
+    && p.appearance.theme === original.appearance.theme
+    && JSON.stringify(p.condition) === JSON.stringify(original.condition)
+    && p.autoEnabled === original.autoEnabled;
 }
 
-/** Puts a ready profile back to its original layout. Profiles made by the user have no original. */
+/** Puts a ready profile fully back as it came (layout, look, hours or other condition, switch off). Its name stays. Profiles made by the user have no original. */
 export function resetProfile(d: DashboardSettings, id: string): DashboardSettings {
   const target = d.profiles.find(p => p.id === id);
   if (!target?.preset) return d;
-  const original = preset(target.preset).cards;
-  return { ...d, profiles: d.profiles.map(p => (p.id === id ? { ...p, cards: original } : p)) };
+  const original = preset(target.preset);
+  return {
+    ...d,
+    profiles: d.profiles.map(p => {
+      if (p.id !== id) return p;
+      const { condition: _old, ...rest } = p;
+      return { ...rest, cards: original.cards, appearance: original.appearance, autoEnabled: original.autoEnabled, ...(original.condition ? { condition: original.condition } : {}) };
+    }),
+  };
 }
 
 /** Replaces the look of one profile. */

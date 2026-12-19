@@ -1,8 +1,8 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
-  MAX_CONDITION_LENGTH, MAX_PROFILES, addPreset, missingPresets, profileLabel, setAppearance, setAutoEnabled, setCondition,
+  MAX_CONDITION_LENGTH, MAX_PROFILES, addPreset, missingPresets, normalizeCondition, profileLabel, setAppearance, setAutoEnabled, setCondition,
   type Appearance, type Condition, type DashboardSettings, type Profile,
 } from '@/lib/dashboard';
 import type { I18n } from '@/i18n';
@@ -42,9 +42,17 @@ export function AutomationSection({ dashboard, active, t, tc, hasCustom, onChang
   const a = t.auto;
 
   // What is typed is kept here, so a half-filled condition (an empty program name) is not lost
-  // while the saved profile has no condition yet. It starts over when another profile is shown.
+  // while the saved profile has no condition yet. It starts over when another profile is shown,
+  // and when the saved condition changes by itself (Reset), but not for what the user is typing.
   const [draft, setDraft] = useState<Draft>(() => draftOf(active.condition));
-  useEffect(() => { setDraft(draftOf(active.condition)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [active.id]);
+  const shownId = useRef(active.id);
+  useEffect(() => {
+    const switched = shownId.current !== active.id;
+    shownId.current = active.id;
+    const fromDraft = JSON.stringify(normalizeCondition(conditionOf(draft)) ?? null);
+    if (switched || fromDraft !== JSON.stringify(active.condition ?? null)) setDraft(draftOf(active.condition));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active.id, active.condition]);
 
   const update = (next: Draft) => {
     setDraft(next);
