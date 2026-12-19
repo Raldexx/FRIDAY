@@ -10,6 +10,8 @@ import { ProcIcon } from '@/components/ProcIcon';
 import { SpotifyPanel } from '@/components/SpotifyPanel';
 import { ArtistBackground } from '@/components/ArtistBackground';
 import { CustomThemeControl } from '@/components/CustomThemeControl';
+import { useAutomation } from '@/hooks/useAutomation';
+import { lookOf } from '@/lib/automation';
 import { customThemeConfig } from '@/lib/customTheme';
 import { tryInvoke } from '@/lib/apps';
 import { WorldClockModal } from '@/components/modals/WorldClockModal';
@@ -79,9 +81,20 @@ export default function App() {
 
   // Dashboard: the active profile decides which cards are shown, in what order and how wide.
   const dashboard = settings.dashboard;
-  const profile = activeProfile(dashboard);
-  const saveDashboard = (next: DashboardSettings) => updateSettings({ dashboard: next });
-  const saveCards = (cards: CardLayout[]) => saveDashboard(updateActiveCards(dashboard, cards));
+  // A profile can be shown on top of the saved one because a condition holds. `dashboard.activeId`
+  // stays the user's own choice; `shownDashboard` is what is on screen.
+  const auto = useAutomation(dashboard, spotify);
+  const shownDashboard: DashboardSettings = auto.autoId ? { ...dashboard, activeId: auto.autoId } : dashboard;
+  const profile = activeProfile(shownDashboard);
+  const look = lookOf(profile.appearance, settings);
+  const saveDashboard = (next: DashboardSettings) => {
+    // Another profile chosen: the user's own pick holds until the situation changes.
+    if (next.activeId !== shownDashboard.activeId) auto.lockNow();
+    // Editing what is on screen must not turn the temporary profile into the saved choice.
+    else if (auto.autoId) next = { ...next, activeId: dashboard.activeId };
+    updateSettings({ dashboard: next });
+  };
+  const saveCards = (cards: CardLayout[]) => saveDashboard(updateActiveCards(shownDashboard, cards));
 
   // ── Idle mode (15 min inactivity) ────────────────────────────────────────
   const [isIdle, setIsIdle] = useState(false);
@@ -106,9 +119,9 @@ export default function App() {
 
   // Theme: manual override from settings, or auto-detected from playing track
   const autoTheme: ArtistTheme = spotify.playing ? getArtistTheme(spotify.artist, spotify.track) : null;
-  const customTheme = settings.manualTheme === 'custom' ? settings.customTheme : null;
-  const artistTheme: ArtistTheme = settings.manualTheme === 'madison' || settings.manualTheme === 'icardi' ? settings.manualTheme
-    : settings.manualTheme === 'custom' ? null : autoTheme;
+  const customTheme = look.manualTheme === 'custom' ? settings.customTheme : null;
+  const artistTheme: ArtistTheme = look.manualTheme === 'madison' || look.manualTheme === 'icardi' ? look.manualTheme
+    : look.manualTheme === 'custom' ? null : autoTheme;
 
   // The user's own picture is kept as a file; read it once per file.
   const [customPhoto, setCustomPhoto] = useState('');
@@ -154,7 +167,7 @@ export default function App() {
   const customConfig = useMemo(() => (customTheme ? customThemeConfig(customTheme) : null), [customTheme]);
   const tc: ThemeConfig|null = customConfig ?? (artistTheme ? THEME_CFG[artistTheme] : null);
 
-  useEffect(() => { document.documentElement.classList.toggle('dark', settings.darkTheme); }, [settings.darkTheme]);
+  useEffect(() => { document.documentElement.classList.toggle('dark', look.dark); }, [look.dark]);
   useEffect(() => { if (!settings.tourSeen) { const timer = setTimeout(()=>setShowTour(true),800); return ()=>clearTimeout(timer); } }, []);
 
   function closeTour() { setShowTour(false); updateSettings({ tourSeen: true }); }
@@ -312,7 +325,7 @@ export default function App() {
         <div
           className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-6 cursor-pointer"
           style={{
-            background: tc ? 'rgba(0,0,0,0.82)' : (settings.darkTheme ? 'rgba(10,10,12,0.92)' : 'rgba(240,240,245,0.92)'),
+            background: tc ? 'rgba(0,0,0,0.82)' : (look.dark ? 'rgba(10,10,12,0.92)' : 'rgba(240,240,245,0.92)'),
             backdropFilter: 'blur(12px)',
             WebkitBackdropFilter: 'blur(12px)',
           }}
@@ -399,7 +412,7 @@ export default function App() {
 
 
         {/* ═══ DASHBOARD ═══ */}
-        <DashboardControls dashboard={dashboard} editing={editing} t={t.dashboard} tc={tc}
+        <DashboardControls dashboard={shownDashboard} editing={editing} t={t.dashboard} tc={tc}
           onChange={saveDashboard} onEditing={setEditing} />
         <DashboardGrid cards={profile.cards} nodes={cardNodes} editing={editing} t={t.dashboard}
           accent={tc ? tc.accent : '#3b82f6'}
