@@ -1,11 +1,12 @@
 import type { ArtistTheme } from '@/lib/theme';
 
 // ── Artist Background — only photo + dark veil, zero decorations ─────────────
-export function ArtistBackground({ theme, photo }: { theme: NonNullable<ArtistTheme>; photo: string }) {
+// `veil` is the strength of the dark layer; a custom picture sets its own so text stays readable.
+export function ArtistBackground({ theme, photo, veil = 0.28 }: { theme: NonNullable<ArtistTheme> | 'custom'; photo: string; veil?: number }) {
   return (
     <div style={{ position:'absolute', inset:0, pointerEvents:'none', overflow:'hidden', zIndex:0, borderRadius:'inherit' }}>
       {/* key={photo} forces React to remount the img on every photo change → CSS fade-in plays */}
-      <img
+      {photo && <img
         key={photo}
         src={photo}
         alt=""
@@ -23,11 +24,11 @@ export function ArtistBackground({ theme, photo }: { theme: NonNullable<ArtistTh
           userSelect: 'none',
           animation: 'photoFadeIn 1.5s ease-in-out forwards',
         }}
-      />
+      />}
       {/* Single dark overlay so text stays readable */}
       <div style={{
         position: 'absolute', inset: 0,
-        background: 'rgba(0,0,0,0.28)',
+        background: `rgba(0,0,0,${veil})`,
         pointerEvents: 'none',
       }} />
     </div>

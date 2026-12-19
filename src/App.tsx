@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, lazy, Suspense, type ReactNode } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, BarChart2, Zap, Minus, Maximize2, X, Image, Clock, Activity, LayoutGrid, HardDrive } from 'lucide-react';
 import { useSystemData, PERF_CONFIG, type PerfMode, type Language } from '@/store/system';
@@ -9,6 +9,9 @@ import { ChartModal } from '@/components/ChartModal';
 import { ProcIcon } from '@/components/ProcIcon';
 import { SpotifyPanel } from '@/components/SpotifyPanel';
 import { ArtistBackground } from '@/components/ArtistBackground';
+import { CustomThemeControl } from '@/components/CustomThemeControl';
+import { customThemeConfig } from '@/lib/customTheme';
+import { tryInvoke } from '@/lib/apps';
 import { WorldClockModal } from '@/components/modals/WorldClockModal';
 import { ImageToolsModal } from '@/components/modals/ImageToolsModal';
 import { TourModal } from '@/components/modals/TourModal';
@@ -103,7 +106,19 @@ export default function App() {
 
   // Theme: manual override from settings, or auto-detected from playing track
   const autoTheme: ArtistTheme = spotify.playing ? getArtistTheme(spotify.artist, spotify.track) : null;
-  const artistTheme: ArtistTheme = settings.manualTheme !== 'none' ? settings.manualTheme : autoTheme;
+  const customTheme = settings.manualTheme === 'custom' ? settings.customTheme : null;
+  const artistTheme: ArtistTheme = settings.manualTheme === 'madison' || settings.manualTheme === 'icardi' ? settings.manualTheme
+    : settings.manualTheme === 'custom' ? null : autoTheme;
+
+  // The user's own picture is kept as a file; read it once per file.
+  const [customPhoto, setCustomPhoto] = useState('');
+  const customFile = customTheme?.file;
+  useEffect(() => {
+    if (!customFile) { setCustomPhoto(''); return; }
+    let alive = true;
+    void tryInvoke<string>('background_read', { name: customFile }).then(r => { if (alive) setCustomPhoto(r.ok ? r.value : ''); });
+    return () => { alive = false; };
+  }, [customFile]);
 
   // Photo rotation
   const ICARDI_PHOTOS  = [ICARDI_IMG, ICARDI_IMG2];
@@ -136,7 +151,8 @@ export default function App() {
     : artistTheme === 'madison'
     ? MADISON_PHOTOS[photoIndex % MADISON_PHOTOS.length]
     : '';
-  const tc: ThemeConfig|null = artistTheme ? THEME_CFG[artistTheme] : null;
+  const customConfig = useMemo(() => (customTheme ? customThemeConfig(customTheme) : null), [customTheme]);
+  const tc: ThemeConfig|null = customConfig ?? (artistTheme ? THEME_CFG[artistTheme] : null);
 
   useEffect(() => { document.documentElement.classList.toggle('dark', settings.darkTheme); }, [settings.darkTheme]);
   useEffect(() => { if (!settings.tourSeen) { const timer = setTimeout(()=>setShowTour(true),800); return ()=>clearTimeout(timer); } }, []);
@@ -289,7 +305,7 @@ export default function App() {
         document.addEventListener('mouseup', onUp);
       }}
     >
-      {tc && <ArtistBackground theme={artistTheme!} photo={currentPhoto} />}
+      {tc && <ArtistBackground theme={artistTheme ?? 'custom'} photo={customTheme ? customPhoto : currentPhoto} veil={customTheme?.veil} />}
 
       {/* ── IDLE OVERLAY ────────────────────────────────────────────────── */}
       {isIdle && (
@@ -523,6 +539,9 @@ export default function App() {
                     </button>
                   ))}
                 </div>
+              )},
+              {id:'customTheme', label: t.customTheme.label, ctrl:(
+                <CustomThemeControl customTheme={settings.customTheme} manualTheme={settings.manualTheme} tc={tc} text={t.customTheme} onChange={updateSettings} />
               )},
               {id:'photoRotation', label: t.photoRotationLabel, ctrl:(
                 <div className="flex items-center gap-2 no-drag">

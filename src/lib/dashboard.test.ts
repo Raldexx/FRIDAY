@@ -70,11 +70,11 @@ describe('appearance, conditions and the auto switch', () => {
 
   it('keeps a valid saved appearance, condition and switch', () => {
     const saved = {
-      id: 'a', appearance: { mode: 'light', theme: 'madison' }, autoEnabled: true,
+      id: 'a', appearance: { mode: 'light', theme: 'custom' }, autoEnabled: true,
       condition: { kind: 'program', exe: ' game.exe ' },
     };
     const p = normalizeDashboard({ profiles: [saved] }).profiles[0];
-    expect(p.appearance).toEqual({ mode: 'light', theme: 'madison' });
+    expect(p.appearance).toEqual({ mode: 'light', theme: 'custom' });
     expect(p.condition).toEqual({ kind: 'program', exe: 'game.exe' });
     expect(p.autoEnabled).toBe(true);
   });

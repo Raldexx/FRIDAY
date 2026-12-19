@@ -72,6 +72,7 @@ export const es: I18n = {
   gotIt: '¡Entendido!',
   crash: { title: 'Algo salió mal', hint: 'La ventana encontró un error inesperado. Recargar suele solucionarlo, y los detalles se guardaron en el archivo de registro.', reload: 'Recargar' },
   artistThemeLabel: 'Tema de artista',
+  customTheme: { label: 'Mi imagen', choose: 'Elegir imagen', use: 'Mía', remove: 'Quitar', busy: 'Preparando…', errors: { notImage: 'Ese archivo no es una imagen.', tooLarge: 'La imagen es demasiado grande.', failed: 'No se pudo guardar la imagen.' } },
   photoRotationLabel: 'Rotación de foto',
   dashboard: {
     edit: 'Personalizar',

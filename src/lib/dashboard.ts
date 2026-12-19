@@ -21,7 +21,7 @@ const KNOWN_PRESET_IDS: PresetId[] = [...PRESET_IDS, 'gaming'];
 /** How the screen looks while a profile is active. 'keep' leaves the current setting alone. */
 export interface Appearance {
   mode:  'keep' | 'light' | 'dark';
-  theme: 'keep' | 'none' | 'madison' | 'icardi';
+  theme: 'keep' | 'none' | 'madison' | 'icardi' | 'custom';
 }
 
 /** "When this happens, use this profile". Only stored here; the app starts acting on it in a later step. */
@@ -114,7 +114,7 @@ function normalizeAppearance(raw: unknown): Appearance {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   return {
     mode:  r.mode === 'light' || r.mode === 'dark' ? r.mode : 'keep',
-    theme: r.theme === 'none' || r.theme === 'madison' || r.theme === 'icardi' ? r.theme : 'keep',
+    theme: r.theme === 'none' || r.theme === 'madison' || r.theme === 'icardi' || r.theme === 'custom' ? r.theme : 'keep',
   };
 }
 

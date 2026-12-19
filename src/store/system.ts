@@ -4,6 +4,7 @@ import { inTauri } from '@/lib/tauri';
 import { logErrorOnce } from '@/lib/log';
 import { DEFAULT_ALERTS, normalizeAlerts, toRustConfig, type AlertSettings } from '@/lib/alerts';
 import { normalizeRecents } from '@/lib/apps';
+import { normalizeCustomTheme, type CustomTheme } from '@/lib/customTheme';
 import { defaultDashboard, normalizeDashboard, type DashboardSettings } from '@/lib/dashboard';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -81,7 +82,8 @@ export interface Settings {
   language:         Language;
   startWithWindows: boolean;
   tourSeen:         boolean;
-  manualTheme:      'none' | 'madison' | 'icardi';
+  manualTheme:      'none' | 'madison' | 'icardi' | 'custom';
+  customTheme:      CustomTheme | null; // the user's own picture theme
   photoRotation:    boolean;
   autoModeEnabled:  boolean;    // Enable automatic mode detection
   manualLock:       boolean;    // Lock to current mode (override auto-detection)
@@ -91,10 +93,11 @@ export interface Settings {
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [] };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [] };
   try {
     const merged = { ...defaults, ...getStored<Partial<Settings>>('settings', {}) };
-    return { ...merged, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard), recentApps: normalizeRecents(merged.recentApps) };
+    const customTheme = normalizeCustomTheme(merged.customTheme);
+    return { ...merged, customTheme, manualTheme: merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard), recentApps: normalizeRecents(merged.recentApps) };
   } catch { return defaults; }
 }
 

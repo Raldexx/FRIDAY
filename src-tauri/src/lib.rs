@@ -3,6 +3,7 @@ mod alerts;
 mod applog;
 mod apps;
 mod auto_mode;
+mod backgrounds;
 mod disk_scan;
 mod engine;
 mod error;
@@ -97,6 +98,9 @@ pub fn run() {
             apps::apps_launch,
             apps::apps_startup_list,
             apps::apps_startup_set,
+            backgrounds::background_save,
+            backgrounds::background_read,
+            backgrounds::background_delete,
             disk_scan::disk_scan_start,
             disk_scan::disk_scan_status,
             disk_scan::disk_scan_cancel,
