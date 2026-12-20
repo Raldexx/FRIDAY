@@ -180,7 +180,18 @@ export const es: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.6.0', date: 'Actual — Apps y almacenamiento',
+      ver: 'v4.7.0', date: 'Actual — Perfiles automáticos y tu propio tema',
+      items: [
+        { type: 'add', text: '🤖 Perfiles automáticos: un perfil ahora puede aparecer solo a ciertas horas, mientras se ejecuta un programa o mientras suena una canción o un artista. Cada perfil tiene su propio interruptor Automático, desactivado por defecto. Si eliges un perfil a mano, la automatización espera hasta que cambie la situación' },
+        { type: 'add', text: '🎨 Tu propia imagen como tema: elige una imagen en Ajustes, en Mi imagen. Los colores salen de la imagen y una capa más oscura mantiene el texto fácil de leer' },
+        { type: 'add', text: '🌓 Un perfil puede poner su propio aspecto (claro u oscuro, un tema de artista o tu imagen) encima de tus ajustes, sin cambiarlos' },
+        { type: 'add', text: '🌙 Dos perfiles listos nuevos, Work y Night, con horas que puedes cambiar. Si ya usas la app, añádelos desde el panel Personalizar' },
+        { type: 'add', text: '🖱️ El menú de la bandeja muestra tus perfiles, así que puedes cambiar con clic derecho en el icono de la bandeja' },
+        { type: 'imp', text: '↩️ Restablecer ahora devuelve un perfil listo por completo: diseño, aspecto, horas e interruptor Automático' },
+      ],
+    },
+    {
+      ver: 'v4.6.0', date: 'Apps y almacenamiento',
       items: [
         { type: 'add', text: '🧰 Administrador de aplicaciones: ve los programas en ejecución (una línea por programa), inicia cualquier app del menú Inicio desde una lista con búsqueda y tus recientes arriba, y activa o desactiva las apps de inicio. Desactivar una no la elimina' },
         { type: 'add', text: '💽 Analizador de almacenamiento: elige una carpeta o una unidad y ve qué carpetas, tipos de archivo y archivos concretos ocupan más espacio. El análisis corre en segundo plano, muestra su progreso y se puede cancelar. Solo lee, no se elimina nada' },

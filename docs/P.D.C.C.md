@@ -4,8 +4,8 @@ project: P.D.C.C.
 codename: FRIDAY  
 type: Desktop Application  
 status: In Development  
-current_version: 4.6.0  
-next_version: 4.6.1 (hata düzeltme turu)  
+current_version: 4.7.0  
+next_version: 4.6.1 (hata düzeltme turu, 4.7'den sonraya bırakıldı)  
 target_version: 5.0  
 platform: Windows (only)  
 stack:
@@ -218,6 +218,18 @@ Aynı ölçüm verisini kullandıkları için birlikte yapılır.
     
 
 ### 4.7 — Automation Profiles + Özel Tema
+
+**Durum (19 Aralık 2026):** Kodlandı. Profil modeli, özel resim teması ve düzenleme arayüzü Windows'ta denendi. Koşulların kendiliğinden çalışması ve tray'deki profil listesi Windows'ta henüz denenmedi (tray kodu Linux'ta derlenemedi, Rust'taki saf kontroller ayrı testle geçti).
+
+- **Profil:** kart düzeni + görünüm (açık/koyu, tema: yok, Madison, İcardi ya da kendi resim) + isteğe bağlı koşul + kendi Otomatik anahtarı (varsayılan kapalı). Hazır profiller: Standard, Minimal, Monitor, Work (09:00–18:00), Night (22:00–06:00, koyu). Gaming kodda var ama gizli, 4.8'de oyun algılamayla gösterilecek. Mevcut kurulumlara Work ve Night kendiliğinden eklenmez, Özelleştir panelinden eklenir.
+- **Özel tema:** tek resim. Arayüz resmi küçültür (uzun kenar 1280, JPEG 0,85), Rust (`backgrounds.rs`) doğrular (en çok 2 MB, JPEG, dosya adını kendisi üretir) ve `backgrounds` klasörüne yazar. Renkler resimden çıkarılır (`customTheme.ts`), resim parlaksa koyulaştırma katmanı güçlenir, böylece yazı okunur kalır.
+- **Koşullar:** saat aralığı (gece yarısını geçebilir), program (`.exe` adı, büyük/küçük harf fark etmez), şarkı/sanatçı (içerir). Listede üstteki profil kazanır. Kurallar `src/lib/automation.ts` içinde, izleme `src/hooks/useAutomation.ts` içinde. Program listesi yalnızca anahtarı açık bir program koşulu varsa, yaklaşık 3 saniyede bir paylaşılan işlem taramasından istenir.
+- **Geçici profil:** koşulun gösterdiği profil kayıtlı aktif profilin üstüne hafızada konur, kayıtlı seçim değişmez. Koşul bitince kayıtlı profil görünür. Uygulama kapanıp açılınca geçici profilde takılı kalmaz.
+- **Elle seçim:** profil düğmesi ya da tray ile seçilen profil otomatiği durdurur. Kilit, hangi koşulların tuttuğu değişince (biri başlayınca ya da bitince) açılır, süre sayacı yoktur.
+- **Görünüm katmanı:** profilin görünümü kullanıcının kendi ayarlarının üstüne konur, ayarlar değişmez. "Koru" kullanıcının kendi ayarı demektir.
+- **Tray:** sağ tık menüsünde profil listesi (`tray_profiles.rs`). Seçim pencereye `tray-profile` olayıyla bildirilir ve pencerede elle seçim gibi işlenir. Liste ve aktif profil değiştikçe pencere `tray_set_profiles` komutuyla menüyü günceller.
+- **Sıfırla:** hazır bir profilin düzenini, görünümünü, koşulunu ve Otomatik anahtarını (kapalı) orijinaline döndürür, adı korur.
+- **Sınırlar:** tek özel resim. Bulanıklık (`backdrop-filter`) eklenmedi. Gizliyken (pencere gizli ya da küçültülmüş) program koşulu için işlem listesi istenmez. Sanatçı temalarının şarkıyla otomatik değişmesi eskisi gibi ayrı çalışır, tek sistemde birleştirme 4.9'da.
 
 **Fikir:** Bir profil artık yalnızca kart düzeni değil, görünümü de taşır. Kullanıcı kendi resmini arka plan yapar, uygulama o resme uyan renkleri seçer ve arayüzü resmin üstüne bugünkü sanatçı temaları gibi yerleştirir. Profiller koşula bağlanabilir: koşul gerçekleşince profil kendiliğinden devreye girer.
 

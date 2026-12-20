@@ -180,7 +180,18 @@ export const tr: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.6.0', date: 'Güncel — Uygulamalar ve depolama',
+      ver: 'v4.7.0', date: 'Güncel — Otomatik profiller ve kendi temanız',
+      items: [
+        { type: 'add', text: '🤖 Otomatik profiller: bir profil artık belirli saatlerde, bir program çalışırken ya da bir şarkı veya sanatçı çalarken kendiliğinden devreye girebilir. Her profilin kendi Otomatik anahtarı var ve varsayılan olarak kapalı. Bir profili kendiniz seçerseniz otomatik, durum değişene kadar bekler' },
+        { type: 'add', text: '🎨 Kendi resminiz tema olarak: Ayarlar\'da Kendi resmim bölümünden bir resim seçin. Renkler resimden alınır, koyu bir katman yazıların rahat okunmasını sağlar' },
+        { type: 'add', text: '🌓 Bir profil, kendi görünümünü (açık ya da koyu, sanatçı teması veya resminiz) ayarlarınızın üstüne koyabilir, ayarlarınızı değiştirmeden' },
+        { type: 'add', text: '🌙 İki yeni hazır profil: Work ve Night. Saatlerini değiştirebilirsiniz. Uygulamayı zaten kullanıyorsanız Özelleştir panelinden ekleyin' },
+        { type: 'add', text: '🖱️ Tray menüsünde profilleriniz listelenir, tray simgesine sağ tıklayarak geçiş yapabilirsiniz' },
+        { type: 'imp', text: '↩️ Sıfırla artık hazır bir profili tamamen geri alır: düzen, görünüm, saatler ve Otomatik anahtarı' },
+      ],
+    },
+    {
+      ver: 'v4.6.0', date: 'Uygulamalar ve depolama',
       items: [
         { type: 'add', text: '🧰 Uygulama Yöneticisi: çalışan programları görürsün (her program tek satır), Başlat Menüsü\'ndeki uygulamaları aranabilir listeden açarsın (son kullandıkların üstte) ve açılışta çalışan uygulamaları açıp kapatırsın. Kapatmak silmez' },
         { type: 'add', text: '💽 Depolama Analizi: bir klasör ya da sürücü seç, hangi klasörlerin, dosya türlerinin ve tek dosyaların en çok yer kapladığını gör. Tarama arka planda çalışır, ilerlemeyi gösterir ve iptal edilebilir. Yalnızca okur, hiçbir şey silinmez' },

@@ -180,7 +180,18 @@ export const en: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.6.0', date: 'Current — Apps and storage',
+      ver: 'v4.7.0', date: 'Current — Automatic profiles and your own theme',
+      items: [
+        { type: 'add', text: '🤖 Automatic profiles: a profile can now show up by itself at certain hours, while a program is running, or while a song or artist is playing. Every profile has its own Automatic switch, off by default. If you pick a profile yourself, the automation waits until things change' },
+        { type: 'add', text: '🎨 Your own picture as a theme: choose an image in Settings, under Own picture. The colors come from the picture, and a darker layer keeps the text easy to read' },
+        { type: 'add', text: '🌓 A profile can set its own look (light or dark, an artist theme or your picture) on top of your settings, without changing them' },
+        { type: 'add', text: '🌙 Two new ready profiles, Work and Night, with hours you can change. If you already use the app, add them from the Customize panel' },
+        { type: 'add', text: '🖱️ The tray menu lists your profiles, so you can switch with a right click on the tray icon' },
+        { type: 'imp', text: '↩️ Reset now puts a ready profile completely back: layout, look, hours and the Automatic switch' },
+      ],
+    },
+    {
+      ver: 'v4.6.0', date: 'Apps and storage',
       items: [
         { type: 'add', text: '🧰 Application Manager: see the programs that are running (one line per program), start any Start Menu app from a searchable list with your recent ones on top, and turn startup apps on or off. Turning one off does not delete it' },
         { type: 'add', text: '💽 Storage Analyzer: pick a folder or a drive and see which folders, file types and single files take the most room. The scan runs in the background, shows its progress and can be cancelled. It only reads, nothing is deleted' },

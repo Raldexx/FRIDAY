@@ -18,12 +18,13 @@ mod startup_reg;
 mod storage;
 mod system_actions;
 mod system_info;
+mod tray_profiles;
 mod weather;
 
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    Manager, Runtime,
+    Emitter, Manager, Runtime,
 };
 
 pub fn run() {
@@ -46,6 +47,8 @@ pub fn run() {
             let show = MenuItem::with_id(app, "show", "Show / Hide", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit F.R.I.D.A.Y.", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
+            // The window adds its profile list to this same menu (tray_set_profiles).
+            app.manage(tray_profiles::TrayMenu::new(menu.clone()));
 
             // The tray icon is built here only. tauri.conf.json used to define one as well,
             // which gave two icons (one of them blank and without any menu).
@@ -56,7 +59,13 @@ pub fn run() {
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => toggle_window(app),
                     "quit" => app.exit(0),
-                    _ => {}
+                    other => {
+                        // A profile chosen in the tray: the window decides what that means.
+                        if let Some(id) = tray_profiles::profile_of_menu_id(other) {
+                            let _ = app.emit(tray_profiles::EVENT, id);
+                            app.state::<tray_profiles::TrayMenu>().restore_ticks();
+                        }
+                    }
                 })
                 .on_tray_icon_event(|tray, event| {
                     if let TrayIconEvent::Click {
@@ -101,6 +110,7 @@ pub fn run() {
             backgrounds::background_save,
             backgrounds::background_read,
             backgrounds::background_delete,
+            tray_profiles::tray_set_profiles,
             disk_scan::disk_scan_start,
             disk_scan::disk_scan_status,
             disk_scan::disk_scan_cancel,

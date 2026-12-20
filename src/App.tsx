@@ -14,6 +14,7 @@ import { useAutomation } from '@/hooks/useAutomation';
 import { lookOf } from '@/lib/automation';
 import { customThemeConfig } from '@/lib/customTheme';
 import { tryInvoke } from '@/lib/apps';
+import { inTauri } from '@/lib/tauri';
 import { WorldClockModal } from '@/components/modals/WorldClockModal';
 import { ImageToolsModal } from '@/components/modals/ImageToolsModal';
 import { TourModal } from '@/components/modals/TourModal';
@@ -31,7 +32,7 @@ import { getArtistTheme, THEME_CFG, type ArtistTheme, type ThemeConfig } from '@
 import { ICARDI_IMG, ICARDI_IMG2 } from '@/assets/icardi';
 import { MADISON_IMG, MADISON_IMG2 } from '@/assets/madison';
 import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
-import { activeProfile, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings } from '@/lib/dashboard';
+import { activeProfile, trayProfiles, setActive, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings } from '@/lib/dashboard';
 
 type ModalType = 'chart' | 'spotify' | 'settings' | 'actions' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | 'apps' | 'storage' | null;
 type ChartKey = 'cpu' | 'ram' | 'gpu' | 'net' | 'disk';
@@ -95,6 +96,26 @@ export default function App() {
     updateSettings({ dashboard: next });
   };
   const saveCards = (cards: CardLayout[]) => saveDashboard(updateActiveCards(shownDashboard, cards));
+
+  // The tray menu shows the profile list. It is sent again whenever the list, a name or the shown profile changes.
+  const trayKey = JSON.stringify({ list: trayProfiles(shownDashboard, t.dashboard.presets, t.dashboard.newName), active: shownDashboard.activeId });
+  useEffect(() => {
+    const { list, active } = JSON.parse(trayKey) as { list: Array<{ id: string; label: string }>; active: string };
+    void tryInvoke('tray_set_profiles', { profiles: list, activeId: active });
+  }, [trayKey]);
+
+  // A profile chosen in the tray counts as the user choosing it in the window.
+  const pickFromTray = useRef((_id: string) => {});
+  pickFromTray.current = (id: string) => saveDashboard(setActive(shownDashboard, id));
+  useEffect(() => {
+    if (!inTauri()) return;
+    let stop: (() => void) | undefined;
+    let gone = false;
+    void import('@tauri-apps/api/event')
+      .then(({ listen }) => listen<string>('tray-profile', e => pickFromTray.current(e.payload)))
+      .then(off => { if (gone) off(); else stop = off; });
+    return () => { gone = true; stop?.(); };
+  }, []);
 
   // ── Idle mode (15 min inactivity) ────────────────────────────────────────
   const [isIdle, setIsIdle] = useState(false);
@@ -369,7 +390,7 @@ export default function App() {
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[20px] font-extrabold tracking-tight" style={tc?{color:tc.textPrimary}:{}}>
                 <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>F.R.I.D.A.Y.</span>
-                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.6.0</span></span>
+                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.7.0</span></span>
               </span>
               <AnimatePresence mode="wait">
                 <motion.div key={settings.perfMode}

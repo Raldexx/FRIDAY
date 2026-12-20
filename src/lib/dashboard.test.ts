@@ -3,7 +3,7 @@ import {
   CARD_IDS, MAX_CONDITION_LENGTH, MAX_NAME_LENGTH, MAX_PROFILES, activeProfile, addProfile, defaultDashboard, deleteProfile,
   isPresetDefault, moveCard, moveStep, normalizeDashboard, profileLabel, renameProfile, resetProfile, setActive, setHidden,
   toggleSize, updateActiveCards, type CardLayout, type DashboardSettings,
-  addPreset, missingPresets, setAppearance, setAutoEnabled, setCondition,
+  addPreset, missingPresets, setAppearance, setAutoEnabled, setCondition, trayProfiles,
 } from '@/lib/dashboard';
 
 const ids = (cards: CardLayout[]) => cards.map(c => c.id);
@@ -201,6 +201,23 @@ describe('editing the look, the condition and the switch', () => {
     const d = normalizeDashboard({ profiles: [{ id: 'work' }] });
     const added = addPreset(d, 'work');
     expect(added.profiles.map(p => p.id)).toEqual(['work', 'work-2']);
+  });
+});
+
+describe('the profile list for the tray menu', () => {
+  const newName = (n: number) => `Profile ${n}`;
+
+  it('lists every profile in order with the name the window shows', () => {
+    let d = renameProfile(defaultDashboard(), 'minimal', 'Calm');
+    d = addProfile(d, '');
+    const list = trayProfiles(d, names, newName);
+    expect(list.map(x => x.id)).toEqual(['standard', 'minimal', 'monitor', 'work', 'night', 'custom-1']);
+    expect(list.map(x => x.label)).toEqual(['Standard', 'Calm', 'Monitor', 'Work', 'Night', 'Profile 6']);
+  });
+
+  it('follows a change of language through the names it is given', () => {
+    const tr = { ...names, work: 'İş', night: 'Gece' };
+    expect(trayProfiles(defaultDashboard(), tr, newName).map(x => x.label)).toContain('Gece');
   });
 });
 

@@ -186,6 +186,11 @@ export function profileLabel(p: Profile, presetNames: Record<PresetId, string>, 
   return p.name ?? (p.preset ? presetNames[p.preset] : fallback);
 }
 
+/** The entries for the tray menu: every profile with the name the window shows for it. */
+export function trayProfiles(d: DashboardSettings, presetNames: Record<PresetId, string>, newName: (n: number) => string): Array<{ id: string; label: string }> {
+  return d.profiles.map((p, i) => ({ id: p.id, label: profileLabel(p, presetNames, newName(i + 1)) }));
+}
+
 // ── Changing cards (all return new arrays) ────────────────────────────────────
 
 const indexOf = (cards: CardLayout[], id: CardId) => cards.findIndex(c => c.id === id);
