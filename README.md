@@ -165,17 +165,6 @@ Configure the application according to individual preferences.
 - Optional background photo rotation.
 - Interactive application tour.
 
-### System Actions
-
-Access common operating system operations.
-
-- Restart.
-- Shutdown.
-- Sleep.
-- Open Task Manager.
-- Restart and shutdown ask for a second tap to confirm.
-- If an action cannot be started, the reason is shown in the window and written to the log.
-
 ### Desktop Experience
 
 The interface is designed around a clean and consistent desktop experience.
@@ -365,7 +354,6 @@ FRIDAY/
 │   │   ├── spotify_api.rs
 │   │   ├── storage.rs
 │   │   ├── system_info.rs
-│   │   ├── system_actions.rs
 │   │   ├── files.rs
 │   │   ├── active_window.rs
 │   │   ├── auto_mode.rs

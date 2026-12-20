@@ -16,7 +16,6 @@ mod spotify_api;
 #[cfg(target_os = "windows")]
 mod startup_reg;
 mod storage;
-mod system_actions;
 mod system_info;
 mod tray_profiles;
 mod weather;
@@ -127,7 +126,6 @@ pub fn run() {
             spotify::spotify_logout,
             spotify::spotify_status,
             system_info::get_system_info,
-            system_actions::system_action,
             files::open_folder_picker,
             files::sort_files,
             active_window::get_active_window,

@@ -2,7 +2,6 @@ export interface I18n {
   systemMonitor: string;
   settings: string;
   changelog: string;
-  actions: string;
   notes: string;
   notesAdd: string;
   notesMore: (n: number) => string;
@@ -29,13 +28,6 @@ export interface I18n {
   edit: string;
   delete: string;
   noNotes: string;
-  quickActions: string;
-  restart: string;
-  shutdown: string;
-  sleep: string;
-  confirmRestart: string;
-  confirmShutdown: string;
-  actionFailed: string;
   music: string;
   recentlyPlayed: string;
   visualizer: string;
@@ -51,6 +43,7 @@ export interface I18n {
   topProcesses: string;
   ecoNoSpotify: string;
   timer: string;
+  timerUi: { up: string; down: string; seconds: string; start: string; pause: string; reset: string; done: string; ok: string };
   worldClock: string;
   searchCity: string;
   imageTools: string;
@@ -64,7 +57,6 @@ export interface I18n {
     system: string;
     notes: string;
     settings: string;
-    actions: string;
     clock: string;
   };
   gotIt: string;

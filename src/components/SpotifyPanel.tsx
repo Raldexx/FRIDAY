@@ -99,8 +99,8 @@ export function SpotifyPanel({ open, onClose, spotify, t, isEco, tc }: SpotifyPa
                   ? <img src={spotify.album_art} alt="" className="w-10 h-10 rounded-xl object-cover flex-shrink-0" />
                   : <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-spotify to-[#158a3e] flex items-center justify-center text-lg flex-shrink-0">♫</div>}
                 <div className="min-w-0">
-                  <div className="text-[14px] font-bold truncate" style={tc?{color:tc.textPrimary}:{}}>{spotify.track || t.notPlaying}</div>
-                  <div className="text-[11px]" style={tc?{color:tc.textMuted}:{color:undefined}}>{spotify.artist || (spotify.playing ? '—' : t.openSpotify)}</div>
+                  <div className="text-[14px] font-bold truncate" style={tc?{color:tc.textPrimary}:{}}>{spotify.playing ? (spotify.track || t.notPlaying) : t.notPlaying}</div>
+                  <div className="text-[11px]" style={tc?{color:tc.textMuted}:{color:undefined}}>{spotify.playing ? (spotify.artist || '—') : t.openSpotify}</div>
                 </div>
               </div>
               {spotify.playing ? (

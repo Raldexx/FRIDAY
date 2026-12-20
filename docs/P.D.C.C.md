@@ -210,12 +210,12 @@ Aynı ölçüm verisini kullandıkları için birlikte yapılır.
 
 **Not:** 4.5.1 turunda görülüp bilerek dokunulmayan üç madde. Yeni özellik yok.
 
-- **Spotify ayrıntı paneli ile ana kart tutarsız:** duraklatılmış şarkıda panel adı ve sanatçıyı gösteriyor, ana kart ikisini de gizliyor. Hangisinin doğru olduğu kullanıcı kararı.
-    
-- **Zamanlayıcı (`TimerModal.tsx`):** süre dolunca bildirim izni yoksa `alert()` kullanıyor (WebView'da güvenilmez, uyarı hiç görünmeyebilir). Metin sabit Türkçe ve başlıkta eski isim var. Çözüm: uyarıyı arayüz içinde göstermek, metni EN/TR/ES'e taşımak (isim değişikliği 5.0 listesinde).
-    
-- **`system_action` yalnızca programın başlamasını yakalıyor:** `shutdown` başlayıp sonra kendi hata koduyla başarısız olursa bu görülmüyor. Çıkış kodunu beklemek gerekirse uyku komutuna dikkat: `rundll32 ... SetSuspendState` bilgisayar uyanana kadar dönmeyebilir.
-    
+**Durum (20 Aralık 2026): 4.7.1 olarak yapıldı** (sürüm 4.7.0 çıktığı için 4.6.1 adı kullanılmadı).
+
+- **Spotify:** ayrıntı paneli artık ana kart gibi davranır, duraklatılmış şarkıda ad ve sanatçı gösterilmez ("Çalmıyor").
+- **Zamanlayıcı:** süre dolunca uyarı pencerenin içinde gösterilir (`alert()` kalktı), sistem bildirimi izin varsa gider. Sayaç güncelleme fonksiyonunun içinde yan etki yapılması düzeltildi. Metinler EN/TR/ES (`timerUi`).
+- **Hızlı eylemler kaldırıldı:** yeniden başlat, kapat, uyut ve Görev Yöneticisi düğmeleri, `system_actions.rs`, `system_action` komutu ve ilgili metinler silindi. Bu yüzden "çıkış kodu" maddesi de ortadan kalktı.
+- **Bilinen, dokunulmadı:** geri sayımda Duraklat'tan sonra Başlat'a basınca süre baştan başlıyor (`startTimer`, geri sayım modunda her zaman `timerInput`'a dönüyor).
 
 ### 4.7 — Automation Profiles + Özel Tema
 
