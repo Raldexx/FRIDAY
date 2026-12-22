@@ -72,11 +72,16 @@ pub fn temperature() -> Option<f32> {
 #[cfg(target_os = "windows")]
 mod win {
     use super::*;
+    use std::os::windows::ffi::OsStrExt;
     use std::sync::{Mutex, OnceLock};
     use std::time::{Duration, Instant};
     use windows::core::{s, w, PCWSTR};
+    use windows::Win32::Foundation::HMODULE;
     use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE};
-    use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
+    use windows::Win32::System::LibraryLoader::{
+        GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR,
+        LOAD_LIBRARY_SEARCH_SYSTEM32,
+    };
     use windows::Win32::System::Performance::{
         PdhAddEnglishCounterW, PdhCloseQuery, PdhCollectQueryData, PdhGetFormattedCounterArrayW, PdhOpenQueryW,
         PDH_FMT_COUNTERVALUE_ITEM_W, PDH_FMT_DOUBLE, PDH_MORE_DATA,
@@ -205,25 +210,52 @@ mod win {
     type GetHandle = unsafe extern "C" fn(u32, *mut usize) -> i32;
     type GetTemp = unsafe extern "C" fn(usize, i32, *mut u32) -> i32;
 
-    /// The first NVIDIA card and the function that reads its temperature.
-    fn nvml() -> Option<(usize, GetTemp)> {
+    fn old_driver_nvml() -> Option<HMODULE> {
+        let path = std::path::Path::new(&std::env::var_os("ProgramW6432")?).join(r"NVIDIA Corporation\NVSMI\nvml.dll");
+        let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+        let flags = LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32;
+        unsafe { LoadLibraryExW(PCWSTR(wide.as_ptr()), None, flags).ok() }
+    }
+
+    /// The first NVIDIA card and the function that reads its temperature, or which step failed.
+    fn nvml() -> Result<(usize, GetTemp), String> {
         unsafe {
-            // Only from System32, where the driver puts it.
-            let dll = LoadLibraryExW(w!("nvml.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32).ok()?;
-            let init: Init = std::mem::transmute(GetProcAddress(dll, s!("nvmlInit_v2"))?);
-            let handle: GetHandle = std::mem::transmute(GetProcAddress(dll, s!("nvmlDeviceGetHandleByIndex_v2"))?);
-            let temp: GetTemp = std::mem::transmute(GetProcAddress(dll, s!("nvmlDeviceGetTemperature"))?);
-            let mut device = 0usize;
-            if init() != 0 || handle(0, &mut device) != 0 {
-                return None;
+            // Current drivers put it in System32, older ones (391.xx and before) only in the
+            // NVSMI folder. Both need administrator rights to write to.
+            let dll = LoadLibraryExW(w!("nvml.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32)
+                .ok()
+                .or_else(old_driver_nvml)
+                .ok_or("nvml.dll not found or not loadable")?;
+            let init: Init = std::mem::transmute(GetProcAddress(dll, s!("nvmlInit_v2")).ok_or("no nvmlInit_v2")?);
+            let handle: GetHandle = std::mem::transmute(
+                GetProcAddress(dll, s!("nvmlDeviceGetHandleByIndex_v2")).ok_or("no nvmlDeviceGetHandleByIndex_v2")?,
+            );
+            let temp: GetTemp = std::mem::transmute(
+                GetProcAddress(dll, s!("nvmlDeviceGetTemperature")).ok_or("no nvmlDeviceGetTemperature")?,
+            );
+            let code = init();
+            if code != 0 {
+                return Err(format!("nvmlInit_v2 returned {code}"));
             }
-            Some((device, temp))
+            let mut device = 0usize;
+            let code = handle(0, &mut device);
+            if code != 0 {
+                return Err(format!("nvmlDeviceGetHandleByIndex_v2 returned {code}"));
+            }
+            // One test reading, so the log says whether the sensor answers.
+            let mut degrees = 0u32;
+            let code = temp(device, 0, &mut degrees);
+            if code != 0 {
+                return Err(format!("nvmlDeviceGetTemperature returned {code}"));
+            }
+            crate::applog::info("gpu", &format!("NVIDIA temperature works: {degrees} C"));
+            Ok((device, temp))
         }
     }
 
     pub fn temperature() -> Option<f32> {
         static NVML: OnceLock<Option<(usize, GetTemp)>> = OnceLock::new();
-        let (device, get) = (*NVML.get_or_init(nvml))?;
+        let (device, get) = (*NVML.get_or_init(|| nvml().map_err(|e| crate::applog::warn("gpu", &format!("no GPU temperature: {e}"))).ok()))?;
         let mut degrees = 0u32;
         // 0 = the GPU core sensor
         (unsafe { get(device, 0, &mut degrees) } == 0).then_some(degrees as f32)
