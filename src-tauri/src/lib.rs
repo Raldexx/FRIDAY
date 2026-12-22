@@ -102,6 +102,7 @@ pub fn run() {
             insights::insights_report,
             game::game_set_list,
             game::game_status,
+            game::game_notify,
             alerts::alerts_set_config,
             alerts::alerts_recent,
             alerts::alerts_send_test,

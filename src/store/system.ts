@@ -4,6 +4,7 @@ import { inTauri } from '@/lib/tauri';
 import { logErrorOnce } from '@/lib/log';
 import { DEFAULT_ALERTS, normalizeAlerts, toRustConfig, type AlertSettings } from '@/lib/alerts';
 import { normalizeRecents } from '@/lib/apps';
+import { normalizeReports, type GameReport } from '@/lib/gameReports';
 import { DEFAULT_GAMES_SETTINGS, normalizeGames, type GameSettings } from '@/lib/games';
 import { normalizeCustomTheme, type CustomTheme } from '@/lib/customTheme';
 import { defaultDashboard, normalizeDashboard, type DashboardSettings } from '@/lib/dashboard';
@@ -94,15 +95,16 @@ export interface Settings {
   alerts:           AlertSettings; // Smart Notifications
   dashboard:        DashboardSettings; // Card layout and profiles
   games:            GameSettings; // Game detection: on/off and the user's changes to the list
+  gameReports:      GameReport[]; // The last finished game sessions, newest first
   recentApps:       string[];   // Application Manager: shortcut paths of the apps started from FRIDAY
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [] };
   try {
     const merged = { ...defaults, ...getStored<Partial<Settings>>('settings', {}) };
     const customTheme = normalizeCustomTheme(merged.customTheme);
-    return { ...merged, customTheme, manualTheme: merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard), recentApps: normalizeRecents(merged.recentApps), games: normalizeGames(merged.games) };
+    return { ...merged, customTheme, manualTheme: merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard), recentApps: normalizeRecents(merged.recentApps), games: normalizeGames(merged.games), gameReports: normalizeReports(merged.gameReports) };
   } catch { return defaults; }
 }
 

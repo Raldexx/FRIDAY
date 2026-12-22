@@ -13,6 +13,7 @@ import { CustomThemeControl } from '@/components/CustomThemeControl';
 import { useAutomation } from '@/hooks/useAutomation';
 import { useGame } from '@/hooks/useGame';
 import { watchList } from '@/lib/games';
+import { addReport, type GameReport } from '@/lib/gameReports';
 import { GamesModal } from '@/components/modals/GamesModal';
 import { lookOf } from '@/lib/automation';
 import { customThemeConfig } from '@/lib/customTheme';
@@ -67,7 +68,16 @@ export default function App() {
   const dashboard = settings.dashboard;
   // A profile can be shown on top of the saved one because a condition holds. `dashboard.activeId`
   // stays the user's own choice; `shownDashboard` is what is on screen.
-  const game = useGame(watchList(settings.games, dashboard.profiles));
+  /** Name of the game whose report just arrived while the window was open. */
+  const [reportReady, setReportReady] = useState<string | null>(null);
+  const [insightsTab, setInsightsTab] = useState<'report' | 'games'>('report');
+  const onReport = async (entry: GameReport) => {
+    updateSettings({ gameReports: addReport(settings.gameReports, entry) });
+    const sent = await tryInvoke<boolean>('game_notify', { body: t.games.reportReady(entry.name) });
+    // Also in the window: the notification may have been missed by the time it is opened.
+    if (sent.ok) setReportReady(entry.name);
+  };
+  const game = useGame(watchList(settings.games, dashboard.profiles), onReport);
   const auto = useAutomation(dashboard, spotify, game.running);
   const shownDashboard: DashboardSettings = auto.autoId ? { ...dashboard, activeId: auto.autoId } : dashboard;
   const profile = activeProfile(shownDashboard);
@@ -627,7 +637,14 @@ export default function App() {
             {t.close}
           </button>
         </Modal>
-        <InsightsModal open={modal==='insights'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} alerts={settings.alerts} onAlerts={alerts=>updateSettings({alerts})} />
+        {reportReady && (
+          <div className="fixed bottom-3 left-3 right-3 z-40 flex items-center gap-2 rounded-xl px-3 py-2 bg-[#1a1a1a] text-white shadow-lg no-drag">
+            <span className="flex-1 min-w-0 truncate text-[11px] font-semibold">{t.games.reportReady(reportReady)}</span>
+            <button onClick={()=>{ setInsightsTab('games'); setModal('insights'); setReportReady(null); }} className="text-[11px] font-bold text-blue-300">{t.games.view}</button>
+            <button onClick={()=>setReportReady(null)} className="text-[11px] text-white/50">✕</button>
+          </div>
+        )}
+        <InsightsModal startTab={insightsTab} gameReports={settings.gameReports} open={modal==='insights'} onClose={()=>{ setModal(null); setInsightsTab('report'); }} t={t} tc={tc} lang={settings.language} alerts={settings.alerts} onAlerts={alerts=>updateSettings({alerts})} />
         {seen.apps && <Suspense fallback={null}><AppsModal open={modal==='apps'} onClose={()=>setModal(null)} t={t} tc={tc} recents={settings.recentApps} onRecents={recentApps=>updateSettings({recentApps})} /></Suspense>}
         {seen.storage && <Suspense fallback={null}><StorageModal open={modal==='storage'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} /></Suspense>}
         <GamesModal open={modal==='games'} onClose={()=>setModal(null)} t={t} tc={tc} games={settings.games} onChange={games=>updateSettings({games})} />

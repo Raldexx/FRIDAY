@@ -3,13 +3,16 @@
 //! game session starts or ends. It lives in Rust because the window stops looking at
 //! the programs while it is hidden, which is where it usually is during a game.
 
+use crate::insights::{build_report, Report};
 use crate::metrics::{refresh_processes_throttled, with_sys, Sample};
 use serde::Serialize;
 use std::collections::HashSet;
 use std::sync::Mutex;
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
+use tauri_plugin_notification::NotificationExt;
 
 const EVENT: &str = "game-state";
+const REPORT_EVENT: &str = "game-report";
 
 /// A game that disappears and comes back within this time is still the same session
 /// (some games restart themselves when they switch from launcher to game).
@@ -18,7 +21,8 @@ const GRACE_MS: u64 = 6_000;
 #[derive(Debug, PartialEq)]
 enum Event {
     Started,
-    Ended,
+    /// `ended_ms` is when the game was last seen, not when the grace time ran out.
+    Ended { name: String, since_ms: u64, ended_ms: u64 },
 }
 
 struct Session {
@@ -63,8 +67,9 @@ impl Watch {
             if now_ms.saturating_sub(s.last_seen_ms) <= GRACE_MS {
                 return None;
             }
+            let ended = Event::Ended { name: s.name.clone(), since_ms: s.since_ms, ended_ms: s.last_seen_ms };
             self.session = None;
-            return Some(Event::Ended);
+            return Some(ended);
         }
         let name = self.list.iter().find(|n| running.contains(*n))?.clone();
         self.session = Some(Session { name, since_ms: now_ms, last_seen_ms: now_ms });
@@ -107,14 +112,53 @@ pub fn on_sample(app: &tauri::AppHandle, sample: &Sample) {
         let mut w = watch();
         (w.update(sample.ts_ms, &running), w.state())
     };
-    if let Some(event) = event {
-        // Step C (the game report) has to read the history before it shrinks again.
-        crate::engine::set_long_history(event == Event::Started);
-        let _ = app.emit(EVENT, state);
+    let Some(event) = event else { return };
+    match event {
+        Event::Started => crate::engine::set_long_history(true),
+        Event::Ended { name, since_ms, ended_ms } => {
+            // Read the history first: shrinking it drops everything older than an hour.
+            let report = session_report(name, since_ms, ended_ms, crate::engine::samples_since(since_ms));
+            crate::engine::set_long_history(false);
+            let _ = app.emit(REPORT_EVENT, report);
+        }
     }
+    let _ = app.emit(EVENT, state);
+}
+
+/// One finished game session.
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameReport {
+    name: String,
+    started_ms: u64,
+    ended_ms: u64,
+    report: Report,
+}
+
+/// The samples taken while waiting to see whether the game comes back are left out.
+fn session_report(name: String, since_ms: u64, ended_ms: u64, mut samples: Vec<Sample>) -> GameReport {
+    samples.retain(|s| s.ts_ms >= since_ms && s.ts_ms <= ended_ms);
+    let minutes = (ended_ms.saturating_sub(since_ms).div_ceil(60_000)) as u32;
+    GameReport { name, started_ms: since_ms, ended_ms, report: build_report(&samples, minutes) }
 }
 
 // ── Tauri commands ────────────────────────────────────────────────────────────
+
+/// Shows a system notification, but only when the window cannot be seen. Returns whether
+/// it did, so the window knows if it has to say it itself.
+#[tauri::command]
+pub fn game_notify(app: tauri::AppHandle, body: String) -> bool {
+    let seen = app
+        .get_webview_window("main")
+        .is_some_and(|w| w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(false));
+    if seen {
+        return false;
+    }
+    if let Err(e) = app.notification().builder().title("F.R.I.D.A.Y.").body(body).show() {
+        crate::applog::warn("game", &format!("notification could not be shown: {e}"));
+    }
+    true
+}
 
 /// The games to look for. An empty list turns detection off.
 #[tauri::command]
@@ -163,7 +207,7 @@ mod tests {
         w.update(1000, &running(&["cs2"]));
         // one hidden-window step (5 s) is still within the grace time, two are not
         assert_eq!(w.update(6000, &running(&[])), None);
-        assert_eq!(w.update(11000, &running(&[])), Some(Event::Ended));
+        assert_eq!(w.update(11000, &running(&[])), Some(Event::Ended { name: "cs2".into(), since_ms: 1000, ended_ms: 1000 }));
         assert!(!w.state().running);
     }
 
@@ -173,7 +217,7 @@ mod tests {
         w.update(1000, &running(&["cs2"]));
         w.set_list(&[]);
         assert!(!w.idle());
-        assert_eq!(w.update(10000, &running(&["cs2"])), Some(Event::Ended));
+        assert_eq!(w.update(10000, &running(&["cs2"])), Some(Event::Ended { name: "cs2".into(), since_ms: 1000, ended_ms: 1000 }));
         assert!(w.idle());
     }
 

@@ -4,6 +4,7 @@ import { cn, fmtSpeed, fmtTemp } from '@/lib/utils';
 import { inTauri } from '@/lib/tauri';
 import { logErrorOnce } from '@/lib/log';
 import { autoRange, sparkPath, type AlertRecord, type Report, type Series } from '@/lib/insights';
+import { partialMinutes, sessionMinutes, type GameReport } from '@/lib/gameReports';
 import type { AlertRule, AlertSettings } from '@/lib/alerts';
 import type { I18n } from '@/i18n';
 import type { ThemeConfig } from '@/lib/theme';
@@ -16,6 +17,8 @@ interface Props {
   lang:     string;
   alerts:   AlertSettings;
   onAlerts: (next: AlertSettings) => void;
+  startTab:    'report' | 'games';
+  gameReports: GameReport[];
 }
 
 const RANGES = [5, 15, 60] as const;
@@ -34,9 +37,11 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T |
   }
 }
 
-export function InsightsModal({ open, onClose, t, tc, lang, alerts, onAlerts }: Props) {
+export function InsightsModal({ open, onClose, t, tc, lang, alerts, onAlerts, startTab, gameReports }: Props) {
   const i = t.insights;
-  const [tab, setTab] = useState<'report' | 'alerts'>('report');
+  const [tab, setTab] = useState<'report' | 'alerts' | 'games'>(startTab);
+  /** Which saved game report is unfolded. */
+  const [shown, setShown] = useState<number | null>(null);
   const [minutes, setMinutes] = useState<number>(15);
   const [report, setReport] = useState<Report | null>(null);
   const [recent, setRecent] = useState<AlertRecord[]>([]);
@@ -49,6 +54,14 @@ export function InsightsModal({ open, onClose, t, tc, lang, alerts, onAlerts }: 
     if (r) setReport(r);
     if (a) setRecent(a);
   }, [minutes]);
+
+  useEffect(() => {
+    if (!open) return;
+    setTab(startTab);
+    setShown(startTab === 'games' ? gameReports[0]?.startedMs ?? null : null);
+    // Only when the window opens: a new report must not move the user around.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, startTab]);
 
   // Only while the window is open: load now, then every few seconds.
   useEffect(() => {
@@ -101,6 +114,44 @@ export function InsightsModal({ open, onClose, t, tc, lang, alerts, onAlerts }: 
   const pct = (v: number) => `${Math.round(v)}%`;
   const deg = (v: number) => fmtTemp(v);
 
+  const metricCards = (r: Report) => (
+    <>
+      {card(i.cpu, '#3b82f6', r.cpu, pct, [0, 100])}
+      {card(i.ram, '#8b5cf6', r.ram, pct, [0, 100])}
+      {card(i.cpuTemp, '#ef4444', r.cpu_temp, deg, autoRange(r.cpu_temp.stat))}
+      {card('GPU', '#f97316', r.gpu, pct, [0, 100])}
+      {card(i.gpuTemp, '#f59e0b', r.gpu_temp, deg, autoRange(r.gpu_temp.stat))}
+      {card(i.netDown, '#10b981', r.net_down, fmtSpeed, autoRange(r.net_down.stat, true))}
+    </>
+  );
+
+  const gamesView = gameReports.length === 0 ? (
+    <p className={cn('text-[12px] py-6 text-center', mutedCls)} style={muted}>{t.games.noReports}</p>
+  ) : (
+    <div className="flex flex-col gap-2 no-drag">
+      {gameReports.map(g => {
+        const part = partialMinutes(g);
+        return (
+          <div key={g.startedMs} className="flex flex-col gap-2">
+            <button onClick={() => setShown(shown === g.startedMs ? null : g.startedMs)}
+              className={cn('rounded-xl p-3 flex items-baseline justify-between gap-2 text-left', boxCls)} style={boxStyle}>
+              <span className={cn('text-[12px] font-semibold truncate', primaryCls)} style={primary}>{g.name}</span>
+              <span className={cn('text-[10px] shrink-0', mutedCls)} style={muted}>
+                {new Date(g.startedMs).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' })} · {i.minutes(sessionMinutes(g))}
+              </span>
+            </button>
+            {shown === g.startedMs && (
+              <>
+                {part !== null && <p className={cn('text-[10px]', mutedCls)} style={muted}>{t.games.lastOnly(part)}</p>}
+                {metricCards(g.report)}
+              </>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   const reportView = !inTauri() ? (
     <p className={cn('text-[12px] py-6 text-center', mutedCls)} style={muted}>{i.desktopOnly}</p>
   ) : !report || report.samples === 0 ? (
@@ -108,12 +159,7 @@ export function InsightsModal({ open, onClose, t, tc, lang, alerts, onAlerts }: 
   ) : (
     <div className="flex flex-col gap-2">
       <div className={cn('text-[10px]', mutedCls)} style={muted}>{i.basedOn(report.span_secs)}</div>
-      {card(i.cpu, '#3b82f6', report.cpu, pct, [0, 100])}
-      {card(i.ram, '#8b5cf6', report.ram, pct, [0, 100])}
-      {card(i.cpuTemp, '#ef4444', report.cpu_temp, deg, autoRange(report.cpu_temp.stat))}
-      {card('GPU', '#f97316', report.gpu, pct, [0, 100])}
-      {card(i.gpuTemp, '#f59e0b', report.gpu_temp, deg, autoRange(report.gpu_temp.stat))}
-      {card(i.netDown, '#10b981', report.net_down, fmtSpeed, autoRange(report.net_down.stat, true))}
+      {metricCards(report)}
       {report.disk_percent !== null && (
         <div className={cn('rounded-xl p-3 flex items-baseline justify-between', boxCls)} style={boxStyle}>
           <span className={cn('text-[10px] font-bold tracking-[0.1em]', mutedCls)} style={muted}>{i.disk.toUpperCase()}</span>
@@ -217,6 +263,7 @@ export function InsightsModal({ open, onClose, t, tc, lang, alerts, onAlerts }: 
       <div className="flex gap-1 mb-3 no-drag">
         <button onClick={() => setTab('report')} className={chip(tab === 'report')} style={chipStyle(tab === 'report')}>{i.tabReport}</button>
         <button onClick={() => setTab('alerts')} className={chip(tab === 'alerts')} style={chipStyle(tab === 'alerts')}>{i.tabAlerts}</button>
+        <button onClick={() => setTab('games')} className={chip(tab === 'games')} style={chipStyle(tab === 'games')}>{t.games.title}</button>
         {tab === 'report' && (
           <div className="flex gap-1 ml-auto">
             {RANGES.map(m => (
@@ -225,7 +272,7 @@ export function InsightsModal({ open, onClose, t, tc, lang, alerts, onAlerts }: 
           </div>
         )}
       </div>
-      {tab === 'report' ? reportView : alertsView}
+      {tab === 'report' ? reportView : tab === 'games' ? gamesView : alertsView}
       <button onClick={onClose}
         style={tc ? { background: 'rgba(255,255,255,0.07)', color: tc.textMuted } : undefined}
         className={cn('mt-3 w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',
