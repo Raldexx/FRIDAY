@@ -43,12 +43,11 @@ describe('DashboardControls: look and automation', () => {
     expect(html).toContain('value="06:00"');
   });
 
-  it('offers a ready profile only when it is missing, and never gaming', () => {
+  it('offers a ready profile only when it is missing', () => {
     expect(controls()).not.toContain('Ready profiles'.toUpperCase());
     const html = controls(deleteProfile(defaultDashboard(), 'night'));
     expect(html).toContain('READY PROFILES');
     expect(html).toContain('Add Night');
-    expect(html).not.toContain('Gaming');
   });
 
   it('offers "my picture" as a look only when there is one', () => {

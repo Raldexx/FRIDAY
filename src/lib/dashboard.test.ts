@@ -11,9 +11,9 @@ const shown = (cards: CardLayout[]) => cards.filter(c => !c.hidden).map(c => c.i
 const names = { standard: 'Standard', minimal: 'Minimal', monitor: 'Monitor', work: 'Work', night: 'Night', gaming: 'Gaming' };
 
 describe('default dashboard', () => {
-  it('has five ready profiles and starts on the standard one', () => {
+  it('has six ready profiles and starts on the standard one', () => {
     const d = defaultDashboard();
-    expect(d.profiles.map(p => p.id)).toEqual(['standard', 'minimal', 'monitor', 'work', 'night']);
+    expect(d.profiles.map(p => p.id)).toEqual(['standard', 'minimal', 'monitor', 'work', 'night', 'gaming']);
     expect(d.activeId).toBe('standard');
   });
 
@@ -54,11 +54,10 @@ describe('appearance, conditions and the auto switch', () => {
     for (const id of ['standard', 'minimal', 'monitor', 'work']) expect(byId(id).appearance).toEqual({ mode: 'keep', theme: 'keep' });
   });
 
-  it('gaming is not in the default list, but a saved gaming profile is read back', () => {
-    expect(defaultDashboard().profiles.some(p => p.id === 'gaming')).toBe(false);
-    const d = normalizeDashboard({ profiles: [{ id: 'g', preset: 'gaming' }] });
-    expect(d.profiles[0].preset).toBe('gaming');
-    expect(d.profiles[0].autoEnabled).toBe(false);
+  it('gaming comes with the game condition and its switch off', () => {
+    const gaming = defaultDashboard().profiles.find(p => p.id === 'gaming')!;
+    expect(gaming.condition).toEqual({ kind: 'game' });
+    expect(gaming.autoEnabled).toBe(false);
   });
 
   it('a profile saved before these fields existed opens with the defaults', () => {
@@ -173,11 +172,10 @@ describe('editing the look, the condition and the switch', () => {
     expect(normalizeDashboard(JSON.parse(JSON.stringify(d)))).toEqual(d);
   });
 
-  it('offers the ready profiles that are missing, never gaming', () => {
+  it('offers the ready profiles that are missing', () => {
     expect(missingPresets(defaultDashboard())).toEqual([]);
     const old = normalizeDashboard({ profiles: [{ id: 'standard', preset: 'standard' }, { id: 'mine' }] });
-    expect(missingPresets(old)).toEqual(['minimal', 'monitor', 'work', 'night']);
-    expect(missingPresets(old)).not.toContain('gaming');
+    expect(missingPresets(old)).toEqual(['minimal', 'monitor', 'work', 'night', 'gaming']);
   });
 
   it('adds a ready profile at the end with its switch off, and keeps the active one', () => {
@@ -188,10 +186,10 @@ describe('editing the look, the condition and the switch', () => {
     expect(d.profiles[1]).toMatchObject({ preset: 'night', autoEnabled: false, condition: { kind: 'time', from: '22:00', to: '06:00' } });
   });
 
-  it('does not add the same ready profile twice, gaming, or past the limit', () => {
+  it('does not add the same ready profile twice, or past the limit', () => {
     const d = defaultDashboard();
     expect(addPreset(d, 'work')).toBe(d);
-    expect(addPreset(deleteProfile(d, 'work'), 'gaming').profiles).toHaveLength(4);
+    expect(addPreset(deleteProfile(d, 'gaming'), 'gaming').profiles).toHaveLength(6);
     let full = deleteProfile(d, 'work');
     while (full.profiles.length < MAX_PROFILES) full = addProfile(full, 'x');
     expect(addPreset(full, 'work')).toBe(full);
@@ -211,8 +209,8 @@ describe('the profile list for the tray menu', () => {
     let d = renameProfile(defaultDashboard(), 'minimal', 'Calm');
     d = addProfile(d, '');
     const list = trayProfiles(d, names, newName);
-    expect(list.map(x => x.id)).toEqual(['standard', 'minimal', 'monitor', 'work', 'night', 'custom-1']);
-    expect(list.map(x => x.label)).toEqual(['Standard', 'Calm', 'Monitor', 'Work', 'Night', 'Profile 6']);
+    expect(list.map(x => x.id)).toEqual(['standard', 'minimal', 'monitor', 'work', 'night', 'gaming', 'custom-1']);
+    expect(list.map(x => x.label)).toEqual(['Standard', 'Calm', 'Monitor', 'Work', 'Night', 'Gaming', 'Profile 7']);
   });
 
   it('follows a change of language through the names it is given', () => {
@@ -312,7 +310,7 @@ describe('profiles', () => {
     let d = defaultDashboard();
     d = setActive(d, 'minimal');
     d = addProfile(d, 'My view');
-    expect(d.profiles).toHaveLength(6);
+    expect(d.profiles).toHaveLength(7);
     expect(d.activeId).toBe('custom-1');
     expect(activeProfile(d).name).toBe('My view');
     expect(activeProfile(d).preset).toBeUndefined();
@@ -421,9 +419,9 @@ describe('profiles', () => {
   it('deleting the active profile activates the first one, the last one cannot be deleted', () => {
     let d = setActive(defaultDashboard(), 'monitor');
     d = deleteProfile(d, 'monitor');
-    expect(d.profiles.map(p => p.id)).toEqual(['standard', 'minimal', 'work', 'night']);
+    expect(d.profiles.map(p => p.id)).toEqual(['standard', 'minimal', 'work', 'night', 'gaming']);
     expect(d.activeId).toBe('standard');
-    for (const id of ['minimal', 'work', 'night', 'standard']) d = deleteProfile(d, id);
+    for (const id of ['minimal', 'work', 'night', 'gaming', 'standard']) d = deleteProfile(d, id);
     expect(d.profiles).toHaveLength(1);
     const same: DashboardSettings = deleteProfile(d, 'nope');
     expect(same).toBe(d);

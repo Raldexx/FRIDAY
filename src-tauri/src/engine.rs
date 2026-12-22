@@ -19,6 +19,9 @@ const VISIBILITY_EVENT: &str = "window://visibility";
 /// About one hour at the normal 1 s rate.
 const HISTORY_SIZE: usize = 3600;
 
+/// While a game runs: about five hours at the 1 s rate (roughly 2 MB).
+const GAME_HISTORY_SIZE: usize = 18_000;
+
 /// sysinfo needs some time between two CPU readings, otherwise the number is meaningless.
 const MIN_GAP: Duration = Duration::from_millis(250);
 
@@ -72,6 +75,14 @@ impl<T: Clone> Ring<T> {
             self.items.pop_front();
         }
         self.items.push_back(item);
+    }
+
+    /// Changes how much is kept; when it gets smaller the oldest items go.
+    fn set_capacity(&mut self, cap: usize) {
+        self.cap = cap;
+        while self.items.len() > cap {
+            self.items.pop_front();
+        }
     }
 
     /// The newest `n` items, oldest first.
@@ -138,6 +149,12 @@ impl Pacer {
 static PACER: Pacer = Pacer::new();
 static HISTORY: Mutex<Ring<Sample>> = Mutex::new(Ring::new(HISTORY_SIZE));
 
+/// Keeps a longer history while a game runs, and the normal hour otherwise.
+pub fn set_long_history(long: bool) {
+    let cap = if long { GAME_HISTORY_SIZE } else { HISTORY_SIZE };
+    HISTORY.lock().unwrap_or_else(|e| e.into_inner()).set_capacity(cap);
+}
+
 /// Start the sampler thread. Call once, from `setup`.
 pub fn start(app: tauri::AppHandle) {
     let spawned = std::thread::Builder::new().name("metrics-engine".into()).spawn(move || {
@@ -153,6 +170,7 @@ pub fn start(app: tauri::AppHandle) {
             HISTORY.lock().unwrap_or_else(|e| e.into_inner()).push(sample.clone());
             let _ = app.emit(EVENT, &sample);
             crate::alerts::on_sample(&app, &sample);
+            crate::game::on_sample(&app, &sample);
 
             PACER.wait();
         }
@@ -221,6 +239,19 @@ mod tests {
             ring.push(n);
         }
         assert_eq!(ring.last(10), vec![3, 4, 5]);
+    }
+
+    #[test]
+    fn ring_capacity_can_grow_and_shrink() {
+        let mut ring = Ring::new(2);
+        ring.set_capacity(4);
+        for n in 1..=4 {
+            ring.push(n);
+        }
+        ring.set_capacity(2);
+        assert_eq!(ring.last(10), vec![3, 4]);
+        ring.push(5);
+        assert_eq!(ring.last(10), vec![4, 5]);
     }
 
     #[test]

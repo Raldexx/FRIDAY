@@ -4,6 +4,7 @@ import { inTauri } from '@/lib/tauri';
 import { logErrorOnce } from '@/lib/log';
 import { DEFAULT_ALERTS, normalizeAlerts, toRustConfig, type AlertSettings } from '@/lib/alerts';
 import { normalizeRecents } from '@/lib/apps';
+import { DEFAULT_GAMES_SETTINGS, normalizeGames, type GameSettings } from '@/lib/games';
 import { normalizeCustomTheme, type CustomTheme } from '@/lib/customTheme';
 import { defaultDashboard, normalizeDashboard, type DashboardSettings } from '@/lib/dashboard';
 
@@ -19,6 +20,9 @@ export interface SystemStats {
   uptime_secs:  number;
   cpu_temp:     number | null;
   gpu_temp:     number | null;
+  gpu_percent:      number | null;
+  gpu_mem_used_gb:  number | null;
+  gpu_mem_total_gb: number | null;
   battery:      null;
 }
 
@@ -89,15 +93,16 @@ export interface Settings {
   manualLock:       boolean;    // Lock to current mode (override auto-detection)
   alerts:           AlertSettings; // Smart Notifications
   dashboard:        DashboardSettings; // Card layout and profiles
+  games:            GameSettings; // Game detection: on/off and the user's changes to the list
   recentApps:       string[];   // Application Manager: shortcut paths of the apps started from FRIDAY
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [] };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS };
   try {
     const merged = { ...defaults, ...getStored<Partial<Settings>>('settings', {}) };
     const customTheme = normalizeCustomTheme(merged.customTheme);
-    return { ...merged, customTheme, manualTheme: merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard), recentApps: normalizeRecents(merged.recentApps) };
+    return { ...merged, customTheme, manualTheme: merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard), recentApps: normalizeRecents(merged.recentApps), games: normalizeGames(merged.games) };
   } catch { return defaults; }
 }
 
@@ -133,7 +138,7 @@ function pushHistory(hist: number[], val: number): number[] {
 // ── Main hook ─────────────────────────────────────────────────────────────────
 
 export function useSystemData() {
-  const [sys,     setSys]     = useState<SystemStats>({ cpu_percent:0, ram_percent:0, ram_used_gb:0, ram_total_gb:0, disk_percent:0, disk_free_gb:0, uptime_secs:0, cpu_temp:null, gpu_temp:null, battery:null });
+  const [sys,     setSys]     = useState<SystemStats>({ cpu_percent:0, ram_percent:0, ram_used_gb:0, ram_total_gb:0, disk_percent:0, disk_free_gb:0, uptime_secs:0, cpu_temp:null, gpu_temp:null, gpu_percent:null, gpu_mem_used_gb:null, gpu_mem_total_gb:null, battery:null });
   const [net,     setNet]     = useState({ dlSpeed:0, ulSpeed:0, totalRecvMb:0, totalSentMb:0, download_bytes:0, upload_bytes:0 });
   const [spotify, setSpotify] = useState<SpotifyInfo>({ playing:false, track:'', artist:'' });
   const [procs,   setProcs]   = useState<ProcessInfo[]>([]);
@@ -173,7 +178,7 @@ export function useSystemData() {
     setIsDemo(false);
     setCpuHist(h => pushHistory(h, smp.stats.cpu_percent));
     setRamHist(h => pushHistory(h, smp.stats.ram_percent));
-    setGpuHist(h => pushHistory(h, smp.stats.gpu_temp ?? 0));
+    setGpuHist(h => pushHistory(h, smp.stats.gpu_percent ?? smp.stats.gpu_temp ?? 0));
     if (PERF_CONFIG[perfRef.current].net) {
       const dl = smp.net.download_bytes / 1024;
       setNet({ dlSpeed: dl, ulSpeed: smp.net.upload_bytes / 1024, totalRecvMb: smp.net.total_recv_mb, totalSentMb: smp.net.total_sent_mb, download_bytes: smp.net.download_bytes, upload_bytes: smp.net.upload_bytes });
@@ -191,7 +196,7 @@ export function useSystemData() {
     setIsDemo(false);
     setCpuHist(pad(hist.map(h => h.stats.cpu_percent)));
     setRamHist(pad(hist.map(h => h.stats.ram_percent)));
-    setGpuHist(pad(hist.map(h => h.stats.gpu_temp ?? 0)));
+    setGpuHist(pad(hist.map(h => h.stats.gpu_percent ?? h.stats.gpu_temp ?? 0)));
     if (PERF_CONFIG[perfRef.current].net) {
       setNet({ dlSpeed: last.net.download_bytes / 1024, ulSpeed: last.net.upload_bytes / 1024, totalRecvMb: last.net.total_recv_mb, totalSentMb: last.net.total_sent_mb, download_bytes: last.net.download_bytes, upload_bytes: last.net.upload_bytes });
       setNetHist(pad(hist.map(h => h.net.download_bytes / 1024)));
@@ -208,7 +213,7 @@ export function useSystemData() {
     const mockCpu = 25 + Math.sin(t * 0.12) * 18 + Math.random() * 5;
     const mockRam = 58 + Math.sin(t * 0.07) * 12;
     const mockGpu = 65 + Math.sin(t * 0.09) * 8;
-    setSys(prev => ({ ...prev, cpu_percent: mockCpu, ram_percent: mockRam, disk_percent: 55, disk_free_gb: 220, uptime_secs: prev.uptime_secs + 1, cpu_temp: 68, gpu_temp: Math.round(mockGpu), ram_used_gb: 9.3, ram_total_gb: 16 }));
+    setSys(prev => ({ ...prev, cpu_percent: mockCpu, ram_percent: mockRam, disk_percent: 55, disk_free_gb: 220, uptime_secs: prev.uptime_secs + 1, cpu_temp: 68, gpu_temp: Math.round(mockGpu), gpu_percent: mockGpu, gpu_mem_used_gb: 3.2, gpu_mem_total_gb: 8, ram_used_gb: 9.3, ram_total_gb: 16 }));
     setIsDemo(true);
     setCpuHist(h => pushHistory(h, mockCpu));
     setRamHist(h => pushHistory(h, mockRam));

@@ -8,7 +8,7 @@ import {
 import type { I18n } from '@/i18n';
 import type { ThemeConfig } from '@/lib/theme';
 
-type Kind = 'none' | 'time' | 'program' | 'song';
+type Kind = 'none' | 'time' | 'program' | 'song' | 'game';
 interface Draft { kind: Kind; from: string; to: string; text: string }
 
 const draftOf = (c: Condition | undefined): Draft => ({
@@ -22,6 +22,7 @@ const conditionOf = (d: Draft): Condition | null =>
   d.kind === 'time' ? { kind: 'time', from: d.from, to: d.to }
   : d.kind === 'program' ? { kind: 'program', exe: d.text }
   : d.kind === 'song' ? { kind: 'song', match: d.text }
+  : d.kind === 'game' ? { kind: 'game' }
   : null;
 
 interface Props {
@@ -74,7 +75,7 @@ export function AutomationSection({ dashboard, active, t, tc, hasCustom, onChang
   ];
   if (hasCustom || active.appearance.theme === 'custom') themes.push(['custom', a.themeMine]);
 
-  const kinds: Array<[Kind, string]> = [['none', a.whenNone], ['time', a.whenTime], ['program', a.whenProgram], ['song', a.whenSong]];
+  const kinds: Array<[Kind, string]> = [['none', a.whenNone], ['time', a.whenTime], ['program', a.whenProgram], ['song', a.whenSong], ['game', a.whenGame]];
   const missing = missingPresets(dashboard);
 
   return (
@@ -112,6 +113,8 @@ export function AutomationSection({ dashboard, active, t, tc, hasCustom, onChang
           <input value={draft.text} maxLength={MAX_CONDITION_LENGTH} onChange={e => update({ ...draft, text: e.target.value })}
             placeholder={draft.kind === 'program' ? a.programHint : a.songHint} className={cn(field, 'w-full')} style={fieldStyle} />
         )}
+
+        {draft.kind === 'game' && <p className={cn('text-[9px]', mutedCls)} style={mutedStyle}>{a.gameHint}</p>}
 
         <div className="flex items-center gap-2">
           <button disabled={!active.condition} onClick={() => onChange(setAutoEnabled(dashboard, active.id, !active.autoEnabled))}

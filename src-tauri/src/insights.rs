@@ -40,6 +40,8 @@ pub struct Report {
     pub ram: Series,
     pub cpu_temp: Series,
     pub gpu_temp: Series,
+    /// GPU usage in percent.
+    pub gpu: Series,
     /// Download speed in KB/s.
     pub net_down: Series,
     pub disk_percent: Option<f32>,
@@ -107,6 +109,7 @@ pub fn build_report(samples: &[Sample], minutes: u32) -> Report {
         ram: series(samples.iter().map(|s| Some(s.stats.ram_percent)).collect()),
         cpu_temp: series(samples.iter().map(|s| valid_temp(s.stats.cpu_temp)).collect()),
         gpu_temp: series(samples.iter().map(|s| valid_temp(s.stats.gpu_temp)).collect()),
+        gpu: series(samples.iter().map(|s| s.stats.gpu_percent).collect()),
         net_down: series(samples.iter().map(|s| Some(s.net.download_bytes as f32 / 1024.0)).collect()),
         disk_percent: last.map(|s| s.stats.disk_percent as f32),
         disk_free_gb: last.map(|s| s.stats.disk_free_gb),
@@ -145,6 +148,9 @@ mod tests {
                 uptime_secs: 1,
                 cpu_temp,
                 gpu_temp: None,
+                gpu_percent: None,
+                gpu_mem_used_gb: None,
+                gpu_mem_total_gb: None,
                 battery: None,
             },
             net: NetworkStats { download_bytes: 2048, upload_bytes: 0, total_recv_mb: 0.0, total_sent_mb: 0.0 },

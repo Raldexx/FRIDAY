@@ -11,6 +11,9 @@ import { SpotifyPanel } from '@/components/SpotifyPanel';
 import { ArtistBackground } from '@/components/ArtistBackground';
 import { CustomThemeControl } from '@/components/CustomThemeControl';
 import { useAutomation } from '@/hooks/useAutomation';
+import { useGame } from '@/hooks/useGame';
+import { watchList } from '@/lib/games';
+import { GamesModal } from '@/components/modals/GamesModal';
 import { lookOf } from '@/lib/automation';
 import { customThemeConfig } from '@/lib/customTheme';
 import { tryInvoke } from '@/lib/apps';
@@ -34,7 +37,7 @@ import { MADISON_IMG, MADISON_IMG2 } from '@/assets/madison';
 import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
 import { activeProfile, trayProfiles, setActive, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings } from '@/lib/dashboard';
 
-type ModalType = 'chart' | 'spotify' | 'settings' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | 'apps' | 'storage' | null;
+type ModalType = 'chart' | 'spotify' | 'settings' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | 'apps' | 'storage' | 'games' | null;
 type ChartKey = 'cpu' | 'ram' | 'gpu' | 'net' | 'disk';
 
 // ── Window controls ───────────────────────────────────────────────────────────
@@ -64,7 +67,8 @@ export default function App() {
   const dashboard = settings.dashboard;
   // A profile can be shown on top of the saved one because a condition holds. `dashboard.activeId`
   // stays the user's own choice; `shownDashboard` is what is on screen.
-  const auto = useAutomation(dashboard, spotify);
+  const game = useGame(watchList(settings.games, dashboard.profiles));
+  const auto = useAutomation(dashboard, spotify, game.running);
   const shownDashboard: DashboardSettings = auto.autoId ? { ...dashboard, activeId: auto.autoId } : dashboard;
   const profile = activeProfile(shownDashboard);
   const look = lookOf(profile.appearance, settings);
@@ -194,6 +198,9 @@ export default function App() {
   const cardCls = cn('rounded-2xl border p-3.5 transition-all duration-150', !tc&&'bg-white dark:bg-[#1c1c1e] border-black/[0.06] dark:border-white/[0.07]');
   const clickCardCls = cn(cardCls, 'cursor-pointer', !tc&&'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]', tc&&'hover:opacity-90');
 
+  // Usage when it can be read, else the temperature.
+  const gpuValue = sys.gpu_percent != null ? `${Math.round(sys.gpu_percent)}%` : fmtTemp(sys.gpu_temp);
+
   // Every card of the dashboard. The layout decides which of them are shown, in what order and how wide.
   // (The AI Translator card is hidden for now: components/TranslatorCard.tsx is kept for the planned DeepL rework.)
   const cardNodes: Record<CardId, ReactNode> = {
@@ -204,7 +211,7 @@ export default function App() {
       <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} color="#8b5cf6" history={ramHist} onClick={()=>openChart('ram')} tc={tc} />
     ),
     gpu: (
-      <MetricCard label="GPU" value={fmtTemp(sys.gpu_temp)} sub="temperature" color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={tc} noData={sys.gpu_temp==null ? t.insights.noData : undefined} />
+      <MetricCard label="GPU" value={gpuValue} sub={sys.gpu_percent==null ? 'temperature' : sys.gpu_temp==null ? 'usage' : fmtTemp(sys.gpu_temp)} color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={tc} noData={sys.gpu_percent==null && sys.gpu_temp==null ? t.insights.noData : undefined} />
     ),
     net: (
       <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} color="#10b981" history={netHist} onClick={()=>openChart('net')} tc={tc} colorize={false} />
@@ -341,7 +348,7 @@ export default function App() {
             {[
               { label:'CPU', value:`${Math.round(sys.cpu_percent)}%`, color:'#3b82f6' },
               { label:'RAM', value:`${Math.round(sys.ram_percent)}%`, color:'#8b5cf6' },
-              { label:'GPU', value:fmtTemp(sys.gpu_temp),             color:'#f59e0b' },
+              { label:'GPU', value:gpuValue,                            color:'#f59e0b' },
             ].map(({label,value,color})=>(
               <div key={label} className="flex flex-col items-center gap-1 px-4 py-3 rounded-2xl border"
                 style={tc
@@ -549,6 +556,13 @@ export default function App() {
               {id:'customTheme', label: t.customTheme.label, ctrl:(
                 <CustomThemeControl customTheme={settings.customTheme} manualTheme={settings.manualTheme} tc={tc} text={t.customTheme} onChange={updateSettings} />
               )},
+              {id:'games', label: t.games.title, ctrl:(
+                <button onClick={()=>setModal('games')}
+                  style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
+                  className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold no-drag', !tc&&'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40')}>
+                  {game.running ? t.games.playing(game.name) : t.games.open}
+                </button>
+              )},
               {id:'photoRotation', label: t.photoRotationLabel, ctrl:(
                 <div className="flex items-center gap-2 no-drag">
                   <span className="text-[9px]" style={tc?{color:tc.textMuted}:{}}><span className={!tc?'text-black/30 dark:text-white/30':''}>1 dk</span></span>
@@ -616,6 +630,7 @@ export default function App() {
         <InsightsModal open={modal==='insights'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} alerts={settings.alerts} onAlerts={alerts=>updateSettings({alerts})} />
         {seen.apps && <Suspense fallback={null}><AppsModal open={modal==='apps'} onClose={()=>setModal(null)} t={t} tc={tc} recents={settings.recentApps} onRecents={recentApps=>updateSettings({recentApps})} /></Suspense>}
         {seen.storage && <Suspense fallback={null}><StorageModal open={modal==='storage'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} /></Suspense>}
+        <GamesModal open={modal==='games'} onClose={()=>setModal(null)} t={t} tc={tc} games={settings.games} onChange={games=>updateSettings({games})} />
         <WorldClockModal open={modal==='worldclock'} onClose={()=>setModal(null)} t={t} tc={tc} />
         <ImageToolsModal open={modal==='imagetools'} onClose={()=>setModal(null)} tc={tc} />
         <TourModal open={showTour} onClose={closeTour} t={t} tc={tc} />

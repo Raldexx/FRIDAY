@@ -77,6 +77,10 @@ pub struct SystemStats {
     pub uptime_secs:  u64,
     pub cpu_temp:     Option<f32>,
     pub gpu_temp:     Option<f32>,
+    /// GPU usage and video memory (gpu.rs); `None` when they cannot be read.
+    pub gpu_percent:      Option<f32>,
+    pub gpu_mem_used_gb:  Option<f64>,
+    pub gpu_mem_total_gb: Option<f64>,
     pub battery:      Option<BatteryInfo>,
 }
 
@@ -123,6 +127,8 @@ pub fn sample_now() -> Sample {
 }
 
 fn read_system() -> SystemStats {
+    // Outside `with_sys`: reading the counters must not hold up the other users of it.
+    let gpu = crate::gpu::read();
     with_sys(|st| {
         st.sys.refresh_cpu_usage();
         st.sys.refresh_memory();
@@ -150,6 +156,8 @@ fn read_system() -> SystemStats {
             let gpu_temp: Option<f32> = st.components.iter()
                 .find(|c| { let l = c.label().to_lowercase(); l.contains("gpu") || l.contains("nvidia") || l.contains("amd") || l.contains("radeon") })
                 .and_then(|c| c.temperature());
+            // The NVIDIA driver is the better source; the sensor list rarely has a GPU on Windows.
+            let gpu_temp = crate::gpu::temperature().or(gpu_temp);
 
             st.slow_cache = Some((Instant::now(), SlowStats { disk_percent, disk_free_gb, cpu_temp, gpu_temp }));
         }
@@ -160,6 +168,7 @@ fn read_system() -> SystemStats {
             disk_percent: slow.disk_percent, disk_free_gb: slow.disk_free_gb,
             uptime_secs: System::uptime(),
             cpu_temp: slow.cpu_temp, gpu_temp: slow.gpu_temp, battery: None,
+            gpu_percent: gpu.percent, gpu_mem_used_gb: gpu.mem_used_gb, gpu_mem_total_gb: gpu.mem_total_gb,
         }
     })
 }

@@ -13,14 +13,14 @@ interface ChartModalProps {
   ramHist: number[];
   gpuHist: number[];
   netHist: number[];
-  /** Shown instead of the bars when the GPU temperature cannot be read. */
+  /** Shown instead of the bars when nothing about the GPU can be read. */
   noDataLabel: string;
 }
 
 const CHART_META = {
   cpu:  { title: 'CPU Usage',  color: '#3b82f6' },
   ram:  { title: 'RAM Usage',  color: '#8b5cf6' },
-  gpu:  { title: 'GPU Temp',   color: '#f59e0b' },
+  gpu:  { title: 'GPU',        color: '#f59e0b' },
   net:  { title: 'Network ↓',  color: '#10b981' },
   disk: { title: 'Disk Usage', color: '#6b7280' },
 };
@@ -31,12 +31,13 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
   const meta = CHART_META[chartKey];
   const histMap = { cpu: cpuHist, ram: ramHist, gpu: gpuHist, net: netHist, disk: Array(60).fill(sys.disk_percent) };
   const history = histMap[chartKey];
-  const max = Math.max(...history, 1);
+  // Usage is drawn against 100 %, so an idle GPU does not fill the chart.
+  const max = chartKey === 'gpu' && sys.gpu_percent != null ? 100 : Math.max(...history, 1);
 
   const currentVal = {
     cpu:  `${Math.round(sys.cpu_percent)}%`,
     ram:  `${Math.round(sys.ram_percent)}%`,
-    gpu:  fmtTemp(sys.gpu_temp),
+    gpu:  sys.gpu_percent != null ? `${Math.round(sys.gpu_percent)}%` : fmtTemp(sys.gpu_temp),
     net:  fmtSpeed(net.dlSpeed),
     disk: `${Math.round(sys.disk_percent)}%`,
   }[chartKey];
@@ -50,7 +51,7 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
 
       {/* Chart bars (an unreadable GPU sensor gets a message, not a flat line at zero) */}
       <div className="flex items-end gap-[2px] h-[100px] mb-2">
-        {chartKey === 'gpu' && sys.gpu_temp == null
+        {chartKey === 'gpu' && sys.gpu_percent == null && sys.gpu_temp == null
           ? <div className="w-full self-center text-center text-[12px] font-semibold text-black/25 dark:text-white/25">{noDataLabel}</div>
           : history.map((v, i) => (
           <div
@@ -96,6 +97,21 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
             ['Free',  `${(sysInfo.ram_total_gb - sys.ram_used_gb).toFixed(1)} GB`],
           ].map(([k, v]) => (
             <div key={k as string} className="flex justify-between">
+              <span className="text-[10px] text-black/30 dark:text-white/30">{k}</span>
+              <span className="text-[10px] font-semibold text-[#333] dark:text-[#ccc]">{v}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {chartKey === 'gpu' && (
+        <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-xl p-3 space-y-2">
+          <div className="text-[9px] font-bold tracking-[0.12em] text-black/30 dark:text-white/30 mb-2">GPU</div>
+          {[
+            ['Temp', fmtTemp(sys.gpu_temp)],
+            ['VRAM', sys.gpu_mem_used_gb != null && sys.gpu_mem_total_gb != null ? `${sys.gpu_mem_used_gb.toFixed(1)} / ${sys.gpu_mem_total_gb.toFixed(1)} GB` : noDataLabel],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between">
               <span className="text-[10px] text-black/30 dark:text-white/30">{k}</span>
               <span className="text-[10px] font-semibold text-[#333] dark:text-[#ccc]">{v}</span>
             </div>

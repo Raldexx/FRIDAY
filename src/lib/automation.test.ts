@@ -7,7 +7,7 @@ import { defaultDashboard, type Condition, type Profile } from '@/lib/dashboard'
 
 const at = (h: number, m = 0) => h * 60 + m;
 const ctx = (over: Partial<Context> = {}): Context => ({
-  minutes: at(12), running: [], song: { playing: false, artist: '', track: '' }, ...over,
+  minutes: at(12), running: [], song: { playing: false, artist: '', track: '' }, game: false, ...over,
 });
 const time = (from: string, to: string): Condition => ({ kind: 'time', from, to });
 

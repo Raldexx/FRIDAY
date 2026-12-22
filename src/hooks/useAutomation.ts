@@ -10,11 +10,11 @@ const CLOCK_MS = 30_000;
 const PROGRAM_MS = 3_000;
 
 /**
- * Watches the clock, the running programs and the song, and says which profile to show
+ * Watches the clock, the running programs, the song and the game state, and says which profile to show
  * on top of the user's saved one. `lockNow()` is for when the user picks a profile by hand.
  * The rules themselves are in lib/automation.ts.
  */
-export function useAutomation(dashboard: DashboardSettings, song: Song) {
+export function useAutomation(dashboard: DashboardSettings, song: Song, game: boolean) {
   const profiles = dashboard.profiles;
   const watching = anyAuto(profiles);
   const wantsPrograms = needsProgramList(profiles);
@@ -47,8 +47,8 @@ export function useAutomation(dashboard: DashboardSettings, song: Song) {
   }, [wantsPrograms]);
 
   const matched = useMemo(
-    () => matchingIds(profiles, { minutes, running, song: { playing: song.playing, artist: song.artist, track: song.track } }),
-    [profiles, minutes, running, song.playing, song.artist, song.track],
+    () => matchingIds(profiles, { minutes, running, song: { playing: song.playing, artist: song.artist, track: song.track }, game }),
+    [profiles, minutes, running, song.playing, song.artist, song.track, game],
   );
   const matchedRef = useRef(matched);
   matchedRef.current = matched;

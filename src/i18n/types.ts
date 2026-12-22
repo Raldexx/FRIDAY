@@ -84,8 +84,9 @@ export interface I18n {
     newName: (n: number) => string;
     presets: { standard: string; minimal: string; monitor: string; work: string; night: string; gaming: string };
     cards: { cpu: string; ram: string; gpu: string; net: string; disk: string; spotify: string; procs: string; notes: string; timer: string };
-    auto: { lookTitle: string; mode: string; modeKeep: string; modeLight: string; modeDark: string; theme: string; themeKeep: string; themeNone: string; themeMine: string; autoTitle: string; when: string; whenNone: string; whenTime: string; whenProgram: string; whenSong: string; from: string; to: string; programHint: string; songHint: string; on: string; off: string; needsCondition: string; explain: string; readyTitle: string; addReady: (name: string) => string };
+    auto: { lookTitle: string; mode: string; modeKeep: string; modeLight: string; modeDark: string; theme: string; themeKeep: string; themeNone: string; themeMine: string; autoTitle: string; when: string; whenNone: string; whenTime: string; whenProgram: string; whenSong: string; whenGame: string; gameHint: string; from: string; to: string; programHint: string; songHint: string; on: string; off: string; needsCondition: string; explain: string; readyTitle: string; addReady: (name: string) => string };
   };
+  games: { title: string; open: string; heading: string; track: string; on: string; off: string; hint: string; addHint: string; add: string; fromRunning: string; remove: string; empty: string; playing: (name: string) => string };
   insights: {
     title: string;
     heading: string;

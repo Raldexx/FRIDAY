@@ -16,6 +16,8 @@ export interface Context {
   /** Running program names as `normalizeProcess` writes them. */
   running: string[];
   song: Song;
+  /** A game from the user's list is running (Rust detects it, game.rs). */
+  game: boolean;
 }
 
 /** Lower case and without ".exe", so "Game.EXE", "game.exe" and "game" are the same. */
@@ -35,6 +37,8 @@ export function parseTime(text: string): number | null {
 
 export function matchesCondition(c: Condition, ctx: Context): boolean {
   switch (c.kind) {
+    case 'game':
+      return ctx.game;
     case 'time': {
       const from = parseTime(c.from), to = parseTime(c.to);
       if (from === null || to === null || from === to) return false;

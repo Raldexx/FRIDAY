@@ -14,9 +14,8 @@ export interface CardLayout {
 }
 
 export type PresetId = 'standard' | 'minimal' | 'monitor' | 'work' | 'night' | 'gaming';
-/** The ready profiles a new install starts with. Gaming is written but stays hidden until game detection arrives (4.8). */
-const PRESET_IDS: PresetId[] = ['standard', 'minimal', 'monitor', 'work', 'night'];
-const KNOWN_PRESET_IDS: PresetId[] = [...PRESET_IDS, 'gaming'];
+/** The ready profiles a new install starts with. */
+const PRESET_IDS: PresetId[] = ['standard', 'minimal', 'monitor', 'work', 'night', 'gaming'];
 
 /** How the screen looks while a profile is active. 'keep' leaves the current setting alone. */
 export interface Appearance {
@@ -28,7 +27,8 @@ export interface Appearance {
 export type Condition =
   | { kind: 'time'; from: string; to: string }
   | { kind: 'program'; exe: string }
-  | { kind: 'song'; match: string };
+  | { kind: 'song'; match: string }
+  | { kind: 'game' };
 
 export const MAX_CONDITION_LENGTH = 64;
 
@@ -76,7 +76,7 @@ function preset(id: PresetId): Profile {
     case 'monitor': return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['gpu'], ['net'], ['disk', 'full'], ['procs']]) };
     case 'work':    return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['notes'], ['timer'], ['procs']]), condition: { kind: 'time', from: '09:00', to: '18:00' } };
     case 'night':   return { ...base, appearance: { mode: 'dark', theme: 'keep' }, cards: layoutOf([['cpu'], ['ram'], ['spotify', 'full']]), condition: { kind: 'time', from: '22:00', to: '06:00' } };
-    case 'gaming':  return { ...base, appearance: { mode: 'dark', theme: 'keep' }, cards: layoutOf([['cpu'], ['gpu'], ['ram'], ['net'], ['spotify']]) };
+    case 'gaming':  return { ...base, appearance: { mode: 'dark', theme: 'keep' }, cards: layoutOf([['cpu'], ['gpu'], ['ram'], ['net'], ['spotify']]), condition: { kind: 'game' } };
     default:        return { ...base, appearance: keepAppearance(), cards: layoutOf(CARD_IDS.map(c => [c] as [CardId])) };
   }
 }
@@ -127,6 +127,7 @@ function cleanText(v: unknown): string | undefined {
 /** A condition that is not complete or not valid is dropped. */
 export function normalizeCondition(raw: unknown): Condition | undefined {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  if (r.kind === 'game') return { kind: 'game' };
   if (r.kind === 'time') {
     return typeof r.from === 'string' && typeof r.to === 'string' && TIME_OF_DAY.test(r.from) && TIME_OF_DAY.test(r.to)
       ? { kind: 'time', from: r.from, to: r.to }
@@ -158,7 +159,7 @@ export function normalizeDashboard(raw: unknown): DashboardSettings {
     const p = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
     if (typeof p.id !== 'string' || !p.id || ids.has(p.id) || profiles.length >= MAX_PROFILES) continue;
     ids.add(p.id);
-    const presetId = KNOWN_PRESET_IDS.find(x => x === p.preset);
+    const presetId = PRESET_IDS.find(x => x === p.preset);
     const profile: Profile = { id: p.id, cards: normalizeCards(p.cards), appearance: normalizeAppearance(p.appearance), autoEnabled: false };
     const name = cleanName(p.name);
     if (name) profile.name = name;
@@ -310,7 +311,7 @@ export function setAutoEnabled(d: DashboardSettings, id: string, on: boolean): D
   return { ...d, profiles: d.profiles.map(p => (p.id === id ? { ...p, autoEnabled: on && p.condition !== undefined } : p)) };
 }
 
-/** The ready profiles this dashboard does not have (any more). Gaming is not offered yet. */
+/** The ready profiles this dashboard does not have (any more). */
 export function missingPresets(d: DashboardSettings): PresetId[] {
   return PRESET_IDS.filter(id => !d.profiles.some(p => p.preset === id));
 }

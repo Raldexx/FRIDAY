@@ -111,6 +111,7 @@ export function InsightsModal({ open, onClose, t, tc, lang, alerts, onAlerts }: 
       {card(i.cpu, '#3b82f6', report.cpu, pct, [0, 100])}
       {card(i.ram, '#8b5cf6', report.ram, pct, [0, 100])}
       {card(i.cpuTemp, '#ef4444', report.cpu_temp, deg, autoRange(report.cpu_temp.stat))}
+      {card('GPU', '#f97316', report.gpu, pct, [0, 100])}
       {card(i.gpuTemp, '#f59e0b', report.gpu_temp, deg, autoRange(report.gpu_temp.stat))}
       {card(i.netDown, '#10b981', report.net_down, fmtSpeed, autoRange(report.net_down.stat, true))}
       {report.disk_percent !== null && (

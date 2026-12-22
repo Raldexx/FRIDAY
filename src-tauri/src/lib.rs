@@ -8,6 +8,8 @@ mod disk_scan;
 mod engine;
 mod error;
 mod files;
+mod game;
+mod gpu;
 mod insights;
 mod metrics;
 mod process_icon;
@@ -98,6 +100,8 @@ pub fn run() {
             engine::metrics_set_visible,
             engine::metrics_history,
             insights::insights_report,
+            game::game_set_list,
+            game::game_status,
             alerts::alerts_set_config,
             alerts::alerts_recent,
             alerts::alerts_send_test,

@@ -21,6 +21,7 @@ export interface Report {
   ram:          Series;
   cpu_temp:     Series;
   gpu_temp:     Series;
+  gpu:          Series;   // usage %
   net_down:     Series;   // KB/s
   disk_percent: number | null;
   disk_free_gb: number | null;
