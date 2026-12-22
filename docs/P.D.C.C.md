@@ -4,7 +4,7 @@ project: P.D.C.C.
 codename: FRIDAY  
 type: Desktop Application  
 status: In Development  
-current_version: 4.7.0  
+current_version: 4.8.0  
 next_version: 4.6.1 (hata düzeltme turu, 4.7'den sonraya bırakıldı)  
 target_version: 5.0  
 platform: Windows (only)  
@@ -320,6 +320,8 @@ Aynı ölçüm verisini kullandıkları için birlikte yapılır.
     
 
 ---
+
+**Durum (23 Aralık 2026): 4.8.0 olarak yapıldı.** Oyun algılama Rust'ta (`game.rs`), oyun sürerken 5 saatlik geçmiş, son 10 oyun raporu; GPU ölçümü (`gpu.rs`: PDH, DXGI, NVIDIA için NVML); net kutular; yapay zekâ ile büyütme (Real-ESRGAN, `public/models`, `onnxruntime-web`, CSP'de `wasm-unsafe-eval`). FPS ve frametime 5.x'e kaldı.
 
 ## Phase 2 — P.D.C.C. 5.0
 

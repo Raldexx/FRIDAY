@@ -65,6 +65,7 @@ export const en: I18n = {
   crash: { title: 'Something went wrong', hint: 'The window hit an unexpected error. Reloading usually fixes it, and the details were saved to the log file.', reload: 'Reload' },
   artistThemeLabel: 'Artist Theme',
   customTheme: { label: 'Own picture', choose: 'Choose image', use: 'Mine', remove: 'Remove', busy: 'Preparing…', errors: { notImage: 'That file is not a picture.', tooLarge: 'The picture is too large.', failed: 'The picture could not be saved.' } },
+  clearBoxesLabel: 'Clear Boxes',
   photoRotationLabel: 'Photo Rotation',
   dashboard: {
     edit: 'Customize',
@@ -173,7 +174,17 @@ export const en: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.7.1', date: 'Current — Bug fixes',
+      ver: 'v4.8.0', date: 'Current — Gaming mode',
+      items: [
+        { type: 'add', text: '🎮 Game detection, a game list and a Gaming profile' },
+        { type: 'add', text: '📊 A report and notification when a game ends (last 10 games)' },
+        { type: 'imp', text: '📈 The GPU card now shows usage, video memory and, on NVIDIA cards, temperature' },
+        { type: 'add', text: '🪟 Clear boxes: blurred background, sharp picture inside the boxes' },
+        { type: 'imp', text: '✨ AI image upscaling that runs on your computer, no internet needed' },
+      ],
+    },
+    {
+      ver: 'v4.7.1', date: 'Bug fixes',
       items: [
         { type: 'fix', text: '🎵 The Spotify panel and the main card now agree: a paused song shows as Not playing in both' },
         { type: 'fix', text: '⏱️ Timer: the "time\'s up" notice now shows inside the window instead of a pop-up that could go missing, and the timer texts are translated' },

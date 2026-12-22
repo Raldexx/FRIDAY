@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { cn } from '@/lib/utils';
 import type { ThemeConfig } from '@/lib/theme';
+import { tooLarge } from '@/lib/upscale';
+import type { UpscaleJob, UpscaleReply } from '@/lib/upscale.worker';
 
 // ── Image Tools Modal ────────────────────────────────────────────────────────
 export function ImageToolsModal({ open, onClose, tc }: { open:boolean; onClose:()=>void; tc:ThemeConfig|null }) {
@@ -14,6 +16,11 @@ export function ImageToolsModal({ open, onClose, tc }: { open:boolean; onClose:(
   const [contrast, setContrast]     = useState(100);
   const [upscaleScale, setUpscaleScale] = useState(2);
   const [processing, setProcessing] = useState(false);
+  const [progress, setProgress]     = useState(0);
+  const [useAi, setUseAi]           = useState(true);
+  const [upscaleError, setUpscaleError] = useState('');
+  const worker = useRef<Worker | null>(null);
+  useEffect(() => () => worker.current?.terminate(), []);
   // Sort state
   const [srcFolder, setSrcFolder]     = useState('');
   const [outFolder, setOutFolder]     = useState('');
@@ -52,24 +59,60 @@ export function ImageToolsModal({ open, onClose, tc }: { open:boolean; onClose:(
     image.src = img;
   }
 
-  async function doUpscale() {
+  function upscaleFailed(message: string) {
+    worker.current?.terminate();
+    setUpscaleError('❌ ' + message);
+    setProcessing(false);
+  }
+
+  function doUpscale() {
     if (!img) return;
+    const scale = upscaleScale;
+    const name = `upscaled_x${scale}_${fileName.replace(/\.[^.]*$/, '')}.png`;
     setProcessing(true);
-    await new Promise(r => setTimeout(r, 50));
+    setProgress(0);
+    setUpscaleError('');
     const image = new window.Image();
+    image.onerror = () => upscaleFailed('This picture could not be read.');
     image.onload = () => {
+      const { width, height } = image;
+      // The model always works at ×4, so that is what has to fit.
+      if (tooLarge(width, height, useAi ? 4 : scale)) {
+        upscaleFailed(`${width * scale} × ${height * scale} is too large. Choose a smaller factor or picture.`);
+        return;
+      }
       const canvas = document.createElement('canvas');
-      canvas.width  = image.width  * upscaleScale;
-      canvas.height = image.height * upscaleScale;
+      canvas.width = width;
+      canvas.height = height;
       const ctx = canvas.getContext('2d')!;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = `upscaled_x${upscaleScale}_${fileName}`;
-      a.click();
-      setProcessing(false);
+      ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, width, height).data.buffer as ArrayBuffer;
+
+      // The work runs in a worker, so the window stays usable.
+      worker.current?.terminate();
+      const w = new Worker(new URL('../../lib/upscale.worker.ts', import.meta.url), { type: 'module' });
+      worker.current = w;
+      w.onerror = () => upscaleFailed('Upscaling failed.');
+      w.onmessage = (e: MessageEvent<UpscaleReply>) => {
+        const reply = e.data;
+        if ('progress' in reply) { setProgress(reply.progress); return; }
+        if ('error' in reply) { upscaleFailed(reply.error); return; }
+        w.terminate();
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(reply.pixels), canvas.width, canvas.height), 0, 0);
+        canvas.toBlob(blob => {
+          if (!blob) { upscaleFailed('The result could not be saved.'); return; }
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = name;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+          setProcessing(false);
+        }, 'image/png');
+      };
+      const job: UpscaleJob = { pixels, width, height, scale, ai: useAi };
+      w.postMessage(job, [pixels]);
     };
     image.src = img;
   }
@@ -162,13 +205,25 @@ export function ImageToolsModal({ open, onClose, tc }: { open:boolean; onClose:(
 
       {/* ── UPSCALE TAB ── */}
       {tab==='upscale' && <div className="flex flex-col gap-3">
-        <div className="text-[11px]" style={tc?{color:tc.textMuted}:{}}><span className={!tc?'text-black/50 dark:text-white/50':''}>Browser-side upscaling (Lanczos-quality).</span></div>
+        <div className="text-[11px]" style={tc?{color:tc.textMuted}:{}}><span className={!tc?'text-black/50 dark:text-white/50':''}>{useAi
+          ? 'AI (Real-ESRGAN) rebuilds detail on your computer. It can take several minutes, and invented detail may differ from the original.'
+          : 'Lanczos-3 resampling with light sharpening. Fast, but adds no detail.'}</span></div>
         <label className={cn('flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-dashed cursor-pointer no-drag',
           tc?'border-white/15 hover:border-white/30':'border-black/[0.10] dark:border-white/[0.12]')}>
           <Image size={14} style={tc?{color:tc.textMuted}:{}} className={!tc?'text-black/30':''}/>
           <span className="text-[11px]" style={tc?{color:tc.textMuted}:{}}><span className={!tc?'text-black/40 dark:text-white/40':''}>{fileName||'Click to upload image'}</span></span>
           <input type="file" accept="image/*" className="hidden" onChange={loadFile}/>
         </label>
+        <div className="flex gap-2 no-drag">
+          {[true,false].map(v=>(
+            <button key={String(v)} onClick={()=>setUseAi(v)} disabled={processing}
+              style={useAi===v?(tc?{background:tc.accent,color:'#000',border:'none'}:undefined):(tc?{background:'rgba(255,255,255,0.07)',borderColor:'rgba(255,255,255,0.10)',color:tc.textMuted}:undefined)}
+              className={cn('flex-1 py-1.5 rounded-xl text-[11px] font-semibold border transition-all',
+                !tc&&(useAi===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a] border-transparent':'bg-black/[0.04] dark:bg-white/[0.06] border-black/[0.08] dark:border-white/[0.08] text-black/50 dark:text-white/50'))}>
+              {v?'✨ AI':'⚡ Fast'}
+            </button>
+          ))}
+        </div>
         <div className="flex gap-2 no-drag">
           {[2,3,4].map(s=>(
             <button key={s} onClick={()=>setUpscaleScale(s)}
@@ -182,8 +237,9 @@ export function ImageToolsModal({ open, onClose, tc }: { open:boolean; onClose:(
         <button onClick={doUpscale} disabled={!img||processing}
           style={!(!img||processing)&&tc?{background:tc.accent,color:'#000'}:undefined}
           className={cn(btnPrimary,'w-full',!tc&&'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]',(!img||processing)&&'opacity-40 cursor-not-allowed')}>
-          {processing?'⏳ Processing...':`🔍 Upscale ×${upscaleScale} & Download`}
+          {processing?`⏳ Processing... ${Math.round(progress*100)}%`:`🔍 Upscale ×${upscaleScale} & Download`}
         </button>
+        {upscaleError && <div className="text-[11px]" style={tc?{color:tc.textMuted}:{}}>{upscaleError}</div>}
       </div>}
 
       {/* ── SORT TAB ── */}

@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "JARVIS"
-version = "4.7.1"
+version = "4.8.0"
 dependencies = [
  "base64 0.23.1",
  "rand 0.8.8",

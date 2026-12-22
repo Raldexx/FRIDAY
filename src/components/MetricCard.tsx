@@ -2,6 +2,8 @@ import { colorForPct, fitFontSize, cn } from '@/lib/utils';
 
 interface ArtistTC {
   cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; sparkline: string; accent: string;
+  /** The box shows the sharp picture (clear boxes), so nothing behind it is blurred. */
+  clear?: boolean;
 }
 interface MetricCardProps {
   label:     string;
@@ -29,7 +31,7 @@ export function MetricCard({ label, value, sub, color, history, onClick, childre
   const max    = Math.max(...recent, 1);
 
   const cardStyle: React.CSSProperties = tc
-    ? { background: tc.cardBg, borderColor: tc.cardBorder, backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)' }
+    ? { background: tc.cardBg, borderColor: tc.cardBorder, backdropFilter: tc.clear ? undefined : 'blur(12px)', WebkitBackdropFilter: tc.clear ? undefined : 'blur(12px)' }
     : {};
   // The card measures its own width, so the big number can shrink to fit (see fitFontSize).
   const rootStyle: React.CSSProperties = { ...cardStyle, containerType: 'inline-size' };

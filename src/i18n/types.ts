@@ -63,6 +63,7 @@ export interface I18n {
   crash: { title: string; hint: string; reload: string };
   artistThemeLabel: string;
   customTheme: { label: string; choose: string; use: string; remove: string; busy: string; errors: { notImage: string; tooLarge: string; failed: string } };
+  clearBoxesLabel: string;
   photoRotationLabel: string;
   dashboard: {
     edit: string;

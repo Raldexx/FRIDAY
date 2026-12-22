@@ -65,6 +65,7 @@ export const tr: I18n = {
   crash: { title: 'Bir şeyler ters gitti', hint: 'Pencere beklenmedik bir hatayla karşılaştı. Yeniden yüklemek çoğu zaman çözer; ayrıntılar günlük dosyasına yazıldı.', reload: 'Yeniden yükle' },
   artistThemeLabel: 'Sanatçı Teması',
   customTheme: { label: 'Kendi resmim', choose: 'Resim seç', use: 'Benim', remove: 'Kaldır', busy: 'Hazırlanıyor…', errors: { notImage: 'Bu dosya bir resim değil.', tooLarge: 'Resim çok büyük.', failed: 'Resim kaydedilemedi.' } },
+  clearBoxesLabel: 'Net Kutular',
   photoRotationLabel: 'Foto Rotasyonu',
   dashboard: {
     edit: 'Düzenle',
@@ -173,7 +174,17 @@ export const tr: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.7.1', date: 'Güncel — Hata düzeltmeleri',
+      ver: 'v4.8.0', date: 'Güncel — Oyun modu',
+      items: [
+        { type: 'add', text: '🎮 Oyun algılama, oyun listesi ve Oyun profili' },
+        { type: 'add', text: '📊 Oyun bitince rapor ve bildirim (son 10 oyun)' },
+        { type: 'imp', text: '📈 GPU kartı artık kullanım yüzdesini, video belleğini ve NVIDIA kartlarda sıcaklığı gösterir' },
+        { type: 'add', text: '🪟 Net kutular: arka plan bulanık, resim kutuların içinde net' },
+        { type: 'imp', text: '✨ Yapay zekâ ile resim büyütme, internet gerekmeden bilgisayarında çalışır' },
+      ],
+    },
+    {
+      ver: 'v4.7.1', date: 'Hata düzeltmeleri',
       items: [
         { type: 'fix', text: '🎵 Spotify paneli ile ana kart artık aynı: duraklatılmış bir şarkı ikisinde de Çalmıyor olarak görünür' },
         { type: 'fix', text: '⏱️ Zamanlayıcı: süre dolunca uyarı, kaybolabilen bir açılır pencere yerine pencerenin içinde gösterilir, zamanlayıcı metinleri de çevrildi' },

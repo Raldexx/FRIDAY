@@ -65,6 +65,7 @@ export const es: I18n = {
   crash: { title: 'Algo salió mal', hint: 'La ventana encontró un error inesperado. Recargar suele solucionarlo, y los detalles se guardaron en el archivo de registro.', reload: 'Recargar' },
   artistThemeLabel: 'Tema de artista',
   customTheme: { label: 'Mi imagen', choose: 'Elegir imagen', use: 'Mía', remove: 'Quitar', busy: 'Preparando…', errors: { notImage: 'Ese archivo no es una imagen.', tooLarge: 'La imagen es demasiado grande.', failed: 'No se pudo guardar la imagen.' } },
+  clearBoxesLabel: 'Cajas nítidas',
   photoRotationLabel: 'Rotación de foto',
   dashboard: {
     edit: 'Personalizar',
@@ -173,7 +174,17 @@ export const es: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.7.1', date: 'Actual — Correcciones',
+      ver: 'v4.8.0', date: 'Actual — Modo juego',
+      items: [
+        { type: 'add', text: '🎮 Detección de juegos, lista de juegos y perfil Juegos' },
+        { type: 'add', text: '📊 Informe y aviso al terminar un juego (últimos 10)' },
+        { type: 'imp', text: '📈 La tarjeta GPU muestra el uso, la memoria de vídeo y, en tarjetas NVIDIA, la temperatura' },
+        { type: 'add', text: '🪟 Cajas nítidas: fondo desenfocado e imagen nítida dentro de las cajas' },
+        { type: 'imp', text: '✨ Ampliación de imágenes con IA en tu equipo, sin internet' },
+      ],
+    },
+    {
+      ver: 'v4.7.1', date: 'Correcciones',
       items: [
         { type: 'fix', text: '🎵 El panel de Spotify y la tarjeta principal ahora coinciden: una canción en pausa aparece como Sin reproducir en ambos' },
         { type: 'fix', text: '⏱️ Temporizador: el aviso de fin de tiempo ahora se muestra dentro de la ventana, en lugar de una ventana emergente que podía perderse, y los textos están traducidos' },

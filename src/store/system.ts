@@ -90,6 +90,7 @@ export interface Settings {
   manualTheme:      'none' | 'madison' | 'icardi' | 'custom';
   customTheme:      CustomTheme | null; // the user's own picture theme
   photoRotation:    boolean;
+  clearBoxes:       boolean; // Picture themes: blurred background, sharp picture inside the boxes
   autoModeEnabled:  boolean;    // Enable automatic mode detection
   manualLock:       boolean;    // Lock to current mode (override auto-detection)
   alerts:           AlertSettings; // Smart Notifications
@@ -100,7 +101,7 @@ export interface Settings {
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [] };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false };
   try {
     const merged = { ...defaults, ...getStored<Partial<Settings>>('settings', {}) };
     const customTheme = normalizeCustomTheme(merged.customTheme);

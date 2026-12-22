@@ -9,6 +9,7 @@ import { ChartModal } from '@/components/ChartModal';
 import { ProcIcon } from '@/components/ProcIcon';
 import { SpotifyPanel } from '@/components/SpotifyPanel';
 import { ArtistBackground } from '@/components/ArtistBackground';
+import { boxBackground } from '@/lib/clearBoxes';
 import { CustomThemeControl } from '@/components/CustomThemeControl';
 import { useAutomation } from '@/hooks/useAutomation';
 import { useGame } from '@/hooks/useGame';
@@ -189,12 +190,19 @@ export default function App() {
   function openChart(key: ChartKey) { setChartKey(key); setModal('chart'); }
 
   const perfCfg = PERF_CONFIG[settings.perfMode];
-  const appStyle: React.CSSProperties = tc ? { background: tc.bg } : {};
+  const photo = tc ? (customTheme ? customPhoto : currentPhoto) : '';
+  const clearBoxes = settings.clearBoxes && photo !== '';
+  // The picture is written once, here; the clear boxes refer to it.
+  const appStyle = (tc ? { background: tc.bg, ...(clearBoxes ? { '--photo': `url("${photo}")` } : {}) } : {}) as React.CSSProperties;
+  // Only the dashboard boxes change; windows and menus keep the normal theme.
+  const boxTc = tc && clearBoxes
+    ? { ...tc, cardBg: boxBackground(customTheme ? 'custom' : artistTheme ?? 'custom', customTheme?.veil ?? 0.28), clear: true }
+    : tc;
   const bgClass = tc ? '' : 'bg-[#f5f5f7] dark:bg-[#111113]';
 
   // Card style helper
   const cardStyle = (extra?: React.CSSProperties): React.CSSProperties => tc
-    ? { background: tc.cardBg, borderColor: tc.cardBorder, backdropFilter:'blur(2px)', WebkitBackdropFilter:'blur(2px)', ...extra }
+    ? { background: boxTc!.cardBg, borderColor: tc.cardBorder, ...(clearBoxes ? {} : { backdropFilter:'blur(2px)', WebkitBackdropFilter:'blur(2px)' }), ...extra }
     : (extra || {});
   const txt  = (opacity?: string): React.CSSProperties => tc ? { color: opacity ? `rgba(${hexToRgb(tc.textPrimary)},${opacity})` : tc.textPrimary } : {};
   const muted = (): React.CSSProperties => tc ? { color: tc.textMuted, textShadow:'0 1px 6px rgba(0,0,0,0.85)' } : {};
@@ -215,19 +223,19 @@ export default function App() {
   // (The AI Translator card is hidden for now: components/TranslatorCard.tsx is kept for the planned DeepL rework.)
   const cardNodes: Record<CardId, ReactNode> = {
     cpu: (
-      <MetricCard label="CPU" value={`${Math.round(sys.cpu_percent)}%`} sub={`${fmtTemp(sys.cpu_temp)} · load`} color="#3b82f6" history={cpuHist} onClick={()=>openChart('cpu')} tc={tc} />
+      <MetricCard label="CPU" value={`${Math.round(sys.cpu_percent)}%`} sub={`${fmtTemp(sys.cpu_temp)} · load`} color="#3b82f6" history={cpuHist} onClick={()=>openChart('cpu')} tc={boxTc} />
     ),
     ram: (
-      <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} color="#8b5cf6" history={ramHist} onClick={()=>openChart('ram')} tc={tc} />
+      <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} color="#8b5cf6" history={ramHist} onClick={()=>openChart('ram')} tc={boxTc} />
     ),
     gpu: (
-      <MetricCard label="GPU" value={gpuValue} sub={sys.gpu_percent==null ? 'temperature' : sys.gpu_temp==null ? 'usage' : fmtTemp(sys.gpu_temp)} color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={tc} noData={sys.gpu_percent==null && sys.gpu_temp==null ? t.insights.noData : undefined} />
+      <MetricCard label="GPU" value={gpuValue} sub={sys.gpu_percent==null ? 'temperature' : sys.gpu_temp==null ? 'usage' : fmtTemp(sys.gpu_temp)} color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={boxTc} noData={sys.gpu_percent==null && sys.gpu_temp==null ? t.insights.noData : undefined} />
     ),
     net: (
-      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} color="#10b981" history={netHist} onClick={()=>openChart('net')} tc={tc} colorize={false} />
+      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} color="#10b981" history={netHist} onClick={()=>openChart('net')} tc={boxTc} colorize={false} />
     ),
     disk: (
-      <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} color="#6b7280" history={Array(60).fill(sys.disk_percent)} onClick={()=>openChart('disk')} tc={tc}>
+      <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} color="#6b7280" history={Array(60).fill(sys.disk_percent)} onClick={()=>openChart('disk')} tc={boxTc}>
         <div className="h-[3px] rounded-full overflow-hidden mt-1" style={{background:tc?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)'}}>
           <div className="h-full rounded-full transition-all duration-500" style={{width:`${sys.disk_percent}%`,background:tc?tc.sparkline:'#6b7280'}} />
         </div>
@@ -336,7 +344,7 @@ export default function App() {
         document.addEventListener('mouseup', onUp);
       }}
     >
-      {tc && <ArtistBackground theme={artistTheme ?? 'custom'} photo={customTheme ? customPhoto : currentPhoto} veil={customTheme?.veil} />}
+      {tc && <ArtistBackground theme={artistTheme ?? 'custom'} photo={photo} veil={customTheme?.veil} blurred={clearBoxes} />}
 
       {/* ── IDLE OVERLAY ────────────────────────────────────────────────── */}
       {isIdle && (
@@ -387,7 +395,7 @@ export default function App() {
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[20px] font-extrabold tracking-tight" style={tc?{color:tc.textPrimary}:{}}>
                 <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>F.R.I.D.A.Y.</span>
-                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.7.1</span></span>
+                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.8.0</span></span>
               </span>
               <AnimatePresence mode="wait">
                 <motion.div key={settings.perfMode}
@@ -566,6 +574,17 @@ export default function App() {
               {id:'customTheme', label: t.customTheme.label, ctrl:(
                 <CustomThemeControl customTheme={settings.customTheme} manualTheme={settings.manualTheme} tc={tc} text={t.customTheme} onChange={updateSettings} />
               )},
+              ...(tc ? [{id:'clearBoxes', label: t.clearBoxesLabel, ctrl:(
+                <div className="flex gap-1 no-drag">
+                  {[true,false].map(v=>(
+                    <button key={String(v)} onClick={()=>updateSettings({clearBoxes:v})}
+                      style={settings.clearBoxes===v?{background:tc.accent,color:'#000'}:{background:'rgba(255,255,255,0.07)',color:tc.textMuted}}
+                      className="px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all">
+                      {v?t.on:t.off}
+                    </button>
+                  ))}
+                </div>
+              )}] : []),
               {id:'games', label: t.games.title, ctrl:(
                 <button onClick={()=>setModal('games')}
                   style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}

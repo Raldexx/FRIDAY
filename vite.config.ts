@@ -10,6 +10,9 @@ export default defineConfig({
     alias: { '@': path.resolve(__dirname, './src') }
   },
   clearScreen: false,
+  // The AI upscaler's runtime loads its own .wasm file; pre-bundling would lose it in dev.
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
+  worker: { format: 'es' },
   server: {
     host: host || false,
     port: 5173,
