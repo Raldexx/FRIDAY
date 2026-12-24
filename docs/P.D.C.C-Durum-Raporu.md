@@ -1,27 +1,19 @@
 # P.D.C.C. (FRIDAY) — Durum Raporu
 
-> Tarih: 11 Aralık 2026 · Mevcut sürüm: 4.2.0 → hedef: 4.3 (Foundation) → 5.0 (P.D.C.C.)
+> Güncelleme: 24 Aralık 2026 · Mevcut sürüm: 4.8.0 → sıradaki sürüm: 4.9 → hedef: 5.0 (P.D.C.C.)
 
 Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada ne olduğunu tek yerde toplar.
 **+** işareti artı yönleri, **−** işareti eksik veya riskli yönleri gösterir.
 
 ---
 
-## 1. Kısa özet
+## 1. Güncel özet
 
-- 4.3 "Foundation" sürümü yedi adımdan oluşuyor. **Yedisi de teslim edildi, Windows'ta denendi ve CI yeşil.** 4.4 ile birlikte `4.4.0` olarak yayınlanacak.
-- 4.3'te yeni özellik yok. Amaç: kodu toparlamak, ölçümü Rust'a taşımak, veriyi güvenli saklamak, hata ve log düzenini kurmak, güvenliği sıkılaştırmak.
-- **Windows testi yapıldı** (12 Aralık 2026): derleme, testler, eski verinin taşınması, bildirimler ve performans ölçümü senin makinende geçti. Aşağıdaki adım notları ilk yazıldıkları zamanın durumunu anlatır, "Windows'ta denenmedi" diyen eksi maddelerin çoğu artık geçerli değil.
-
-| Adım | İçerik | Durum |
-|---|---|---|
-| 1 | Arayüz kodunu bölme | Teslim edildi (`step1.zip`) |
-| 2 | Rust kodunu bölme | Teslim edildi (`step2.zip`) |
-| 3 | JSON ile kalıcı depolama | Teslim edildi (`step3.zip`) |
-| 4 | Metrics Engine | Teslim edildi (`step4.zip`) |
-| 5 | Hata türü ve log dosyası | Teslim edildi (`step5.zip`) |
-| 6 | Güvenlik (CSP, izinler) | Teslim edildi (`step6.zip`) |
-| 7 | Test altyapısı, CI, MD ve changelog | Teslim edildi (`step7.zip`) |
+- **Mevcut sürüm 4.8.0.** GitHub'daki son commit 22 Aralık 2026 tarihli `Release: v4.8.0`.
+- 4.4–4.8 yol haritasındaki özellikler tamamlandı. 4.8; oyun algılama, oyun sırasında metrik geçmişi, son 10 oyun raporu, GPU ölçümü, net kutular ve AI görsel büyütmeyi içeriyor. FPS ve frametime 5.x'e bırakıldı.
+- Açık GitHub issue taramasında kayıtlı açık issue bulunmadı. Bu, uygulamanın hatasız olduğunun kanıtı değil; 4.9'un ilk işi 4.8 için hedefli stabilizasyon ve Windows doğrulaması olacak.
+- **4.9 planı:** stabilizasyon, performans ve bellek iyileştirmeleri, kritik hata düzeltmeleri, arayüz tutarlılığı, Tauri otomatik güncellemesi, ayar dışa/içe aktarma ve sürüm dokümantasyonu.
+- Aşağıdaki 4.3–4.5.1 notları tarihsel teslim kayıtlarıdır; o bölümlerdeki eski eksik listeleri güncel durum sayılmamalıdır.
 
 ---
 
@@ -140,8 +132,8 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **−** `App.tsx` ve `system.ts` hâlâ büyük.
 
 **Ürün eksikleri (MD'deki özelliklerin hiçbiri yazılmadı)**
-- **−** Hardware Insights, Smart Notifications, Custom Dashboard, Application Manager, Storage Analyzer, Automation Profiles, Gaming Mode: hepsi 4.4–4.8'de.
-- **−** Otomatik güncelleme (Tauri updater) ve ayar yedekleme yok (4.9'da).
+- **+** Hardware Insights, Smart Notifications, Custom Dashboard, Application Manager, Storage Analyzer, Automation Profiles ve Gaming Mode 4.4–4.8 aralığında tamamlandı.
+- **−** Tauri otomatik güncellemesi ve ayar dışa/içe aktarma henüz yok; 4.9 kapsamına alındı.
 - **−** FPS/frametime takibi 5.x'e ertelendi (Windows'ta zor).
 - **−** GPU ve CPU sıcaklığı donanıma ve izne bağlı, bazı bilgisayarlarda hiç okunamayacak.
 
@@ -178,7 +170,7 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 
 ---
 
-## 6. Windows'ta test listesi (4.3 sonunda)
+## 6. 4.9 stabilizasyonu için Windows kontrol listesi
 
 1. **Açılış ve veri taşıma:** eski sürümü kullanmış bir bilgisayarda yeni sürümü aç. Notlar ve ayarlar aynen gelmeli. `%APPDATA%\com.raldexx.friday` içinde `settings.json`, `notes.json` oluşmalı.
 2. **Not kalıcılığı:** not ekle, uygulamayı kapatıp aç, not durmalı.
