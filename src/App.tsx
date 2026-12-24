@@ -26,6 +26,7 @@ import { TourModal } from '@/components/modals/TourModal';
 import { TimerModal } from '@/components/modals/TimerModal';
 import { NotesModal } from '@/components/modals/NotesModal';
 import { InsightsModal } from '@/components/modals/InsightsModal';
+import { SettingsBackup } from '@/components/SettingsBackup';
 
 const AppsModal    = lazy(() => import('@/components/modals/AppsModal').then(m => ({ default: m.AppsModal })));
 const StorageModal = lazy(() => import('@/components/modals/StorageModal').then(m => ({ default: m.StorageModal })));
@@ -621,6 +622,7 @@ export default function App() {
                 🗺 {settings.language==='tr'?'Özellik turunu tekrar göster':settings.language==='es'?'Repetir tour de funciones':'Show feature tour again'}
               </button>
             </div>
+            <SettingsBackup settings={settings} text={t.settingsBackup} tc={tc} onRestore={updateSettings} />
           </div>
           <button onClick={()=>setModal(null)} style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
             className={cn('mt-4 w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40 hover:bg-black/[0.07]')}>

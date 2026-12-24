@@ -3,6 +3,7 @@ import type { I18n } from './types';
 export const en: I18n = {
   systemMonitor: 'SYSTEM MONITOR',
   settings: 'Settings',
+  settingsBackup: { title: 'Settings backup', export: 'Export', import: 'Restore', hint: 'Includes preferences and your custom background image. Spotify credentials are not included.', saved: 'Backup downloaded.', restored: 'Settings restored.', invalid: 'This backup file is invalid or unsupported.', failed: 'Could not read or save the custom background image.' },
   changelog: 'Changelog',
   notes: 'NOTES',
   notesAdd: 'Tap to add a note',

@@ -3,6 +3,7 @@ import type { I18n } from './types';
 export const es: I18n = {
   systemMonitor: 'MONITOR DE SISTEMA',
   settings: 'Ajustes',
+  settingsBackup: { title: 'Copia de ajustes', export: 'Exportar', import: 'Restaurar', hint: 'Incluye preferencias y la imagen de fondo personalizada. No incluye credenciales de Spotify.', saved: 'Copia descargada.', restored: 'Ajustes restaurados.', invalid: 'El archivo no es válido o no es compatible.', failed: 'No se pudo leer o guardar la imagen de fondo personalizada.' },
   changelog: 'Cambios',
   notes: 'NOTAS',
   notesAdd: 'Toca para añadir una nota',

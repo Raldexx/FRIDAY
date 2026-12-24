@@ -3,6 +3,7 @@ import type { I18n } from './types';
 export const tr: I18n = {
   systemMonitor: 'SİSTEM MONİTÖRÜ',
   settings: 'Ayarlar',
+  settingsBackup: { title: 'Ayar yedeği', export: 'Dışa aktar', import: 'Yedeği yükle', hint: 'Tercihleri ve özel arka plan resmini içerir. Spotify giriş bilgileri dahil edilmez.', saved: 'Yedek indirildi.', restored: 'Ayarlar yedekten yüklendi.', invalid: 'Yedek dosyası geçersiz veya desteklenmiyor.', failed: 'Özel arka plan resmi okunamadı veya kaydedilemedi.' },
   changelog: 'Değişiklikler',
   notes: 'NOTLAR',
   notesAdd: 'Not eklemek için tıkla',
