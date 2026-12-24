@@ -103,10 +103,35 @@ export interface Settings {
 export function loadSettings(): Settings {
   const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false };
   try {
-    const merged = { ...defaults, ...getStored<Partial<Settings>>('settings', {}) };
-    const customTheme = normalizeCustomTheme(merged.customTheme);
-    return { ...merged, customTheme, manualTheme: merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme, alerts: normalizeAlerts(merged.alerts), dashboard: normalizeDashboard(merged.dashboard), recentApps: normalizeRecents(merged.recentApps), games: normalizeGames(merged.games), gameReports: normalizeReports(merged.gameReports) };
+    return normalizeSettings(getStored<Partial<Settings>>('settings', {}));
   } catch { return defaults; }
+}
+
+/** Applies defaults and validates settings before they enter live app state. */
+export function normalizeSettings(raw: unknown): Settings {
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false };
+  const merged = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...defaults, ...raw } as Settings : defaults;
+  const customTheme = normalizeCustomTheme(merged.customTheme);
+  return {
+    ...merged,
+    darkTheme: typeof merged.darkTheme === 'boolean' ? merged.darkTheme : defaults.darkTheme,
+    alwaysOnTop: typeof merged.alwaysOnTop === 'boolean' ? merged.alwaysOnTop : defaults.alwaysOnTop,
+    startWithWindows: typeof merged.startWithWindows === 'boolean' ? merged.startWithWindows : defaults.startWithWindows,
+    tourSeen: typeof merged.tourSeen === 'boolean' ? merged.tourSeen : defaults.tourSeen,
+    photoRotation: typeof merged.photoRotation === 'boolean' ? merged.photoRotation : defaults.photoRotation,
+    autoModeEnabled: typeof merged.autoModeEnabled === 'boolean' ? merged.autoModeEnabled : defaults.autoModeEnabled,
+    manualLock: typeof merged.manualLock === 'boolean' ? merged.manualLock : defaults.manualLock,
+    clearBoxes: typeof merged.clearBoxes === 'boolean' ? merged.clearBoxes : defaults.clearBoxes,
+    perfMode: (['eco', 'normal', 'turbo'] as const).includes(merged.perfMode) ? merged.perfMode : defaults.perfMode,
+    language: (['en', 'tr', 'es'] as const).includes(merged.language) ? merged.language : defaults.language,
+    manualTheme: (['none', 'madison', 'icardi', 'custom'] as const).includes(merged.manualTheme) ? (merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme) : defaults.manualTheme,
+    customTheme,
+    alerts: normalizeAlerts(merged.alerts),
+    dashboard: normalizeDashboard(merged.dashboard),
+    recentApps: normalizeRecents(merged.recentApps),
+    games: normalizeGames(merged.games),
+    gameReports: normalizeReports(merged.gameReports),
+  };
 }
 
 export function saveSettings(s: Partial<Settings>) {

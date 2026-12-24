@@ -471,9 +471,10 @@ mod tests {
             ] {
                 let mut s = tokio::net::TcpStream::connect(addr).await.unwrap();
                 s.write_all(req.as_bytes()).await.unwrap();
-                let mut out = String::new();
-                s.read_to_string(&mut out).await.unwrap();
-                assert!(out.starts_with("HTTP/1.1 "));
+                let mut out = [0u8; 256];
+                let n = s.read(&mut out).await.unwrap();
+                let response = String::from_utf8_lossy(&out[..n]);
+                assert!(response.starts_with("HTTP/1.1 "));
             }
         });
         let got = wait_for_callback(&listener).await.unwrap();
