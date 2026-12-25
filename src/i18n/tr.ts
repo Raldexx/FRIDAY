@@ -3,6 +3,7 @@ import type { I18n } from './types';
 export const tr: I18n = {
   systemMonitor: 'SİSTEM MONİTÖRÜ',
   settings: 'Ayarlar',
+  updater: { setting: 'Güncellemeleri denetle', available: (v: string) => `${v} sürümü hazır`, install: 'Kur', installing: 'Kuruluyor…', later: 'Sonra', failed: 'Güncelleme kurulamadı' },
   settingsBackup: { title: 'Ayar yedeği', export: 'Dışa aktar', import: 'Yedeği yükle', hint: 'Tercihleri ve özel arka plan resmini içerir. Spotify giriş bilgileri dahil edilmez.', saved: 'Yedek indirildi.', restored: 'Ayarlar yedekten yüklendi.', invalid: 'Yedek dosyası geçersiz veya desteklenmiyor.', failed: 'Özel arka plan resmi okunamadı veya kaydedilemedi.' },
   changelog: 'Değişiklikler',
   notes: 'NOTLAR',
@@ -175,7 +176,14 @@ export const tr: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.8.0', date: 'Güncel — Oyun modu',
+      ver: 'v4.9.0', date: 'Güncel — Güncelleme ve yedek',
+      items: [
+        { type: 'add', text: '🔄 Açılışta yeni sürüm denetlenir, yalnızca onaylarsan kurulur (kapatılabilir)' },
+        { type: 'add', text: '💾 Ayarlar dosyaya aktarılıp geri yüklenebilir' },
+      ],
+    },
+    {
+      ver: 'v4.8.0', date: 'Oyun modu',
       items: [
         { type: 'add', text: '🎮 Oyun algılama, oyun listesi ve Oyun profili' },
         { type: 'add', text: '📊 Oyun bitince rapor ve bildirim (son 10 oyun)' },

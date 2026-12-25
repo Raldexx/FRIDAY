@@ -3,6 +3,7 @@ import type { I18n } from './types';
 export const es: I18n = {
   systemMonitor: 'MONITOR DE SISTEMA',
   settings: 'Ajustes',
+  updater: { setting: 'Buscar actualizaciones', available: (v: string) => `La versión ${v} está disponible`, install: 'Instalar', installing: 'Instalando…', later: 'Más tarde', failed: 'No se pudo instalar la actualización' },
   settingsBackup: { title: 'Copia de ajustes', export: 'Exportar', import: 'Restaurar', hint: 'Incluye preferencias y la imagen de fondo personalizada. No incluye credenciales de Spotify.', saved: 'Copia descargada.', restored: 'Ajustes restaurados.', invalid: 'El archivo no es válido o no es compatible.', failed: 'No se pudo leer o guardar la imagen de fondo personalizada.' },
   changelog: 'Cambios',
   notes: 'NOTAS',
@@ -175,7 +176,14 @@ export const es: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.8.0', date: 'Actual — Modo juego',
+      ver: 'v4.9.0', date: 'Actual — Actualizaciones y copia',
+      items: [
+        { type: 'add', text: '🔄 Busca una versión nueva al iniciar y solo la instala si tú lo confirmas (se puede desactivar)' },
+        { type: 'add', text: '💾 Los ajustes se pueden exportar a un archivo y restaurar' },
+      ],
+    },
+    {
+      ver: 'v4.8.0', date: 'Modo juego',
       items: [
         { type: 'add', text: '🎮 Detección de juegos, lista de juegos y perfil Juegos' },
         { type: 'add', text: '📊 Informe y aviso al terminar un juego (últimos 10)' },

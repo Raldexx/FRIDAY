@@ -1,6 +1,7 @@
 export interface I18n {
   systemMonitor: string;
   settings: string;
+  updater: { setting: string; available: (version: string) => string; install: string; installing: string; later: string; failed: string };
   settingsBackup: { title: string; export: string; import: string; hint: string; saved: string; restored: string; invalid: string; failed: string };
   changelog: string;
   notes: string;

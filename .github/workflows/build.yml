@@ -52,6 +52,8 @@ jobs:
         uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           args: --target ${{ matrix.target }}
           tagName: v__VERSION__
@@ -66,5 +68,6 @@ jobs:
             - Windows only (64-bit).
             - The installer is not code-signed, so Windows SmartScreen may warn on first launch.
             - Release notes for each version are in the in-app Changelog.
+          updaterJsonPreferNsis: true
           releaseDraft: false
           prerelease: false

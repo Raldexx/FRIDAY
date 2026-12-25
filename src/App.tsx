@@ -27,6 +27,7 @@ import { TimerModal } from '@/components/modals/TimerModal';
 import { NotesModal } from '@/components/modals/NotesModal';
 import { InsightsModal } from '@/components/modals/InsightsModal';
 import { SettingsBackup } from '@/components/SettingsBackup';
+import { UpdateNotice } from '@/components/UpdateNotice';
 
 const AppsModal    = lazy(() => import('@/components/modals/AppsModal').then(m => ({ default: m.AppsModal })));
 const StorageModal = lazy(() => import('@/components/modals/StorageModal').then(m => ({ default: m.StorageModal })));
@@ -396,7 +397,7 @@ export default function App() {
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[20px] font-extrabold tracking-tight" style={tc?{color:tc.textPrimary}:{}}>
                 <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>F.R.I.D.A.Y.</span>
-                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.8.0</span></span>
+                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.9.0</span></span>
               </span>
               <AnimatePresence mode="wait">
                 <motion.div key={settings.perfMode}
@@ -434,6 +435,8 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        <UpdateNotice enabled={settings.checkUpdates} text={t.updater} tc={tc} />
 
         {isDemo && <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2 text-[10px] font-bold text-amber-700 dark:text-amber-400 text-center">{t.demoMode}</div>}
 
@@ -592,6 +595,18 @@ export default function App() {
                   className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold no-drag', !tc&&'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40')}>
                   {game.running ? t.games.playing(game.name) : t.games.open}
                 </button>
+              )},
+              {id:'checkUpdates', label: t.updater.setting, ctrl:(
+                <div className="flex gap-1 no-drag">
+                  {[true,false].map(v=>(
+                    <button key={String(v)} onClick={()=>updateSettings({checkUpdates:v})}
+                      style={settings.checkUpdates===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
+                      className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
+                        !tc&&(settings.checkUpdates===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                      {v?t.on:t.off}
+                    </button>
+                  ))}
+                </div>
               )},
               {id:'photoRotation', label: t.photoRotationLabel, ctrl:(
                 <div className="flex items-center gap-2 no-drag">

@@ -20,6 +20,7 @@ mod startup_reg;
 mod storage;
 mod system_info;
 mod tray_profiles;
+mod update;
 mod weather;
 
 use tauri::{
@@ -31,6 +32,7 @@ use tauri::{
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         // Minimizing and restoring change the size, so this is where a minimize is noticed.
         .on_window_event(|window, event| {
             if window.label() == "main" {
@@ -96,6 +98,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             applog::log_from_ui,
+            update::update_check,
+            update::update_install,
             engine::metrics_set_mode,
             engine::metrics_set_visible,
             engine::metrics_history,

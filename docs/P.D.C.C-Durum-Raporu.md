@@ -1,6 +1,6 @@
 # P.D.C.C. (FRIDAY) — Durum Raporu
 
-> Güncelleme: 24 Aralık 2026 · Mevcut sürüm: 4.8.0 → sıradaki sürüm: 4.9 → hedef: 5.0 (P.D.C.C.)
+> Güncelleme: 24 Aralık 2026 · Mevcut yayın: 4.8.0 · Geliştirme dalı: 4.9 → hedef: 5.0 (P.D.C.C.)
 
 Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada ne olduğunu tek yerde toplar.
 **+** işareti artı yönleri, **−** işareti eksik veya riskli yönleri gösterir.
@@ -9,10 +9,11 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 
 ## 1. Güncel özet
 
-- **Mevcut sürüm 4.8.0.** GitHub'daki son commit 22 Aralık 2026 tarihli `Release: v4.8.0`.
+- **Yayımlanmış sürüm 4.8.0.** 4.9 geliştirmesi `codex/4.9-settings-backup` dalında sürüyor.
 - 4.4–4.8 yol haritasındaki özellikler tamamlandı. 4.8; oyun algılama, oyun sırasında metrik geçmişi, son 10 oyun raporu, GPU ölçümü, net kutular ve AI görsel büyütmeyi içeriyor. FPS ve frametime 5.x'e bırakıldı.
 - Açık GitHub issue taramasında kayıtlı açık issue bulunmadı. Bu, uygulamanın hatasız olduğunun kanıtı değil; 4.9'un ilk işi 4.8 için hedefli stabilizasyon ve Windows doğrulaması olacak.
-- **4.9 planı:** stabilizasyon, performans ve bellek iyileştirmeleri, kritik hata düzeltmeleri, arayüz tutarlılığı, Tauri otomatik güncellemesi, ayar dışa/içe aktarma ve sürüm dokümantasyonu.
+- **4.9 ilerlemesi:** Ayarları JSON olarak dışa aktarma ve geri yükleme eklendi; özel arka plan resmi yedeğe katılıyor, Spotify kimlik bilgileri katılmıyor. Frontend testleri 210/210, Rust testleri 116/116 geçti; Windows release `.exe` ve NSIS kurulum paketi üretildi. MSI paketleme Windows Installer servis erişimi nedeniyle tamamlanamadı.
+- **4.9’da kalanlar:** stabilizasyon ve uygulama içi elle doğrulama, Tauri otomatik güncellemesi, 4.8 → 4.9 ve temiz kurulum kontrolleri, sürüm dokümantasyonu.
 - Aşağıdaki 4.3–4.5.1 notları tarihsel teslim kayıtlarıdır; o bölümlerdeki eski eksik listeleri güncel durum sayılmamalıdır.
 
 ---
@@ -131,9 +132,10 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 - **−** Paket 585 KB, kod bölme (code splitting) yok, Vite uyarı veriyor.
 - **−** `App.tsx` ve `system.ts` hâlâ büyük.
 
-**Ürün eksikleri (MD'deki özelliklerin hiçbiri yazılmadı)**
+**Kalan ürün işleri (4.9 / 5.x)**
 - **+** Hardware Insights, Smart Notifications, Custom Dashboard, Application Manager, Storage Analyzer, Automation Profiles ve Gaming Mode 4.4–4.8 aralığında tamamlandı.
-- **−** Tauri otomatik güncellemesi ve ayar dışa/içe aktarma henüz yok; 4.9 kapsamına alındı.
+- **+** Ayarları dışa/içe aktarma 4.9 kapsamında eklendi ve test/build kontrollerinden geçti.
+- **−** Tauri otomatik güncellemesi henüz kurulup denenmedi; 4.9 kapsamında.
 - **−** FPS/frametime takibi 5.x'e ertelendi (Windows'ta zor).
 - **−** GPU ve CPU sıcaklığı donanıma ve izne bağlı, bazı bilgisayarlarda hiç okunamayacak.
 
@@ -183,6 +185,8 @@ Bu dosya projenin nerede olduğunu, neyin iyi neyin eksik olduğunu ve sırada n
 9. **Ölçüm:** Görev Yöneticisi'nde boştayken ve gizliyken CPU ve bellek kullanımını not et (MD'deki hedeflerle karşılaştırmak için).
 10. **CI:** değişiklikleri GitHub'a gönderince Actions sekmesinde üç işi kontrol et: Frontend build, Rust backend check, Rust Windows check. Windows işi kırmızı olursa log'u bana ilet.
 11. **Testler:** `npm test` yerelde yeşil çıkmalı.
+12. **Ayar yedeği:** Ayarları dışa aktar, özel tema resmi varsa başka dosya adıyla geri yükle; profiller ve diğer tercihler korunmalı. Geçersiz JSON yedeği yüklenmemeli.
+13. **Otomatik güncelleme:** Tauri updater eklendikten sonra imzalı 4.8 → 4.9 güncellemesini ve temiz kurulumu doğrula.
 
 ---
 

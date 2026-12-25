@@ -97,11 +97,12 @@ export interface Settings {
   dashboard:        DashboardSettings; // Card layout and profiles
   games:            GameSettings; // Game detection: on/off and the user's changes to the list
   gameReports:      GameReport[]; // The last finished game sessions, newest first
+  checkUpdates:     boolean;    // look for a newer version once at start-up
   recentApps:       string[];   // Application Manager: shortcut paths of the apps started from FRIDAY
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false, checkUpdates: true };
   try {
     return normalizeSettings(getStored<Partial<Settings>>('settings', {}));
   } catch { return defaults; }
@@ -109,7 +110,7 @@ export function loadSettings(): Settings {
 
 /** Applies defaults and validates settings before they enter live app state. */
 export function normalizeSettings(raw: unknown): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false, checkUpdates: true };
   const merged = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...defaults, ...raw } as Settings : defaults;
   const customTheme = normalizeCustomTheme(merged.customTheme);
   return {
@@ -122,6 +123,7 @@ export function normalizeSettings(raw: unknown): Settings {
     autoModeEnabled: typeof merged.autoModeEnabled === 'boolean' ? merged.autoModeEnabled : defaults.autoModeEnabled,
     manualLock: typeof merged.manualLock === 'boolean' ? merged.manualLock : defaults.manualLock,
     clearBoxes: typeof merged.clearBoxes === 'boolean' ? merged.clearBoxes : defaults.clearBoxes,
+    checkUpdates: typeof merged.checkUpdates === 'boolean' ? merged.checkUpdates : defaults.checkUpdates,
     perfMode: (['eco', 'normal', 'turbo'] as const).includes(merged.perfMode) ? merged.perfMode : defaults.perfMode,
     language: (['en', 'tr', 'es'] as const).includes(merged.language) ? merged.language : defaults.language,
     manualTheme: (['none', 'madison', 'icardi', 'custom'] as const).includes(merged.manualTheme) ? (merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme) : defaults.manualTheme,

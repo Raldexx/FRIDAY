@@ -1,6 +1,6 @@
 [package]
 name = "JARVIS"
-version = "4.8.0"
+version = "4.9.0"
 description = "JARVIS System Monitor"
 authors = ["Raldexx"]
 edition = "2021"
@@ -19,6 +19,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri             = { version = "2", features = ["tray-icon"] }
 tauri-plugin-notification = "2"
+tauri-plugin-updater = "2"
 serde             = { version = "1", features = ["derive"] }
 serde_json        = "1"
 sysinfo           = "0.33"

@@ -3,6 +3,7 @@ import type { I18n } from './types';
 export const en: I18n = {
   systemMonitor: 'SYSTEM MONITOR',
   settings: 'Settings',
+  updater: { setting: 'Check for updates', available: (v: string) => `Version ${v} is available`, install: 'Install', installing: 'Installing…', later: 'Later', failed: 'The update could not be installed' },
   settingsBackup: { title: 'Settings backup', export: 'Export', import: 'Restore', hint: 'Includes preferences and your custom background image. Spotify credentials are not included.', saved: 'Backup downloaded.', restored: 'Settings restored.', invalid: 'This backup file is invalid or unsupported.', failed: 'Could not read or save the custom background image.' },
   changelog: 'Changelog',
   notes: 'NOTES',
@@ -175,7 +176,14 @@ export const en: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.8.0', date: 'Current — Gaming mode',
+      ver: 'v4.9.0', date: 'Current — Updates and backup',
+      items: [
+        { type: 'add', text: '🔄 Checks for a new version at start-up and installs it only when you say so (can be turned off)' },
+        { type: 'add', text: '💾 Settings can be exported to a file and restored' },
+      ],
+    },
+    {
+      ver: 'v4.8.0', date: 'Gaming mode',
       items: [
         { type: 'add', text: '🎮 Game detection, a game list and a Gaming profile' },
         { type: 'add', text: '📊 A report and notification when a game ends (last 10 games)' },

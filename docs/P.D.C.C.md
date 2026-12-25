@@ -5,7 +5,7 @@ codename: FRIDAY
 type: Desktop Application  
 status: In Development  
 current_version: 4.8.0  
-next_version: 4.6.1 (hata düzeltme turu, 4.7'den sonraya bırakıldı)  
+next_version: 4.9.0 (geliştirme sürümü)  
 target_version: 5.0  
 platform: Windows (only)  
 stack:
@@ -317,7 +317,10 @@ Aynı ölçüm verisini kullandıkları için birlikte yapılır.
 - Ayarları dışa / içe aktarma
     
 - Sürüm dokümantasyonu
-    
+
+**İlerleme (24 Aralık 2026):** Ayarları JSON olarak dışa aktarma ve geri yükleme eklendi; özel arka plan resmi de yedeğe dahil, Spotify kimlik bilgileri hariç. Frontend testleri 210/210, Rust testleri 116/116 geçti. Windows release uygulaması ve NSIS kurulum paketi üretildi. MSI paketleme, makinede Windows Installer servisine erişilemediği için tamamlanamadı.
+
+**Kalan işler:** Tauri otomatik güncellemesinin kurulup denenmesi, 4.8 → 4.9 güncelleme ve temiz kurulum kontrolleri, uygulama içinde yedek alıp geri yüklemenin elle doğrulanması, son sürüm dokümantasyonu.
 
 ---
 
@@ -481,7 +484,7 @@ Uygulama kimliği (`com.raldexx.friday`) Windows'ta kullanıcı veri klasörün�
 |4.6.1|FRIDAY|Hata düzeltme turu (4.6'dan sonra)|
 |4.7|FRIDAY|Automation Profiles + Özel Tema (resim arka plan, koşullar)|
 |4.8|FRIDAY|Gaming Mode (FPS hariç)|
-|4.9|FRIDAY|Son hazırlık, stabilizasyon, otomatik güncelleme|
+|4.9|FRIDAY|Stabilizasyon, ayar yedeği (dışa/içe aktarma), otomatik güncelleme|
 |5.0|P.D.C.C.|Rebranding ve büyük dönüşüm|
 |5.1|P.D.C.C.|Donanım detayı (GPU kullanımı, sıcaklıklar, RAM MHz, Sıcaklık profili)|
 |5.2+|P.D.C.C.|Yeni özellikler ve genişletilebilirlik|
