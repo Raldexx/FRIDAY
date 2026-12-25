@@ -176,7 +176,13 @@ export const tr: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.9.0', date: 'Güncel — Güncelleme ve yedek',
+      ver: 'v4.9.1', date: 'Güncel — Güncelleme denemesi',
+      items: [
+        { type: 'fix', text: 'Otomatik güncellemeyi doğrulamak için deneme sürümü; işlevsel değişiklik yok' },
+      ],
+    },
+    {
+      ver: 'v4.9.0', date: 'Güncelleme ve yedek',
       items: [
         { type: 'add', text: '🔄 Açılışta yeni sürüm denetlenir, yalnızca onaylarsan kurulur (kapatılabilir)' },
         { type: 'add', text: '💾 Ayarlar dosyaya aktarılıp geri yüklenebilir' },
