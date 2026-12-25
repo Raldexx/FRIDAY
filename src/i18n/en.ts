@@ -176,7 +176,13 @@ export const en: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.9.0', date: 'Current — Updates and backup',
+      ver: 'v4.9.1', date: 'Current — Update test',
+      items: [
+        { type: 'fix', text: 'Test release to verify automatic updating; no functional changes' },
+      ],
+    },
+    {
+      ver: 'v4.9.0', date: 'Updates and backup',
       items: [
         { type: 'add', text: '🔄 Checks for a new version at start-up and installs it only when you say so (can be turned off)' },
         { type: 'add', text: '💾 Settings can be exported to a file and restored' },

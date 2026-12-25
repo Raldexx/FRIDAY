@@ -176,7 +176,13 @@ export const es: I18n = {
   },
   changelogEntries: [
     {
-      ver: 'v4.9.0', date: 'Actual — Actualizaciones y copia',
+      ver: 'v4.9.1', date: 'Actual — Prueba de actualización',
+      items: [
+        { type: 'fix', text: 'Versión de prueba para verificar la actualización automática; sin cambios funcionales' },
+      ],
+    },
+    {
+      ver: 'v4.9.0', date: 'Actualizaciones y copia',
       items: [
         { type: 'add', text: '🔄 Busca una versión nueva al iniciar y solo la instala si tú lo confirmas (se puede desactivar)' },
         { type: 'add', text: '💾 Los ajustes se pueden exportar a un archivo y restaurar' },
