@@ -42,6 +42,7 @@ F.R.I.D.A.Y. collects **no personal data** and makes **no telemetry calls**.
 | Network speed | Local display only |
 | Spotify track info | Read from Windows window title, displayed locally, never transmitted |
 | Spotify Web API (optional) | Only after you connect your own Spotify account (PKCE login). Requests go to Spotify's servers to read the current track and playback state. |
+| Updates | At start-up the app asks GitHub whether a newer release exists (your IP is visible to GitHub). Nothing is installed without your confirmation, and only signed downloads are accepted. Can be turned off in Settings. |
 | Weather | Fetched from [wttr.in](https://wttr.in) — your IP is sent to wttr.in as part of the HTTP request. No other data is sent. |
 | App config / notes | Stored as JSON files in the app data folder (`settings.json`, `notes.json`, `secrets.json`; the optional Spotify login is in `spotify_auth.json`) — local only |
 | Error log | `logs/friday.log` in the app data folder, capped at about 1.5 MB, local only. Contains error messages, never notes, settings or keys |
