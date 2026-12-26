@@ -25,7 +25,7 @@ export function CustomThemeControl({ customTheme, manualTheme, tc, text, offLabe
   const look = (active: boolean) => ({
     style: active && tc ? { background: tc.accent, color: '#000' } : tc ? { background: 'rgba(255,255,255,0.07)', color: tc.textMuted } : undefined,
     className: cn('px-2 py-1.5 rounded-lg text-[10px] font-semibold transition-all',
-      !tc && (active ? 'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40')),
+      !tc && (active ? 'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40')),
   });
 
   async function pick(file: File) {

@@ -53,7 +53,7 @@ export function TimerModal({ open, onClose, t, tc }: { open:boolean; onClose:()=
             <button key={m} onClick={()=>{setTimerMode(m);resetTimer();}}
               style={timerMode===m&&tc?{background:tc.accent,color:'#000'}:tc?{background:tc.cardBg,borderColor:tc.cardBorder,color:tc.textMuted}:undefined}
               className={cn('flex-1 py-2 rounded-xl text-[12px] font-semibold transition-all border',
-                !tc&&(timerMode===m?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a] border-transparent':'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40 border-transparent'))}>
+                !tc&&(timerMode===m?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a] border-transparent':'bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/40 border-transparent'))}>
               {m==='up'?`▲ ${t.timerUi.up}`:`▼ ${t.timerUi.down}`}
             </button>
           ))}
@@ -70,7 +70,7 @@ export function TimerModal({ open, onClose, t, tc }: { open:boolean; onClose:()=
         {/* Countdown input */}
         {timerMode==='down'&&!timerRunning&&(
           <div className="flex items-center gap-2 no-drag">
-            <span className="text-[11px] w-20" style={tc?{color:tc.textMuted}:{}}><span className={!tc?'text-black/40 dark:text-white/40':''}>{t.timerUi.seconds}</span></span>
+            <span className="text-[11px] w-20" style={tc?{color:tc.textMuted}:{}}><span className={!tc?'text-black/65 dark:text-white/40':''}>{t.timerUi.seconds}</span></span>
             <input type="number" min={1} max={86400} value={timerInput}
               onChange={e=>setTimerInput(Math.max(1,+e.target.value))}
               className={inputCls} />
@@ -91,21 +91,21 @@ export function TimerModal({ open, onClose, t, tc }: { open:boolean; onClose:()=
         <div className="flex gap-2 no-drag">
           {!timerRunning
             ?<button onClick={startTimer} style={tc?{background:tc.accent,color:'#000'}:undefined}
-               className={cn('flex-1 py-3 rounded-xl text-[13px] font-bold',!tc&&'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]')}>
+               className={cn('flex-1 py-3 rounded-xl text-[13px] font-bold',!tc&&'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]')}>
                ▶ {t.timerUi.start}</button>
             :<button onClick={stopTimer}
                className="flex-1 py-3 rounded-xl bg-amber-500 text-white text-[13px] font-bold">
                ⏸ {t.timerUi.pause}</button>}
           <button onClick={resetTimer}
             style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
-            className={cn('flex-1 py-3 rounded-xl text-[13px] font-semibold',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40')}>
+            className={cn('flex-1 py-3 rounded-xl text-[13px] font-semibold',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/40')}>
             ↺ {t.timerUi.reset}</button>
         </div>
 
         <button onClick={()=>{stopTimer();setFinished(false);onClose();}}
           style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
           className={cn('w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',
-            !tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40 hover:bg-black/[0.07]')}>
+            !tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/40 hover:bg-black/[0.07]')}>
           {t.close}
         </button>
       </div>

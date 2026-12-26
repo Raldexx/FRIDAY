@@ -61,7 +61,7 @@ export function ProcIcon({ exe, name, shortcut = false, lazy = false }: ProcIcon
   if (src) return <img src={src} alt="" width={16} height={16} className="w-4 h-4 flex-shrink-0 object-contain" draggable={false} />;
   // No icon (yet): small letter tile so the rows stay aligned
   return (
-    <div ref={tile} className="w-4 h-4 flex-shrink-0 rounded-sm bg-black/[0.06] dark:bg-white/[0.1] flex items-center justify-center text-[8px] font-bold text-black/40 dark:text-white/40">
+    <div ref={tile} className="w-4 h-4 flex-shrink-0 rounded-sm bg-black/[0.06] dark:bg-white/[0.1] flex items-center justify-center text-[8px] font-bold text-black/65 dark:text-white/40">
       {name.charAt(0).toUpperCase()}
     </div>
   );

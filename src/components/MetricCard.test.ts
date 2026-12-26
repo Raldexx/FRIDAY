@@ -3,8 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { MetricCard } from '@/components/MetricCard';
 
-const RED = '#ef4444';
-const base = { label: 'X', color: '#10b981', history: [1, 2, 3, 4, 5] };
+// Cards rendered without a theme are in light mode, which uses the darker shades.
+const RED = '#dc2626';
+const base = { label: 'X', history: [1, 2, 3, 4, 5] };
 
 function card(props: Record<string, unknown>) {
   return renderToStaticMarkup(createElement(MetricCard, { ...base, ...props } as never));
@@ -20,8 +21,8 @@ describe('MetricCard colour', () => {
     expect(card({ value: '90 KB/s', colorize: false })).not.toContain(RED);
   });
 
-  it('keeps the card colour for a speed that colorize turned off', () => {
-    expect(card({ value: '120 KB/s', colorize: false })).toContain('#10b981');
+  it('draws a speed in the accent colour when colorize is off', () => {
+    expect(card({ value: '120 KB/s', colorize: false })).toContain('#2563eb');
   });
 });
 

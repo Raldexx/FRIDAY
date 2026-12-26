@@ -30,7 +30,7 @@ export function Card({ children, className, clickable, hover, onClick, tc }: Car
       style={inlineStyle}
       className={cn(
         'rounded-2xl border p-3.5 transition-all duration-150',
-        !tc && 'bg-white dark:bg-[#1c1c1e] border-black/[0.06] dark:border-white/[0.07]',
+        !tc && 'bg-white/65 backdrop-blur-md dark:bg-[#1c1c1e] border-black/[0.09] dark:border-white/[0.07]',
         hover && !tc && 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]',
         hover && tc && 'hover:opacity-90',
         clickable && 'cursor-pointer',
@@ -54,7 +54,7 @@ export function SectionLabel({ children, className, color }: SectionLabelProps) 
       className={cn('text-[9px] font-bold tracking-[0.14em] mb-2', className)}
       style={{ color: color || undefined }}
     >
-      {!color && <span className="text-black/30 dark:text-white/30">{children}</span>}
+      {!color && <span className="text-black/60 dark:text-white/30">{children}</span>}
       {color && children}
     </div>
   );

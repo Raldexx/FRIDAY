@@ -47,6 +47,11 @@ describe('colorForPct', () => {
     expect(colorForPct(100)).toBe('#ef4444');
   });
 
+  it('uses darker shades on a light background', () => {
+    expect(colorForPct(75, true)).toBe('#b45309');
+    expect(colorForPct(95, true)).toBe('#dc2626');
+  });
+
   it('moves from yellow towards red in between', () => {
     expect(colorForPct(85)).toBe('#f5882d');
   });

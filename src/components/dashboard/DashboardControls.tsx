@@ -35,11 +35,11 @@ export function DashboardControls({ dashboard, editing, t, tc, hasCustom = false
 
   const chip = (on: boolean) => cn(
     'px-2.5 py-1 rounded-lg text-[10px] font-semibold whitespace-nowrap transition-all flex items-center gap-1',
-    !tc && (on ? 'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/45 dark:text-white/45'),
+    !tc && (on ? 'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/45'),
   );
   const chipStyle = (on: boolean): React.CSSProperties | undefined =>
     tc ? (on ? { background: tc.accent, color: '#000' } : { background: 'rgba(255,255,255,0.08)', color: tc.textMuted }) : undefined;
-  const mutedCls = !tc ? 'text-black/35 dark:text-white/35' : '';
+  const mutedCls = !tc ? 'text-black/60 dark:text-white/35' : '';
   const mutedStyle = tc ? { color: tc.textMuted } : undefined;
 
   // Delete and reset throw work away, so they ask twice: the first click turns the button into
@@ -76,7 +76,7 @@ export function DashboardControls({ dashboard, editing, t, tc, hasCustom = false
       </div>
 
       {editing && (
-        <div className={cn('rounded-2xl border p-3 flex flex-col gap-2.5', !tc && 'bg-white dark:bg-[#1c1c1e] border-black/[0.06] dark:border-white/[0.07]')}
+        <div className={cn('rounded-2xl border p-3 flex flex-col gap-2.5', !tc && 'bg-white/65 backdrop-blur-md dark:bg-[#1c1c1e] border-black/[0.09] dark:border-white/[0.07]')}
           style={tc ? { background: tc.cardBg, borderColor: tc.cardBorder } : undefined}>
           {renaming !== null ? (
             <form className="flex gap-1.5" onSubmit={e => { e.preventDefault(); onChange(renameProfile(dashboard, active.id, renaming)); setRenaming(null); }}>

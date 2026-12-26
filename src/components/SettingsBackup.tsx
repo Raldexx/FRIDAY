@@ -70,7 +70,7 @@ export function SettingsBackup({ settings, text, tc, onRestore }: Props) {
         <button onClick={() => input.current?.click()} style={buttonStyle} className="flex-1 py-2 rounded-lg text-[10px] font-semibold bg-black/[0.04] dark:bg-white/[0.06] text-black/55 dark:text-white/60">{text.import}</button>
         <input ref={input} type="file" accept=".json,application/json" className="hidden" onChange={e => void importBackup(e.target.files?.[0])} />
       </div>
-      <p className="mt-2 text-[9px] text-black/35 dark:text-white/35">{notice || text.hint}</p>
+      <p className="mt-2 text-[9px] text-black/60 dark:text-white/35">{notice || text.hint}</p>
     </section>
   );
 }

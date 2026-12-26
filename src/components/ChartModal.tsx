@@ -52,7 +52,7 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
       {/* Chart bars (an unreadable GPU sensor gets a message, not a flat line at zero) */}
       <div className="flex items-end gap-[2px] h-[100px] mb-2">
         {chartKey === 'gpu' && sys.gpu_percent == null && sys.gpu_temp == null
-          ? <div className="w-full self-center text-center text-[12px] font-semibold text-black/25 dark:text-white/25">{noDataLabel}</div>
+          ? <div className="w-full self-center text-center text-[12px] font-semibold text-black/60 dark:text-white/25">{noDataLabel}</div>
           : history.map((v, i) => (
           <div
             key={i}
@@ -65,14 +65,14 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
           />
           ))}
       </div>
-      <div className="flex justify-between text-[10px] text-black/20 dark:text-white/20 mb-4">
+      <div className="flex justify-between text-[10px] text-black/50 dark:text-white/20 mb-4">
         <span>60s ago</span><span>now</span>
       </div>
 
       {/* System info contextual */}
       {chartKey === 'cpu' && (
         <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-xl p-3 space-y-2">
-          <div className="text-[9px] font-bold tracking-[0.12em] text-black/30 dark:text-white/30 mb-2">SYSTEM INFO</div>
+          <div className="text-[9px] font-bold tracking-[0.12em] text-black/60 dark:text-white/30 mb-2">SYSTEM INFO</div>
           {[
             ['CPU',   sysInfo.cpu_name || '...'],
             ['Cores', sysInfo.cpu_cores || '...'],
@@ -81,7 +81,7 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
             ['Host',  sysInfo.hostname],
           ].map(([k, v]) => (
             <div key={k as string} className="flex justify-between">
-              <span className="text-[10px] text-black/30 dark:text-white/30">{k}</span>
+              <span className="text-[10px] text-black/60 dark:text-white/30">{k}</span>
               <span className="text-[10px] font-semibold text-[#333] dark:text-[#ccc] max-w-[180px] truncate text-right">{String(v)}</span>
             </div>
           ))}
@@ -90,14 +90,14 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
 
       {chartKey === 'ram' && (
         <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-xl p-3 space-y-2">
-          <div className="text-[9px] font-bold tracking-[0.12em] text-black/30 dark:text-white/30 mb-2">MEMORY</div>
+          <div className="text-[9px] font-bold tracking-[0.12em] text-black/60 dark:text-white/30 mb-2">MEMORY</div>
           {[
             ['Total', `${sysInfo.ram_total_gb.toFixed(1)} GB`],
             ['Used',  `${sys.ram_used_gb.toFixed(1)} GB`],
             ['Free',  `${(sysInfo.ram_total_gb - sys.ram_used_gb).toFixed(1)} GB`],
           ].map(([k, v]) => (
             <div key={k as string} className="flex justify-between">
-              <span className="text-[10px] text-black/30 dark:text-white/30">{k}</span>
+              <span className="text-[10px] text-black/60 dark:text-white/30">{k}</span>
               <span className="text-[10px] font-semibold text-[#333] dark:text-[#ccc]">{v}</span>
             </div>
           ))}
@@ -106,13 +106,13 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
 
       {chartKey === 'gpu' && (
         <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-xl p-3 space-y-2">
-          <div className="text-[9px] font-bold tracking-[0.12em] text-black/30 dark:text-white/30 mb-2">GPU</div>
+          <div className="text-[9px] font-bold tracking-[0.12em] text-black/60 dark:text-white/30 mb-2">GPU</div>
           {[
             ['Temp', fmtTemp(sys.gpu_temp)],
             ['VRAM', sys.gpu_mem_used_gb != null && sys.gpu_mem_total_gb != null ? `${sys.gpu_mem_used_gb.toFixed(1)} / ${sys.gpu_mem_total_gb.toFixed(1)} GB` : noDataLabel],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between">
-              <span className="text-[10px] text-black/30 dark:text-white/30">{k}</span>
+              <span className="text-[10px] text-black/60 dark:text-white/30">{k}</span>
               <span className="text-[10px] font-semibold text-[#333] dark:text-[#ccc]">{v}</span>
             </div>
           ))}
@@ -121,13 +121,13 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
 
       {chartKey === 'disk' && (
         <div className="bg-black/[0.03] dark:bg-white/[0.04] rounded-xl p-3 space-y-2">
-          <div className="text-[9px] font-bold tracking-[0.12em] text-black/30 dark:text-white/30 mb-2">STORAGE</div>
+          <div className="text-[9px] font-bold tracking-[0.12em] text-black/60 dark:text-white/30 mb-2">STORAGE</div>
           {[
             ['Used', `${Math.round(sys.disk_percent)}%`],
             ['Free', `${sys.disk_free_gb.toFixed(0)} GB`],
           ].map(([k, v]) => (
             <div key={k as string} className="flex justify-between">
-              <span className="text-[10px] text-black/30 dark:text-white/30">{k}</span>
+              <span className="text-[10px] text-black/60 dark:text-white/30">{k}</span>
               <span className="text-[10px] font-semibold text-[#333] dark:text-[#ccc]">{v}</span>
             </div>
           ))}
@@ -136,7 +136,7 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
 
       <button
         onClick={onClose}
-        className="mt-4 w-full py-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[12px] font-semibold text-black/40 dark:text-white/40 hover:bg-black/[0.07] dark:hover:bg-white/[0.1] transition-colors"
+        className="mt-4 w-full py-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[12px] font-semibold text-black/65 dark:text-white/40 hover:bg-black/[0.07] dark:hover:bg-white/[0.1] transition-colors"
       >
         Close
       </button>

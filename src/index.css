@@ -23,6 +23,12 @@ html, body, #root { margin: 0; padding: 0; background: transparent; overflow: hi
   }
 }
 
+/* Light mode: grey ground with two soft glows, so the glass cards stand out from it. */
+.light-bg {
+  background: radial-gradient(circle at 15% 10%, #d4d4d8, transparent 45%),
+              radial-gradient(circle at 90% 85%, #c7c7cf, transparent 50%), #e7e7ea;
+}
+
 /* ── Global ── */
 * { -webkit-user-select: none; user-select: none; box-sizing: border-box; }
 input, textarea { -webkit-user-select: text; user-select: text; }

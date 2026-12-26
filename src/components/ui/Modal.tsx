@@ -32,13 +32,13 @@ export function Modal({ open, onClose, title, children, wide, className, actions
               <div className="flex items-center gap-3">
                 <span className="text-[10px] font-bold tracking-[0.14em]"
                   style={tc?{color:tc.textMuted}:{}}
-                ><span className={!tc?'text-black/30 dark:text-white/30':''}>{title}</span></span>
+                ><span className={!tc?'text-black/60 dark:text-white/30':''}>{title}</span></span>
                 {actions}
               </div>
               <button onClick={onClose}
                 style={tc?{background:'rgba(255,255,255,0.10)',color:tc.textMuted}:undefined}
                 className={cn('w-6 h-6 rounded-full flex items-center justify-center transition-colors',
-                  !tc&&'bg-black/05 dark:bg-white/08 text-black/40 dark:text-white/40 hover:bg-black/10 dark:hover:bg-white/15')}>
+                  !tc&&'bg-black/05 dark:bg-white/08 text-black/65 dark:text-white/40 hover:bg-black/10 dark:hover:bg-white/15')}>
                 <X size={12}/>
               </button>
             </div>
