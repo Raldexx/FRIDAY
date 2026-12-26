@@ -88,7 +88,7 @@ describe('song condition', () => {
 
 describe('which profiles hold', () => {
   const profile = (id: string, condition: Condition | undefined, autoEnabled: boolean): Profile => ({
-    id, cards: [], appearance: { mode: 'keep', theme: 'keep' }, autoEnabled, ...(condition ? { condition } : {}),
+    id, cards: [], nav: 'bottom', appearance: { mode: 'keep', theme: 'keep' }, autoEnabled, ...(condition ? { condition } : {}),
   });
   const list = [
     profile('a', time('00:00', '23:59'), false),            // switch off

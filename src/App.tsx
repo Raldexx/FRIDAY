@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, BarChart2, Minus, Maximize2, X, Image, Clock, Activity, LayoutGrid, HardDrive } from 'lucide-react';
+import { Settings, BarChart2, Minus, Maximize2, X, Image, Clock, Activity } from 'lucide-react';
 import { useSystemData, PERF_CONFIG, type PerfMode, type Language } from '@/store/system';
 import { TRANSLATIONS, type I18n } from '@/i18n';
 import { Modal } from '@/components/ui/Modal';
@@ -28,6 +28,8 @@ import { NotesModal } from '@/components/modals/NotesModal';
 import { InsightsModal } from '@/components/modals/InsightsModal';
 import { SettingsBackup } from '@/components/SettingsBackup';
 import { UpdateNotice } from '@/components/UpdateNotice';
+import { NavBar, type NavSection } from '@/components/NavBar';
+import { NAV_POSITIONS } from '@/lib/nav';
 
 const AppsModal    = lazy(() => import('@/components/modals/AppsModal').then(m => ({ default: m.AppsModal })));
 const StorageModal = lazy(() => import('@/components/modals/StorageModal').then(m => ({ default: m.StorageModal })));
@@ -37,7 +39,7 @@ import { useClock } from '@/hooks/useClock';
 import { useNotes } from '@/hooks/useNotes';
 import { GRAPHITE, type ThemeConfig } from '@/lib/theme';
 import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
-import { activeProfile, trayProfiles, setActive, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings } from '@/lib/dashboard';
+import { activeProfile, trayProfiles, setActive, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings, setNav } from '@/lib/dashboard';
 
 type ModalType = 'chart' | 'spotify' | 'settings' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | 'apps' | 'storage' | 'games' | null;
 type ChartKey = 'cpu' | 'ram' | 'gpu' | 'net' | 'disk';
@@ -90,6 +92,7 @@ export default function App() {
     else if (auto.autoId) next = { ...next, activeId: dashboard.activeId };
     updateSettings({ dashboard: next });
   };
+  const moveNav = (nav: typeof profile.nav) => saveDashboard(setNav(shownDashboard, shownDashboard.activeId, nav));
   const saveCards = (cards: CardLayout[]) => saveDashboard(updateActiveCards(shownDashboard, cards));
 
   // The tray menu shows the profile list. It is sent again whenever the list, a name or the shown profile changes.
@@ -285,7 +288,8 @@ export default function App() {
 
   return (
     <div
-      className={cn('friday-root font-sans', bgClass)}
+      className={cn('friday-root font-sans flex', bgClass,
+        { left: 'flex-row', right: 'flex-row-reverse', top: 'flex-col', bottom: 'flex-col-reverse' }[profile.nav])}
       style={appStyle}
       onMouseDown={(e) => {
         const target = e.target as HTMLElement;
@@ -350,6 +354,10 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <NavBar position={profile.nav} text={t.nav} tc={tc} onMove={moveNav}
+        active={(['apps','storage','games','notes','settings'] as const).find(s => s === modal) ?? 'panel'}
+        onSelect={(section: NavSection) => setModal(section === 'panel' ? null : section)} />
 
       {/* Scrollable content layer */}
       <div className="friday-scroll">
@@ -418,12 +426,9 @@ export default function App() {
         {/* ═══ BOTTOM BUTTONS ═══ */}
         <div className="grid grid-cols-3 gap-2 no-drag">
           {[
-            {icon:<Settings size={14}/>,  label:t.settings,  action:()=>setModal('settings')},
             {icon:<Activity size={14}/>,  label:t.insights.title, action:()=>setModal('insights')},
             {icon:<BarChart2 size={14}/>, label:t.changelog, action:()=>setModal('changelog')},
             {icon:<Image size={14}/>,     label:t.imageTools, action:()=>setModal('imagetools')},
-            {icon:<LayoutGrid size={14}/>, label:t.apps.title, action:()=>setModal('apps')},
-            {icon:<HardDrive size={14}/>, label:t.disk.title, action:()=>setModal('storage')},
           ].map(({icon,label,action})=>(
             <button key={label} onClick={action}
               style={tc?{background:tc.cardBg,borderColor:tc.cardBorder,color:tc.textMuted}:undefined}
@@ -526,6 +531,18 @@ export default function App() {
                   ))}
                 </div>
               )}] : []),
+              {id:'navPosition', label: t.nav.position, ctrl:(
+                <div className="flex gap-1 no-drag">
+                  {NAV_POSITIONS.map(v=>(
+                    <button key={v} onClick={()=>moveNav(v)}
+                      style={profile.nav===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
+                      className={cn('px-2 py-1.5 rounded-lg text-[10px] font-semibold transition-all',
+                        !tc&&(profile.nav===v?'bg-[#2563eb] text-white':'bg-black/[0.05] text-black/65'))}>
+                      {t.nav[v]}
+                    </button>
+                  ))}
+                </div>
+              )},
               {id:'customTheme', label: t.customTheme.label, ctrl:(
                 <CustomThemeControl customTheme={settings.customTheme} manualTheme={settings.manualTheme} tc={tc} text={t.customTheme} offLabel={t.off} onChange={updateSettings} />
               )},

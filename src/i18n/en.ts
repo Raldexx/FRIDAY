@@ -51,6 +51,7 @@ export const en: I18n = {
   worldClock: 'World Clock',
   searchCity: 'Search city...',
   imageTools: 'Image Tools',
+  nav: { label: 'Sections', panel: 'Panel', apps: 'Apps', storage: 'Storage', games: 'Games', notes: 'Notes', settings: 'Settings', position: 'Bar position', left: 'Left', top: 'Top', right: 'Right', bottom: 'Bottom' },
   firstRunTitle: 'Welcome to F.R.I.D.A.Y.',
   firstRunDesc: "Here's a quick tour of all features:",
   tour: {

@@ -49,6 +49,7 @@ export interface I18n {
   worldClock: string;
   searchCity: string;
   imageTools: string;
+  nav: { label: string; panel: string; apps: string; storage: string; games: string; notes: string; settings: string; position: string; left: string; top: string; right: string; bottom: string; };
   firstRunTitle: string;
   firstRunDesc: string;
   tour: {

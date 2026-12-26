@@ -51,6 +51,7 @@ export const es: I18n = {
   worldClock: 'Reloj Mundial',
   searchCity: 'Buscar ciudad...',
   imageTools: 'Herramientas de imagen',
+  nav: { label: 'Secciones', panel: 'Panel', apps: 'Apps', storage: 'Disco', games: 'Juegos', notes: 'Notas', settings: 'Ajustes', position: 'Posición de la barra', left: 'Izq.', top: 'Arriba', right: 'Der.', bottom: 'Abajo' },
   firstRunTitle: 'Bienvenido a F.R.I.D.A.Y.',
   firstRunDesc: 'Un recorrido rápido por todas las funciones:',
   tour: {

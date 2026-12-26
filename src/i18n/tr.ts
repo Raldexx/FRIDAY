@@ -51,6 +51,7 @@ export const tr: I18n = {
   worldClock: 'Dünya Saati',
   searchCity: 'Şehir ara...',
   imageTools: 'Resim Araçları',
+  nav: { label: 'Bölümler', panel: 'Panel', apps: 'Uygulamalar', storage: 'Depolama', games: 'Oyun', notes: 'Notlar', settings: 'Ayarlar', position: 'Çubuk konumu', left: 'Sol', top: 'Üst', right: 'Sağ', bottom: 'Alt' },
   firstRunTitle: "F.R.I.D.A.Y.'e Hoş Geldin",
   firstRunDesc: 'Tüm özelliklere hızlı bir bakış:',
   tour: {
