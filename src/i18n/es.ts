@@ -51,6 +51,7 @@ export const es: I18n = {
   worldClock: 'Reloj Mundial',
   searchCity: 'Buscar ciudad...',
   imageTools: 'Herramientas de imagen',
+  nav: { label: 'Secciones', panel: 'Panel', apps: 'Apps', storage: 'Disco', games: 'Juegos', notes: 'Notas', settings: 'Ajustes', position: 'Posición de la barra', left: 'Izq.', top: 'Arriba', right: 'Der.', bottom: 'Abajo' },
   firstRunTitle: 'Bienvenido a F.R.I.D.A.Y.',
   firstRunDesc: 'Un recorrido rápido por todas las funciones:',
   tour: {
@@ -65,10 +66,8 @@ export const es: I18n = {
   },
   gotIt: '¡Entendido!',
   crash: { title: 'Algo salió mal', hint: 'La ventana encontró un error inesperado. Recargar suele solucionarlo, y los detalles se guardaron en el archivo de registro.', reload: 'Recargar' },
-  artistThemeLabel: 'Tema de artista',
   customTheme: { label: 'Mi imagen', choose: 'Elegir imagen', use: 'Mía', remove: 'Quitar', busy: 'Preparando…', errors: { notImage: 'Ese archivo no es una imagen.', tooLarge: 'La imagen es demasiado grande.', failed: 'No se pudo guardar la imagen.' } },
   clearBoxesLabel: 'Cajas nítidas',
-  photoRotationLabel: 'Rotación de foto',
   dashboard: {
     edit: 'Personalizar',
     done: 'Listo',

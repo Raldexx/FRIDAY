@@ -51,6 +51,7 @@ export const en: I18n = {
   worldClock: 'World Clock',
   searchCity: 'Search city...',
   imageTools: 'Image Tools',
+  nav: { label: 'Sections', panel: 'Panel', apps: 'Apps', storage: 'Storage', games: 'Games', notes: 'Notes', settings: 'Settings', position: 'Bar position', left: 'Left', top: 'Top', right: 'Right', bottom: 'Bottom' },
   firstRunTitle: 'Welcome to F.R.I.D.A.Y.',
   firstRunDesc: "Here's a quick tour of all features:",
   tour: {
@@ -65,10 +66,8 @@ export const en: I18n = {
   },
   gotIt: 'Got it!',
   crash: { title: 'Something went wrong', hint: 'The window hit an unexpected error. Reloading usually fixes it, and the details were saved to the log file.', reload: 'Reload' },
-  artistThemeLabel: 'Artist Theme',
   customTheme: { label: 'Own picture', choose: 'Choose image', use: 'Mine', remove: 'Remove', busy: 'Preparing…', errors: { notImage: 'That file is not a picture.', tooLarge: 'The picture is too large.', failed: 'The picture could not be saved.' } },
   clearBoxesLabel: 'Clear Boxes',
-  photoRotationLabel: 'Photo Rotation',
   dashboard: {
     edit: 'Customize',
     done: 'Done',

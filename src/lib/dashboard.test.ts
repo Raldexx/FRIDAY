@@ -133,8 +133,8 @@ describe('editing the look, the condition and the switch', () => {
   const profileOf = (d: ReturnType<typeof defaultDashboard>, id: string) => d.profiles.find(p => p.id === id)!;
 
   it('changes only the look of the chosen profile', () => {
-    const d = setAppearance(defaultDashboard(), 'minimal', { mode: 'dark', theme: 'icardi' });
-    expect(profileOf(d, 'minimal').appearance).toEqual({ mode: 'dark', theme: 'icardi' });
+    const d = setAppearance(defaultDashboard(), 'minimal', { mode: 'dark', theme: 'custom' });
+    expect(profileOf(d, 'minimal').appearance).toEqual({ mode: 'dark', theme: 'custom' });
     expect(profileOf(d, 'standard').appearance).toEqual({ mode: 'keep', theme: 'keep' });
   });
 
@@ -168,7 +168,7 @@ describe('editing the look, the condition and the switch', () => {
 
   it('what is edited survives a save and load', () => {
     let d = setCondition(defaultDashboard(), 'standard', { kind: 'song', match: 'Madison' });
-    d = setAutoEnabled(setAppearance(d, 'standard', { mode: 'light', theme: 'madison' }), 'standard', true);
+    d = setAutoEnabled(setAppearance(d, 'standard', { mode: 'light', theme: 'custom' }), 'standard', true);
     expect(normalizeDashboard(JSON.parse(JSON.stringify(d)))).toEqual(d);
   });
 
@@ -383,7 +383,7 @@ describe('profiles', () => {
   it('reset also brings back the look, the hours and a switched-off switch', () => {
     let d = setAutoEnabled(defaultDashboard(), 'night', true);
     d = setCondition(d, 'night', { kind: 'program', exe: 'game' });
-    d = setAutoEnabled(setAppearance(d, 'night', { mode: 'light', theme: 'madison' }), 'night', true);
+    d = setAutoEnabled(setAppearance(d, 'night', { mode: 'light', theme: 'custom' }), 'night', true);
     expect(isPresetDefault(d.profiles.find(p => p.id === 'night')!)).toBe(false);
 
     d = resetProfile(d, 'night');
@@ -425,5 +425,14 @@ describe('profiles', () => {
     expect(d.profiles).toHaveLength(1);
     const same: DashboardSettings = deleteProfile(d, 'nope');
     expect(same).toBe(d);
+  });
+});
+
+describe('removed artist themes', () => {
+  it('become the default look', () => {
+    for (const theme of ['madison', 'icardi']) {
+      const saved = setAppearance(defaultDashboard(), 'minimal', { mode: 'dark', theme: theme as never });
+      expect(normalizeDashboard(saved).profiles.find(p => p.id === 'minimal')?.appearance).toEqual({ mode: 'dark', theme: 'none' });
+    }
   });
 });

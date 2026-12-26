@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface ThemeConfig {
-  cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; accent?: string;
+  cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; accent?: string; modalBg?: string;
 }
 interface ModalProps {
   open: boolean; onClose: () => void; title: string;
@@ -24,7 +24,7 @@ export function Modal({ open, onClose, title, children, wide, className, actions
               wide ? 'w-[580px]' : 'w-[360px]',
               !tc && 'bg-white dark:bg-[#1c1c1e]',
               className)}
-            style={tc ? { background: tc.cardBg, borderColor: tc.cardBorder, border: `1px solid ${tc.cardBorder}`, backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)' } : undefined}
+            style={tc ? { background: tc.modalBg ?? tc.cardBg, borderColor: tc.cardBorder, border: `1px solid ${tc.cardBorder}`, backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)' } : undefined}
             initial={{opacity:0,scale:0.95,y:8}} animate={{opacity:1,scale:1,y:0}} exit={{opacity:0,scale:0.95,y:8}}
             transition={{duration:0.18,ease:[0.34,1.56,0.64,1]}}>
             {/* Header */}
@@ -32,13 +32,13 @@ export function Modal({ open, onClose, title, children, wide, className, actions
               <div className="flex items-center gap-3">
                 <span className="text-[10px] font-bold tracking-[0.14em]"
                   style={tc?{color:tc.textMuted}:{}}
-                ><span className={!tc?'text-black/30 dark:text-white/30':''}>{title}</span></span>
+                ><span className={!tc?'text-black/60 dark:text-white/30':''}>{title}</span></span>
                 {actions}
               </div>
               <button onClick={onClose}
                 style={tc?{background:'rgba(255,255,255,0.10)',color:tc.textMuted}:undefined}
                 className={cn('w-6 h-6 rounded-full flex items-center justify-center transition-colors',
-                  !tc&&'bg-black/05 dark:bg-white/08 text-black/40 dark:text-white/40 hover:bg-black/10 dark:hover:bg-white/15')}>
+                  !tc&&'bg-black/05 dark:bg-white/08 text-black/65 dark:text-white/40 hover:bg-black/10 dark:hover:bg-white/15')}>
                 <X size={12}/>
               </button>
             </div>

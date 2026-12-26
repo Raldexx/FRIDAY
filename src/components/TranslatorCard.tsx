@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { getSecret } from '@/store/storage';
 
 interface ThemeConfig {
+  flat?: boolean;
   accent: string;
   cardBg: string;
   cardBorder: string;
@@ -102,13 +103,13 @@ export function TranslatorCard({ tc, apiKey }: TranslatorCardProps) {
   return (
     <div style={cardStyle}
       className={cn('rounded-2xl border p-3.5 flex flex-col gap-2',
-        !tc && 'bg-white dark:bg-[#1c1c1e] border-black/[0.06] dark:border-white/[0.07]')}>
+        !tc && 'bg-white/65 backdrop-blur-md dark:bg-[#1c1c1e] border-black/[0.09] dark:border-white/[0.07]')}>
 
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="text-[9px] font-bold tracking-[0.14em]"
-          style={{ color: tc ? accent : undefined, textShadow: tc ? '0 1px 5px rgba(0,0,0,0.9)' : undefined }}>
-          <span className={!tc ? 'text-black/30 dark:text-white/30' : ''}>AI ÇEVİRİ</span>
+          style={{ color: tc ? accent : undefined, textShadow: tc && !tc.flat ? '0 1px 5px rgba(0,0,0,0.9)' : undefined }}>
+          <span className={!tc ? 'text-black/60 dark:text-white/30' : ''}>AI ÇEVİRİ</span>
         </div>
         {loading && (
           <div className="w-3 h-3 rounded-full border-2 animate-spin" style={{ borderColor: accent, borderTopColor: 'transparent' }} />
@@ -123,7 +124,7 @@ export function TranslatorCard({ tc, apiKey }: TranslatorCardProps) {
             <button key={l.code} onClick={() => setFromLang(l.code)}
               style={fromLang === l.code ? { background: accent, color: '#000' } : tc ? { background: 'rgba(255,255,255,0.07)', color: muted } : {}}
               className={cn('px-2 py-0.5 rounded-md text-[8px] font-bold transition-all',
-                !tc && (fromLang === l.code ? 'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.04] dark:bg-white/[0.06] text-black/30 dark:text-white/30'))}>
+                !tc && (fromLang === l.code ? 'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.04] dark:bg-white/[0.06] text-black/60 dark:text-white/30'))}>
               {l.label}
             </button>
           ))}
@@ -133,7 +134,7 @@ export function TranslatorCard({ tc, apiKey }: TranslatorCardProps) {
         <button onClick={swap}
           style={tc ? { color: muted } : {}}
           className={cn('px-1.5 py-1 rounded-lg text-[12px] transition-all hover:opacity-70 flex-shrink-0',
-            !tc && 'text-black/25 dark:text-white/25 hover:text-black/50')}>
+            !tc && 'text-black/60 dark:text-white/25 hover:text-black/50')}>
           ⇄
         </button>
 
@@ -143,7 +144,7 @@ export function TranslatorCard({ tc, apiKey }: TranslatorCardProps) {
             <button key={l.code} onClick={() => setToLang(l.code)}
               style={toLang === l.code ? { background: accent, color: '#000' } : tc ? { background: 'rgba(255,255,255,0.07)', color: muted } : {}}
               className={cn('px-2 py-0.5 rounded-md text-[8px] font-bold transition-all',
-                !tc && (toLang === l.code ? 'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.04] dark:bg-white/[0.06] text-black/30 dark:text-white/30'))}>
+                !tc && (toLang === l.code ? 'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.04] dark:bg-white/[0.06] text-black/60 dark:text-white/30'))}>
               {l.label}
             </button>
           ))}
@@ -153,7 +154,7 @@ export function TranslatorCard({ tc, apiKey }: TranslatorCardProps) {
       {/* More langs */}
       <button onClick={() => setShowAllLangs(v => !v)}
         style={tc ? { color: muted } : {}}
-        className={cn('text-[8px] font-semibold self-center', !tc && 'text-black/20 dark:text-white/20 hover:text-black/40')}>
+        className={cn('text-[8px] font-semibold self-center', !tc && 'text-black/50 dark:text-white/20 hover:text-black/40')}>
         {showAllLangs ? '▲ Az dil göster' : '▼ Daha fazla dil'}
       </button>
 

@@ -87,9 +87,8 @@ export interface Settings {
   language:         Language;
   startWithWindows: boolean;
   tourSeen:         boolean;
-  manualTheme:      'none' | 'madison' | 'icardi' | 'custom';
+  manualTheme:      'none' | 'custom';
   customTheme:      CustomTheme | null; // the user's own picture theme
-  photoRotation:    boolean;
   clearBoxes:       boolean; // Picture themes: blurred background, sharp picture inside the boxes
   autoModeEnabled:  boolean;    // Enable automatic mode detection
   manualLock:       boolean;    // Lock to current mode (override auto-detection)
@@ -102,7 +101,7 @@ export interface Settings {
 }
 
 export function loadSettings(): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false, checkUpdates: true };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false, checkUpdates: true };
   try {
     return normalizeSettings(getStored<Partial<Settings>>('settings', {}));
   } catch { return defaults; }
@@ -110,7 +109,7 @@ export function loadSettings(): Settings {
 
 /** Applies defaults and validates settings before they enter live app state. */
 export function normalizeSettings(raw: unknown): Settings {
-  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, photoRotation: true, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false, checkUpdates: true };
+  const defaults: Settings = { darkTheme: false, alwaysOnTop: false, perfMode: 'normal', language: 'en', startWithWindows: false, tourSeen: false, manualTheme: 'none', customTheme: null, autoModeEnabled: false, manualLock: false, alerts: DEFAULT_ALERTS, dashboard: defaultDashboard(), recentApps: [], games: DEFAULT_GAMES_SETTINGS, gameReports: [], clearBoxes: false, checkUpdates: true };
   const merged = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...defaults, ...raw } as Settings : defaults;
   const customTheme = normalizeCustomTheme(merged.customTheme);
   return {
@@ -119,14 +118,13 @@ export function normalizeSettings(raw: unknown): Settings {
     alwaysOnTop: typeof merged.alwaysOnTop === 'boolean' ? merged.alwaysOnTop : defaults.alwaysOnTop,
     startWithWindows: typeof merged.startWithWindows === 'boolean' ? merged.startWithWindows : defaults.startWithWindows,
     tourSeen: typeof merged.tourSeen === 'boolean' ? merged.tourSeen : defaults.tourSeen,
-    photoRotation: typeof merged.photoRotation === 'boolean' ? merged.photoRotation : defaults.photoRotation,
     autoModeEnabled: typeof merged.autoModeEnabled === 'boolean' ? merged.autoModeEnabled : defaults.autoModeEnabled,
     manualLock: typeof merged.manualLock === 'boolean' ? merged.manualLock : defaults.manualLock,
     clearBoxes: typeof merged.clearBoxes === 'boolean' ? merged.clearBoxes : defaults.clearBoxes,
     checkUpdates: typeof merged.checkUpdates === 'boolean' ? merged.checkUpdates : defaults.checkUpdates,
     perfMode: (['eco', 'normal', 'turbo'] as const).includes(merged.perfMode) ? merged.perfMode : defaults.perfMode,
     language: (['en', 'tr', 'es'] as const).includes(merged.language) ? merged.language : defaults.language,
-    manualTheme: (['none', 'madison', 'icardi', 'custom'] as const).includes(merged.manualTheme) ? (merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme) : defaults.manualTheme,
+    manualTheme: (['none', 'custom'] as const).includes(merged.manualTheme) ? (merged.manualTheme === 'custom' && !customTheme ? 'none' : merged.manualTheme) : defaults.manualTheme,
     customTheme,
     alerts: normalizeAlerts(merged.alerts),
     dashboard: normalizeDashboard(merged.dashboard),

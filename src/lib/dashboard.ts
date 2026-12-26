@@ -13,6 +13,8 @@ export interface CardLayout {
   hidden: boolean;
 }
 
+import { NAV_POSITIONS, type NavPosition } from '@/lib/nav';
+
 export type PresetId = 'standard' | 'minimal' | 'monitor' | 'work' | 'night' | 'gaming';
 /** The ready profiles a new install starts with. */
 const PRESET_IDS: PresetId[] = ['standard', 'minimal', 'monitor', 'work', 'night', 'gaming'];
@@ -20,7 +22,7 @@ const PRESET_IDS: PresetId[] = ['standard', 'minimal', 'monitor', 'work', 'night
 /** How the screen looks while a profile is active. 'keep' leaves the current setting alone. */
 export interface Appearance {
   mode:  'keep' | 'light' | 'dark';
-  theme: 'keep' | 'none' | 'madison' | 'icardi' | 'custom';
+  theme: 'keep' | 'none' | 'custom';
 }
 
 /** "When this happens, use this profile". Only stored here; the app starts acting on it in a later step. */
@@ -40,6 +42,8 @@ export interface Profile {
   /** Every card, in display order; hidden ones keep their place in the list. */
   cards:   CardLayout[];
   appearance: Appearance;
+  /** Where the navigation bar sits while this profile is active. */
+  nav: NavPosition;
   condition?: Condition;
   /** The switch for the condition. Off unless the user turns it on; it cannot be on without a condition. */
   autoEnabled: boolean;
@@ -70,7 +74,7 @@ function layoutOf(shown: [CardId, CardSize?][]): CardLayout[] {
 const keepAppearance = (): Appearance => ({ mode: 'keep', theme: 'keep' });
 
 function preset(id: PresetId): Profile {
-  const base = { id, preset: id, autoEnabled: false };
+  const base = { nav: 'bottom' as const, id, preset: id, autoEnabled: false };
   switch (id) {
     case 'minimal': return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['spotify', 'full']]) };
     case 'monitor': return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['gpu'], ['net'], ['disk', 'full'], ['procs']]) };
@@ -114,7 +118,8 @@ function normalizeAppearance(raw: unknown): Appearance {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   return {
     mode:  r.mode === 'light' || r.mode === 'dark' ? r.mode : 'keep',
-    theme: r.theme === 'none' || r.theme === 'madison' || r.theme === 'icardi' || r.theme === 'custom' ? r.theme : 'keep',
+    // The artist themes are gone; a profile that used one gets the default look.
+    theme: r.theme === 'madison' || r.theme === 'icardi' ? 'none' : r.theme === 'none' || r.theme === 'custom' ? r.theme : 'keep',
   };
 }
 
@@ -160,7 +165,7 @@ export function normalizeDashboard(raw: unknown): DashboardSettings {
     if (typeof p.id !== 'string' || !p.id || ids.has(p.id) || profiles.length >= MAX_PROFILES) continue;
     ids.add(p.id);
     const presetId = PRESET_IDS.find(x => x === p.preset);
-    const profile: Profile = { id: p.id, cards: normalizeCards(p.cards), appearance: normalizeAppearance(p.appearance), autoEnabled: false };
+    const profile: Profile = { id: p.id, cards: normalizeCards(p.cards), appearance: normalizeAppearance(p.appearance), nav: NAV_POSITIONS.find(x => x === p.nav) ?? 'bottom', autoEnabled: false };
     const name = cleanName(p.name);
     if (name) profile.name = name;
     if (presetId) profile.preset = presetId;
@@ -241,7 +246,7 @@ export function addProfile(d: DashboardSettings, name: string): DashboardSetting
   while (d.profiles.some(p => p.id === `custom-${n}`)) n++;
   const id = `custom-${n}`;
   const current = activeProfile(d);
-  const profile: Profile = { id, cards: current.cards.map(c => ({ ...c })), appearance: { ...current.appearance }, autoEnabled: false };
+  const profile: Profile = { id, cards: current.cards.map(c => ({ ...c })), appearance: { ...current.appearance }, nav: current.nav, autoEnabled: false };
   const clean = cleanName(name);
   if (clean) profile.name = clean;
   return { activeId: id, profiles: [...d.profiles, profile] };
@@ -288,6 +293,10 @@ export function resetProfile(d: DashboardSettings, id: string): DashboardSetting
 }
 
 /** Replaces the look of one profile. */
+export function setNav(d: DashboardSettings, id: string, nav: NavPosition): DashboardSettings {
+  return { ...d, profiles: d.profiles.map(p => (p.id === id ? { ...p, nav } : p)) };
+}
+
 export function setAppearance(d: DashboardSettings, id: string, appearance: Appearance): DashboardSettings {
   const clean = normalizeAppearance(appearance);
   return { ...d, profiles: d.profiles.map(p => (p.id === id ? { ...p, appearance: clean } : p)) };

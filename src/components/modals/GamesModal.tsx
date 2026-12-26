@@ -26,12 +26,12 @@ export function GamesModal({ open, onClose, t, tc, games, onChange }: Props) {
 
   const chip = (on: boolean) => cn(
     'px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-    !tc && (on ? 'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'),
+    !tc && (on ? 'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'),
   );
   const chipStyle = (on: boolean): CSSProperties | undefined =>
     tc ? (on ? { background: tc.accent, color: '#000' } : { background: 'rgba(255,255,255,0.07)', color: tc.textMuted }) : undefined;
   const muted = tc ? { color: tc.textMuted } : undefined;
-  const mutedCls = !tc ? 'text-black/35 dark:text-white/35' : '';
+  const mutedCls = !tc ? 'text-black/60 dark:text-white/35' : '';
   const primary = tc ? { color: tc.textPrimary } : undefined;
 
   async function togglePicker() {

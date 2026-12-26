@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, BarChart2, Minus, Maximize2, X, Image, Clock, Activity, LayoutGrid, HardDrive } from 'lucide-react';
+import { Settings, BarChart2, Minus, Maximize2, X, Image, Clock, Activity } from 'lucide-react';
 import { useSystemData, PERF_CONFIG, type PerfMode, type Language } from '@/store/system';
 import { TRANSLATIONS, type I18n } from '@/i18n';
 import { Modal } from '@/components/ui/Modal';
@@ -28,6 +28,8 @@ import { NotesModal } from '@/components/modals/NotesModal';
 import { InsightsModal } from '@/components/modals/InsightsModal';
 import { SettingsBackup } from '@/components/SettingsBackup';
 import { UpdateNotice } from '@/components/UpdateNotice';
+import { NavBar, type NavSection } from '@/components/NavBar';
+import { NAV_POSITIONS } from '@/lib/nav';
 
 const AppsModal    = lazy(() => import('@/components/modals/AppsModal').then(m => ({ default: m.AppsModal })));
 const StorageModal = lazy(() => import('@/components/modals/StorageModal').then(m => ({ default: m.StorageModal })));
@@ -35,11 +37,9 @@ import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
 import { DashboardControls } from '@/components/dashboard/DashboardControls';
 import { useClock } from '@/hooks/useClock';
 import { useNotes } from '@/hooks/useNotes';
-import { getArtistTheme, THEME_CFG, type ArtistTheme, type ThemeConfig } from '@/lib/theme';
-import { ICARDI_IMG, ICARDI_IMG2 } from '@/assets/icardi';
-import { MADISON_IMG, MADISON_IMG2 } from '@/assets/madison';
+import { GRAPHITE, type ThemeConfig } from '@/lib/theme';
 import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
-import { activeProfile, trayProfiles, setActive, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings } from '@/lib/dashboard';
+import { activeProfile, trayProfiles, setActive, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings, setNav } from '@/lib/dashboard';
 
 type ModalType = 'chart' | 'spotify' | 'settings' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | 'apps' | 'storage' | 'games' | null;
 type ChartKey = 'cpu' | 'ram' | 'gpu' | 'net' | 'disk';
@@ -92,6 +92,7 @@ export default function App() {
     else if (auto.autoId) next = { ...next, activeId: dashboard.activeId };
     updateSettings({ dashboard: next });
   };
+  const moveNav = (nav: typeof profile.nav) => saveDashboard(setNav(shownDashboard, shownDashboard.activeId, nav));
   const saveCards = (cards: CardLayout[]) => saveDashboard(updateActiveCards(shownDashboard, cards));
 
   // The tray menu shows the profile list. It is sent again whenever the list, a name or the shown profile changes.
@@ -135,11 +136,7 @@ export default function App() {
     };
   }, [resetIdleTimer]);
 
-  // Theme: manual override from settings, or auto-detected from playing track
-  const autoTheme: ArtistTheme = spotify.playing ? getArtistTheme(spotify.artist, spotify.track) : null;
   const customTheme = look.manualTheme === 'custom' ? settings.customTheme : null;
-  const artistTheme: ArtistTheme = look.manualTheme === 'madison' || look.manualTheme === 'icardi' ? look.manualTheme
-    : look.manualTheme === 'custom' ? null : autoTheme;
 
   // The user's own picture is kept as a file; read it once per file.
   const [customPhoto, setCustomPhoto] = useState('');
@@ -151,39 +148,9 @@ export default function App() {
     return () => { alive = false; };
   }, [customFile]);
 
-  // Photo rotation
-  const ICARDI_PHOTOS  = [ICARDI_IMG, ICARDI_IMG2];
-  const MADISON_PHOTOS = [MADISON_IMG, MADISON_IMG2];
-  const [photoIndex, setPhotoIndex] = useState(() => Math.floor(Math.random() * 2));
-  // keep a ref so the interval always reads the latest value without re-creating
-  const photoIndexRef = useRef(photoIndex);
-  photoIndexRef.current = photoIndex;
-
-  // Reset to random photo when theme changes
-  useEffect(() => {
-    setPhotoIndex(Math.floor(Math.random() * 2));
-  }, [artistTheme]);
-
-  // 60-second rotation — recreated whenever rotation toggle or theme changes
-  useEffect(() => {
-    if (!artistTheme || !settings.photoRotation) return;
-
-    // advance immediately after first 60s
-    const id = setInterval(() => {
-      setPhotoIndex(prev => (prev + 1) % 2);
-    }, 60_000);
-
-    return () => clearInterval(id);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [artistTheme, settings.photoRotation]);
-
-  const currentPhoto = artistTheme === 'icardi'
-    ? ICARDI_PHOTOS[photoIndex % ICARDI_PHOTOS.length]
-    : artistTheme === 'madison'
-    ? MADISON_PHOTOS[photoIndex % MADISON_PHOTOS.length]
-    : '';
   const customConfig = useMemo(() => (customTheme ? customThemeConfig(customTheme) : null), [customTheme]);
-  const tc: ThemeConfig|null = customConfig ?? (artistTheme ? THEME_CFG[artistTheme] : null);
+  // Dark mode is graphite unless the user's own picture is in use; light mode has no theme object.
+  const tc: ThemeConfig|null = customConfig ?? (look.dark ? GRAPHITE : null);
 
   useEffect(() => { document.documentElement.classList.toggle('dark', look.dark); }, [look.dark]);
   useEffect(() => { if (!settings.tourSeen) { const timer = setTimeout(()=>setShowTour(true),800); return ()=>clearTimeout(timer); } }, []);
@@ -192,22 +159,22 @@ export default function App() {
   function openChart(key: ChartKey) { setChartKey(key); setModal('chart'); }
 
   const perfCfg = PERF_CONFIG[settings.perfMode];
-  const photo = tc ? (customTheme ? customPhoto : currentPhoto) : '';
+  const photo = customTheme ? customPhoto : '';
   const clearBoxes = settings.clearBoxes && photo !== '';
   // The picture is written once, here; the clear boxes refer to it.
   const appStyle = (tc ? { background: tc.bg, ...(clearBoxes ? { '--photo': `url("${photo}")` } : {}) } : {}) as React.CSSProperties;
   // Only the dashboard boxes change; windows and menus keep the normal theme.
   const boxTc = tc && clearBoxes
-    ? { ...tc, cardBg: boxBackground(customTheme ? 'custom' : artistTheme ?? 'custom', customTheme?.veil ?? 0.28), clear: true }
+    ? { ...tc, cardBg: boxBackground(customTheme?.veil ?? 0.28), clear: true }
     : tc;
-  const bgClass = tc ? '' : 'bg-[#f5f5f7] dark:bg-[#111113]';
+  const bgClass = tc ? '' : 'light-bg';
 
   // Card style helper
   const cardStyle = (extra?: React.CSSProperties): React.CSSProperties => tc
     ? { background: boxTc!.cardBg, borderColor: tc.cardBorder, ...(clearBoxes ? {} : { backdropFilter:'blur(2px)', WebkitBackdropFilter:'blur(2px)' }), ...extra }
     : (extra || {});
   const txt  = (opacity?: string): React.CSSProperties => tc ? { color: opacity ? `rgba(${hexToRgb(tc.textPrimary)},${opacity})` : tc.textPrimary } : {};
-  const muted = (): React.CSSProperties => tc ? { color: tc.textMuted, textShadow:'0 1px 6px rgba(0,0,0,0.85)' } : {};
+  const muted = (): React.CSSProperties => tc ? { color: tc.textMuted, textShadow: tc.flat ? undefined : '0 1px 6px rgba(0,0,0,0.85)' } : {};
 
   function hexToRgb(hex: string): string {
     const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -215,7 +182,7 @@ export default function App() {
   }
 
   const btnBase = cn('flex flex-col items-center gap-1 py-2.5 rounded-2xl text-[9px] font-bold tracking-[0.05em] transition-all duration-150 border');
-  const cardCls = cn('rounded-2xl border p-3.5 transition-all duration-150', !tc&&'bg-white dark:bg-[#1c1c1e] border-black/[0.06] dark:border-white/[0.07]');
+  const cardCls = cn('rounded-2xl border p-3.5 transition-all duration-150', !tc&&'bg-white/65 backdrop-blur-md dark:bg-[#1c1c1e] border-black/[0.09] dark:border-white/[0.07]');
   const clickCardCls = cn(cardCls, 'cursor-pointer', !tc&&'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]', tc&&'hover:opacity-90');
 
   // Usage when it can be read, else the temperature.
@@ -225,19 +192,19 @@ export default function App() {
   // (The AI Translator card is hidden for now: components/TranslatorCard.tsx is kept for the planned DeepL rework.)
   const cardNodes: Record<CardId, ReactNode> = {
     cpu: (
-      <MetricCard label="CPU" value={`${Math.round(sys.cpu_percent)}%`} sub={`${fmtTemp(sys.cpu_temp)} · load`} color="#3b82f6" history={cpuHist} onClick={()=>openChart('cpu')} tc={boxTc} />
+      <MetricCard label="CPU" value={`${Math.round(sys.cpu_percent)}%`} sub={`${fmtTemp(sys.cpu_temp)} · load`} history={cpuHist} onClick={()=>openChart('cpu')} tc={boxTc} />
     ),
     ram: (
-      <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} color="#8b5cf6" history={ramHist} onClick={()=>openChart('ram')} tc={boxTc} />
+      <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} history={ramHist} onClick={()=>openChart('ram')} tc={boxTc} />
     ),
     gpu: (
-      <MetricCard label="GPU" value={gpuValue} sub={sys.gpu_percent==null ? 'temperature' : sys.gpu_temp==null ? 'usage' : fmtTemp(sys.gpu_temp)} color="#f59e0b" history={gpuHist} onClick={()=>openChart('gpu')} tc={boxTc} noData={sys.gpu_percent==null && sys.gpu_temp==null ? t.insights.noData : undefined} />
+      <MetricCard label="GPU" value={gpuValue} sub={sys.gpu_percent==null ? 'temperature' : sys.gpu_temp==null ? 'usage' : fmtTemp(sys.gpu_temp)} history={gpuHist} onClick={()=>openChart('gpu')} tc={boxTc} noData={sys.gpu_percent==null && sys.gpu_temp==null ? t.insights.noData : undefined} />
     ),
     net: (
-      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} color="#10b981" history={netHist} onClick={()=>openChart('net')} tc={boxTc} colorize={false} />
+      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} history={netHist} onClick={()=>openChart('net')} tc={boxTc} colorize={false} />
     ),
     disk: (
-      <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} color="#6b7280" history={Array(60).fill(sys.disk_percent)} onClick={()=>openChart('disk')} tc={boxTc}>
+      <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} history={Array(60).fill(sys.disk_percent)} onClick={()=>openChart('disk')} tc={boxTc}>
         <div className="h-[3px] rounded-full overflow-hidden mt-1" style={{background:tc?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)'}}>
           <div className="h-full rounded-full transition-all duration-500" style={{width:`${sys.disk_percent}%`,background:tc?tc.sparkline:'#6b7280'}} />
         </div>
@@ -247,8 +214,8 @@ export default function App() {
       <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('spotify')}>
         <div className="text-[9px] font-bold tracking-[0.12em]" style={{color:tc?tc.nowPlayingColor:'#1DB954'}}>{t.nowPlaying}</div>
         <div className="text-[14px] font-bold truncate" style={tc?{color:tc.textPrimary}:{}}><span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>{settings.perfMode==='eco'?t.ecoNoSpotify:(spotify.playing?spotify.track:t.notPlaying)}</span></div>
-        {spotify.playing&&spotify.artist&&settings.perfMode!=='eco'&&<div className="text-[10px] truncate" style={muted()}><span className={!tc?'text-black/30 dark:text-white/30':''}>{spotify.artist}</span></div>}
-        <div className="absolute top-3 right-3 text-[10px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
+        {spotify.playing&&spotify.artist&&settings.perfMode!=='eco'&&<div className="text-[10px] truncate" style={muted()}><span className={!tc?'text-black/60 dark:text-white/30':''}>{spotify.artist}</span></div>}
+        <div className="absolute top-3 right-3 text-[10px] font-bold" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>↗</span></div>
         <div className="flex items-end gap-[2px] h-5 mt-auto">
           {Array(12).fill(0).map((_,i)=>(
             <div key={i} className="flex-1 rounded-[2px_2px_0_0]"
@@ -259,10 +226,10 @@ export default function App() {
     ),
     procs: (
       <div style={cardStyle()} className={cardCls}>
-        <div className="text-[9px] font-bold tracking-[0.14em] mb-2" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/30 dark:text-white/30':''}>{t.topProcesses}</span></div>
+        <div className="text-[9px] font-bold tracking-[0.14em] mb-2" style={{color:tc?tc.accent:undefined,textShadow:tc&&!tc.flat?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/60 dark:text-white/30':''}>{t.topProcesses}</span></div>
         <div className="flex flex-col gap-1.5">
           {procs.length===0
-            ? <div className="text-[10px] py-2" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>No data</span></div>
+            ? <div className="text-[10px] py-2" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>No data</span></div>
             : procs.slice(0,5).map(p=>(
               <div key={p.pid} className="flex items-center gap-2 border-b pb-1.5 last:border-0 last:pb-0" style={tc?{borderColor:'rgba(255,255,255,0.05)'}:{borderColor:'rgba(0,0,0,0.04)'}}>
                 <ProcIcon exe={p.exe} name={p.name.replace(/\.exe$/i,'')} />
@@ -272,7 +239,7 @@ export default function App() {
                     <div className="h-full rounded-full transition-all duration-300" style={{width:`${Math.min(100,p.cpu_percent)}%`,background:tc?tc.sparkline:'#3b82f6'}} />
                   </div>
                 </div>
-                <span className="text-[9px] font-mono flex-shrink-0" style={muted()}><span className={!tc?'text-black/30 dark:text-white/30':''}>{p.cpu_percent.toFixed(1)}%</span></span>
+                <span className="text-[9px] font-mono flex-shrink-0" style={muted()}><span className={!tc?'text-black/60 dark:text-white/30':''}>{p.cpu_percent.toFixed(1)}%</span></span>
               </div>
             ))
           }
@@ -282,11 +249,11 @@ export default function App() {
     notes: (
       <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('notes')}>
         <div className="flex items-center justify-between">
-          <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/30 dark:text-white/30':''}>{t.notes}</span></div>
+          <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc&&!tc.flat?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/60 dark:text-white/30':''}>{t.notes}</span></div>
           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={tc?{background:'rgba(255,255,255,0.08)',color:tc.textMuted}:{background:'rgba(0,0,0,0.05)',color:'rgba(0,0,0,0.3)'}}>{notes.length}</span>
         </div>
         {notes.length===0
-          ? <div className="text-[11px] flex-1 flex items-center" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>{t.notesAdd}</span></div>
+          ? <div className="text-[11px] flex-1 flex items-center" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>{t.notesAdd}</span></div>
           : <div className="flex flex-col gap-1 flex-1">
               {notes.slice(0,3).map(n=>(
                 <div key={n.id} className="flex items-center gap-1.5">
@@ -294,34 +261,35 @@ export default function App() {
                   <span className="text-[10px] truncate" style={muted()}><span className={!tc?'text-[#555] dark:text-[#999]':''}>{n.text.length>28?n.text.slice(0,28)+'…':n.text}</span></span>
                 </div>
               ))}
-              {notes.length>3&&<div className="text-[9px] pl-2.5" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>{t.notesMore(notes.length-3)}</span></div>}
+              {notes.length>3&&<div className="text-[9px] pl-2.5" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>{t.notesMore(notes.length-3)}</span></div>}
             </div>
         }
-        <div className="text-[9px] mt-auto" style={muted()}><span className={!tc?'text-black/15 dark:text-white/15':''}>{t.noteAddBtn}</span></div>
-        <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
+        <div className="text-[9px] mt-auto" style={muted()}><span className={!tc?'text-black/50 dark:text-white/15':''}>{t.noteAddBtn}</span></div>
+        <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>↗</span></div>
       </div>
     ),
     timer: (
       <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('timer')}>
-        <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}>
-          <span className={!tc?'text-black/30 dark:text-white/30':''}>{t.timer?.toUpperCase() || 'TIMER'}</span>
+        <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc&&!tc.flat?'0 1px 5px rgba(0,0,0,0.9)':undefined}}>
+          <span className={!tc?'text-black/60 dark:text-white/30':''}>{t.timer?.toUpperCase() || 'TIMER'}</span>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center gap-1">
           <div className="font-mono text-[22px] font-extrabold tabular-nums" style={tc?{color:tc.textPrimary}:{}}>
             <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>00:00</span>
           </div>
           <div className="text-[9px]" style={muted()}>
-            <span className={!tc?'text-black/25 dark:text-white/25':''}>{t.timerStartHint}</span>
+            <span className={!tc?'text-black/60 dark:text-white/25':''}>{t.timerStartHint}</span>
           </div>
         </div>
-        <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>↗</span></div>
+        <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>↗</span></div>
       </div>
     ),
   };
 
   return (
     <div
-      className={cn('friday-root font-sans', bgClass)}
+      className={cn('friday-root font-sans flex', bgClass,
+        { left: 'flex-row', right: 'flex-row-reverse', top: 'flex-col', bottom: 'flex-col-reverse' }[profile.nav])}
       style={appStyle}
       onMouseDown={(e) => {
         const target = e.target as HTMLElement;
@@ -346,7 +314,7 @@ export default function App() {
         document.addEventListener('mouseup', onUp);
       }}
     >
-      {tc && <ArtistBackground theme={artistTheme ?? 'custom'} photo={photo} veil={customTheme?.veil} blurred={clearBoxes} />}
+      {customTheme && <ArtistBackground photo={photo} veil={customTheme?.veil} blurred={clearBoxes} />}
 
       {/* ── IDLE OVERLAY ────────────────────────────────────────────────── */}
       {isIdle && (
@@ -387,17 +355,21 @@ export default function App() {
         </div>
       )}
 
+      <NavBar position={profile.nav} text={t.nav} tc={tc} onMove={moveNav}
+        active={(['apps','storage','games','notes','settings'] as const).find(s => s === modal) ?? 'panel'}
+        onSelect={(section: NavSection) => setModal(section === 'panel' ? null : section)} />
+
       {/* Scrollable content layer */}
       <div className="friday-scroll">
 
         {/* ═══ HEADER ═══ */}
         <div style={cardStyle()} className={cn(cardCls,'flex items-center justify-between px-4 py-3.5')}>
           <div>
-            <div className="text-[9px] font-bold tracking-[0.18em]" style={muted()}><span className={!tc?'text-black/25 dark:text-white/25':''}>{t.systemMonitor}</span></div>
+            <div className="text-[9px] font-bold tracking-[0.18em]" style={muted()}><span className={!tc?'text-black/60 dark:text-white/25':''}>{t.systemMonitor}</span></div>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-[20px] font-extrabold tracking-tight" style={tc?{color:tc.textPrimary}:{}}>
                 <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>F.R.I.D.A.Y.</span>
-                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/20 dark:text-white/20':''}>v4.9.1</span></span>
+                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>v4.9.1</span></span>
               </span>
               <AnimatePresence mode="wait">
                 <motion.div key={settings.perfMode}
@@ -417,11 +389,11 @@ export default function App() {
           <div className="flex flex-col items-end gap-1.5">
             <button className="text-[13px] font-bold font-mono tabular-nums no-drag hover:opacity-70 transition-opacity flex items-center gap-1"
               style={tc?{color:tc.textPrimary}:{}} onClick={()=>setModal('worldclock')}>
-              <Clock size={10} className={!tc?'text-black/30 dark:text-white/30 opacity-60':''} style={tc?{color:tc.textMuted}:{}}/>
+              <Clock size={10} className={!tc?'text-black/60 dark:text-white/30 opacity-60':''} style={tc?{color:tc.textMuted}:{}}/>
               <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>{clock}</span>
             </button>
-            <div className="text-[10px]" style={muted()}><span className={!tc?'text-black/30 dark:text-white/30':''}>⏱ {fmtUptime(sys.uptime_secs)}</span></div>
-            <div className="text-[10px]" style={muted()}><span className={!tc?'text-black/30 dark:text-white/30':''}>🌤 {weather}</span></div>
+            <div className="text-[10px]" style={muted()}><span className={!tc?'text-black/60 dark:text-white/30':''}>⏱ {fmtUptime(sys.uptime_secs)}</span></div>
+            <div className="text-[10px]" style={muted()}><span className={!tc?'text-black/60 dark:text-white/30':''}>🌤 {weather}</span></div>
             <div className="flex gap-1 no-drag mt-0.5">
               {[
                 {icon:<Minus size={9} strokeWidth={3}/>,     title:'Minimize', color:'#febc2e', action:()=>getWin().then(w=>w.minimize())},
@@ -454,17 +426,14 @@ export default function App() {
         {/* ═══ BOTTOM BUTTONS ═══ */}
         <div className="grid grid-cols-3 gap-2 no-drag">
           {[
-            {icon:<Settings size={14}/>,  label:t.settings,  action:()=>setModal('settings')},
             {icon:<Activity size={14}/>,  label:t.insights.title, action:()=>setModal('insights')},
             {icon:<BarChart2 size={14}/>, label:t.changelog, action:()=>setModal('changelog')},
             {icon:<Image size={14}/>,     label:t.imageTools, action:()=>setModal('imagetools')},
-            {icon:<LayoutGrid size={14}/>, label:t.apps.title, action:()=>setModal('apps')},
-            {icon:<HardDrive size={14}/>, label:t.disk.title, action:()=>setModal('storage')},
           ].map(({icon,label,action})=>(
             <button key={label} onClick={action}
               style={tc?{background:tc.cardBg,borderColor:tc.cardBorder,color:tc.textMuted}:undefined}
               className={cn(btnBase,
-                !tc ? 'bg-white dark:bg-[#1c1c1e] text-black/40 dark:text-white/40 border-black/[0.07] dark:border-white/[0.08] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+                !tc ? 'bg-white dark:bg-[#1c1c1e] text-black/65 dark:text-white/40 border-black/[0.07] dark:border-white/[0.08] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
                     : 'hover:opacity-80')}>
               {icon}{label}
             </button>
@@ -484,7 +453,7 @@ export default function App() {
                     <button key={v} onClick={()=>updateSettings({darkTheme:i===1})}
                       style={settings.darkTheme===(i===1)&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                        !tc&&(settings.darkTheme===(i===1)?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                        !tc&&(settings.darkTheme===(i===1)?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'))}>
                       {i===0?t.light:t.dark}
                     </button>
                   ))}
@@ -496,7 +465,7 @@ export default function App() {
                     <button key={l} onClick={()=>updateSettings({language:l})}
                       style={settings.language===l&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                        !tc&&(settings.language===l?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                        !tc&&(settings.language===l?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'))}>
                       {{'en':'🇬🇧 EN','tr':'🇹🇷 TR','es':'🇪🇸 ES'}[l]}
                     </button>
                   ))}
@@ -508,7 +477,7 @@ export default function App() {
                     <button key={String(v)} onClick={async()=>{updateSettings({alwaysOnTop:v});try{(await getWin()).setAlwaysOnTop(v);}catch{}}}
                       style={settings.alwaysOnTop===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                        !tc&&(settings.alwaysOnTop===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                        !tc&&(settings.alwaysOnTop===v?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'))}>
                       {v?t.on:t.off}
                     </button>
                   ))}
@@ -520,7 +489,7 @@ export default function App() {
                     <button key={String(v)} onClick={()=>updateSettings({startWithWindows:v})}
                       style={settings.startWithWindows===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                        !tc&&(settings.startWithWindows===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                        !tc&&(settings.startWithWindows===v?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'))}>
                       {v?t.on:t.off}
                     </button>
                   ))}
@@ -532,7 +501,7 @@ export default function App() {
                     <button key={m} onClick={()=>updateSettings({perfMode:m})}
                       style={settings.perfMode===m&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                        !tc&&(settings.perfMode===m?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                        !tc&&(settings.perfMode===m?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'))}>
                       {PERF_CONFIG[m].icon} {PERF_CONFIG[m].label}
                     </button>
                   ))}
@@ -544,7 +513,7 @@ export default function App() {
                     <button key={String(v)} onClick={()=>updateSettings({autoModeEnabled:v})}
                       style={settings.autoModeEnabled===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                        !tc&&(settings.autoModeEnabled===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                        !tc&&(settings.autoModeEnabled===v?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'))}>
                       {v?t.on:t.off}
                     </button>
                   ))}
@@ -556,27 +525,26 @@ export default function App() {
                     <button key={String(v)} onClick={()=>updateSettings({manualLock:v})}
                       style={settings.manualLock===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                        !tc&&(settings.manualLock===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                        !tc&&(settings.manualLock===v?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'))}>
                       {v?t.on:t.off}
                     </button>
                   ))}
                 </div>
               )}] : []),
-              {id:'artistTheme', label: t.artistThemeLabel, ctrl:(
+              {id:'navPosition', label: t.nav.position, ctrl:(
                 <div className="flex gap-1 no-drag">
-                  {([['none','⬜ Off'],['icardi','⚽ İcardi'],['madison','💜 Madison']] as const).map(([v,lbl])=>(
-                    <button key={v}
-                      onClick={()=>updateSettings({manualTheme: v as 'none'|'madison'|'icardi'})}
-                      style={settings.manualTheme===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
+                  {NAV_POSITIONS.map(v=>(
+                    <button key={v} onClick={()=>moveNav(v)}
+                      style={profile.nav===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-2 py-1.5 rounded-lg text-[10px] font-semibold transition-all',
-                        !tc&&(settings.manualTheme===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
-                      {lbl}
+                        !tc&&(profile.nav===v?'bg-[#2563eb] text-white':'bg-black/[0.05] text-black/65'))}>
+                      {t.nav[v]}
                     </button>
                   ))}
                 </div>
               )},
               {id:'customTheme', label: t.customTheme.label, ctrl:(
-                <CustomThemeControl customTheme={settings.customTheme} manualTheme={settings.manualTheme} tc={tc} text={t.customTheme} onChange={updateSettings} />
+                <CustomThemeControl customTheme={settings.customTheme} manualTheme={settings.manualTheme} tc={tc} text={t.customTheme} offLabel={t.off} onChange={updateSettings} />
               )},
               ...(tc ? [{id:'clearBoxes', label: t.clearBoxesLabel, ctrl:(
                 <div className="flex gap-1 no-drag">
@@ -592,7 +560,7 @@ export default function App() {
               {id:'games', label: t.games.title, ctrl:(
                 <button onClick={()=>setModal('games')}
                   style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
-                  className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold no-drag', !tc&&'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40')}>
+                  className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold no-drag', !tc&&'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40')}>
                   {game.running ? t.games.playing(game.name) : t.games.open}
                 </button>
               )},
@@ -602,25 +570,10 @@ export default function App() {
                     <button key={String(v)} onClick={()=>updateSettings({checkUpdates:v})}
                       style={settings.checkUpdates===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
                       className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                        !tc&&(settings.checkUpdates===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
+                        !tc&&(settings.checkUpdates===v?'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'))}>
                       {v?t.on:t.off}
                     </button>
                   ))}
-                </div>
-              )},
-              {id:'photoRotation', label: t.photoRotationLabel, ctrl:(
-                <div className="flex items-center gap-2 no-drag">
-                  <span className="text-[9px]" style={tc?{color:tc.textMuted}:{}}><span className={!tc?'text-black/30 dark:text-white/30':''}>1 dk</span></span>
-                  <div className="flex gap-1">
-                    {[true,false].map(v=>(
-                      <button key={String(v)} onClick={()=>updateSettings({photoRotation:v})}
-                        style={settings.photoRotation===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
-                        className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                          !tc&&(settings.photoRotation===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
-                        {v?t.on:t.off}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               )},
             ].map(row=>(
@@ -640,7 +593,7 @@ export default function App() {
             <SettingsBackup settings={settings} text={t.settingsBackup} tc={tc} onRestore={updateSettings} />
           </div>
           <button onClick={()=>setModal(null)} style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
-            className={cn('mt-4 w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40 hover:bg-black/[0.07]')}>
+            className={cn('mt-4 w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/40 hover:bg-black/[0.07]')}>
             {t.close}
           </button>
         </Modal>
@@ -655,7 +608,7 @@ export default function App() {
               <div key={ver}>
                 <div className="flex items-center gap-2 mb-2 pb-2 border-b" style={tc?{borderColor:'rgba(255,255,255,0.06)'}:{borderColor:'rgba(0,0,0,0.05)'}}>
                   <span className="text-[13px] font-extrabold" style={tc?{color:tc.textPrimary}:{}}><span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>{ver}</span></span>
-                  {date&&<span className="text-[10px]" style={muted()}><span className={!tc?'text-black/25 dark:text-white/25':''}>{date}</span></span>}
+                  {date&&<span className="text-[10px]" style={muted()}><span className={!tc?'text-black/60 dark:text-white/25':''}>{date}</span></span>}
                 </div>
                 <div className="flex flex-col gap-1">
                   {items.map((item,i)=>(
@@ -669,12 +622,12 @@ export default function App() {
             ))}
           </div>
           <button onClick={()=>setModal(null)} style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
-            className={cn('mt-4 w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40 hover:bg-black/[0.07]')}>
+            className={cn('mt-4 w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/40 hover:bg-black/[0.07]')}>
             {t.close}
           </button>
         </Modal>
         {reportReady && (
-          <div className="fixed bottom-3 left-3 right-3 z-40 flex items-center gap-2 rounded-xl px-3 py-2 bg-[#1a1a1a] text-white shadow-lg no-drag">
+          <div className="fixed bottom-3 left-3 right-3 z-40 flex items-center gap-2 rounded-xl px-3 py-2 bg-[#2563eb] text-white shadow-lg no-drag">
             <span className="flex-1 min-w-0 truncate text-[11px] font-semibold">{t.games.reportReady(reportReady)}</span>
             <button onClick={()=>{ setInsightsTab('games'); setModal('insights'); setReportReady(null); }} className="text-[11px] font-bold text-blue-300">{t.games.view}</button>
             <button onClick={()=>setReportReady(null)} className="text-[11px] text-white/50">✕</button>

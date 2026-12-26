@@ -51,6 +51,7 @@ export const tr: I18n = {
   worldClock: 'Dünya Saati',
   searchCity: 'Şehir ara...',
   imageTools: 'Resim Araçları',
+  nav: { label: 'Bölümler', panel: 'Panel', apps: 'Uygulamalar', storage: 'Depolama', games: 'Oyun', notes: 'Notlar', settings: 'Ayarlar', position: 'Çubuk konumu', left: 'Sol', top: 'Üst', right: 'Sağ', bottom: 'Alt' },
   firstRunTitle: "F.R.I.D.A.Y.'e Hoş Geldin",
   firstRunDesc: 'Tüm özelliklere hızlı bir bakış:',
   tour: {
@@ -65,10 +66,8 @@ export const tr: I18n = {
   },
   gotIt: 'Anladım!',
   crash: { title: 'Bir şeyler ters gitti', hint: 'Pencere beklenmedik bir hatayla karşılaştı. Yeniden yüklemek çoğu zaman çözer; ayrıntılar günlük dosyasına yazıldı.', reload: 'Yeniden yükle' },
-  artistThemeLabel: 'Sanatçı Teması',
   customTheme: { label: 'Kendi resmim', choose: 'Resim seç', use: 'Benim', remove: 'Kaldır', busy: 'Hazırlanıyor…', errors: { notImage: 'Bu dosya bir resim değil.', tooLarge: 'Resim çok büyük.', failed: 'Resim kaydedilemedi.' } },
   clearBoxesLabel: 'Net Kutular',
-  photoRotationLabel: 'Foto Rotasyonu',
   dashboard: {
     edit: 'Düzenle',
     done: 'Bitti',

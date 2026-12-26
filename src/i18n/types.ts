@@ -49,6 +49,7 @@ export interface I18n {
   worldClock: string;
   searchCity: string;
   imageTools: string;
+  nav: { label: string; panel: string; apps: string; storage: string; games: string; notes: string; settings: string; position: string; left: string; top: string; right: string; bottom: string; };
   firstRunTitle: string;
   firstRunDesc: string;
   tour: {
@@ -63,10 +64,8 @@ export interface I18n {
   };
   gotIt: string;
   crash: { title: string; hint: string; reload: string };
-  artistThemeLabel: string;
   customTheme: { label: string; choose: string; use: string; remove: string; busy: string; errors: { notImage: string; tooLarge: string; failed: string } };
   clearBoxesLabel: string;
-  photoRotationLabel: string;
   dashboard: {
     edit: string;
     done: string;
