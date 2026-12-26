@@ -12,6 +12,11 @@ const ITEMS: Array<[NavSection, typeof Settings]> = [
   ['games', Gamepad2], ['notes', StickyNote], ['settings', Settings],
 ];
 
+/** Keeps the bar off the window's edges, like a floating panel. */
+const FLOAT: Record<NavPosition, string> = {
+  left: 'my-3 ml-3', right: 'my-3 mr-3', top: 'mx-3 mt-3', bottom: 'mx-3 mb-3',
+};
+
 /** Pointer travel before a press counts as dragging the bar, not as a click. */
 const DRAG_THRESHOLD = 8;
 
@@ -69,10 +74,10 @@ export function NavBar({ position, active, text, tc, onSelect, onMove }: Props) 
       <nav aria-label={text.label} onPointerDown={startDrag}
         // A drag that ends on a button must not open that section.
         onClickCapture={e => { if (dragged.current) { e.stopPropagation(); dragged.current = false; } }}
-        className={cn('no-drag relative z-10 flex-none flex gap-1 p-1.5 cursor-grab touch-none',
-          vertical ? 'flex-col justify-center' : 'flex-row',
-          !tc && 'bg-white/65 dark:bg-[#1c1c1e] backdrop-blur-md')}
-        style={tc ? { background: tc.cardBg } : undefined}>
+        className={cn('no-drag relative z-10 flex-none flex gap-1 p-1.5 rounded-2xl border backdrop-blur-md cursor-grab touch-none',
+          FLOAT[position], vertical ? 'flex-col' : 'flex-row',
+          !tc && 'bg-white/65 border-black/[0.09] dark:bg-[#1c1c1e] dark:border-white/[0.07]')}
+        style={tc ? { background: tc.cardBg, borderColor: tc.cardBorder } : undefined}>
         {ITEMS.map(([id, Icon]) => {
           const on = active === id;
           return (
