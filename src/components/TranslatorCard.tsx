@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { getSecret } from '@/store/storage';
 
 interface ThemeConfig {
+  flat?: boolean;
   accent: string;
   cardBg: string;
   cardBorder: string;
@@ -107,7 +108,7 @@ export function TranslatorCard({ tc, apiKey }: TranslatorCardProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="text-[9px] font-bold tracking-[0.14em]"
-          style={{ color: tc ? accent : undefined, textShadow: tc ? '0 1px 5px rgba(0,0,0,0.9)' : undefined }}>
+          style={{ color: tc ? accent : undefined, textShadow: tc && !tc.flat ? '0 1px 5px rgba(0,0,0,0.9)' : undefined }}>
           <span className={!tc ? 'text-black/60 dark:text-white/30' : ''}>AI ÇEVİRİ</span>
         </div>
         {loading && (

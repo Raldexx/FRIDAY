@@ -4,6 +4,7 @@ interface ArtistTC {
   cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; sparkline: string; accent: string;
   /** The box shows the sharp picture (clear boxes), so nothing behind it is blurred. */
   clear?: boolean;
+  flat?: boolean;
 }
 interface MetricCardProps {
   label:     string;
@@ -43,14 +44,14 @@ export function MetricCard({ label, value, sub, history, onClick, children, tc, 
         onClick && !tc && 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]',
         onClick && tc && 'hover:opacity-90',
       )}>
-      <div className="text-[9px] font-bold tracking-[0.12em] uppercase" style={{ color: labelClr, textShadow: tc ? '0 1px 4px rgba(0,0,0,0.8)' : undefined }}>{label}</div>
+      <div className="text-[9px] font-bold tracking-[0.12em] uppercase" style={{ color: labelClr, textShadow: tc && !tc.flat ? '0 1px 4px rgba(0,0,0,0.8)' : undefined }}>{label}</div>
       {/* One line with a fixed height: a long value gets a smaller font instead of a taller card.
           The ellipsis is only a safety net in case the font size could not be applied. */}
       <div className="h-[38px] flex items-center min-w-0">
         <div className="font-extrabold leading-none tracking-tight whitespace-nowrap overflow-hidden text-ellipsis max-w-full"
           style={{ fontSize: fitFontSize(value.length),
                    color: bigClr || (tc ? tc.textPrimary : undefined),
-                   textShadow: tc ? '0 1px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.7)' : undefined }}>
+                   textShadow: tc && !tc.flat ? '0 1px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.7)' : undefined }}>
           <span className={!tc && !danger ? 'text-[#1a1a1a] dark:text-[#e8e8ea]' : ''}>{value}</span>
         </div>
       </div>

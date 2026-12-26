@@ -15,6 +15,8 @@ export interface ThemeConfig {
   photo: string;
   /** Background of windows, when the card colour is too see-through for them. */
   modalBg?: string;
+  /** A plain background: text needs no shadow (shadows are for text over a picture). */
+  flat?: boolean;
 }
 
 /** The built-in dark look: graphite glass with a white accent. */
@@ -25,6 +27,7 @@ export const GRAPHITE: ThemeConfig = {
   cardBg:         'rgba(255,255,255,0.07)',
   cardBorder:     'rgba(255,255,255,0.16)',
   modalBg:        'rgba(30,30,34,0.90)',
+  flat:           true,
   textPrimary:    '#fafafa',
   textMuted:      'rgba(250,250,250,0.60)',
   sparkline:      '#e4e4e7',

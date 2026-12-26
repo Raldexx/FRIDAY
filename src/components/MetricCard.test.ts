@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { MetricCard } from '@/components/MetricCard';
+import { GRAPHITE } from '@/lib/theme';
 
 // Cards rendered without a theme are in light mode, which uses the darker shades.
 const RED = '#dc2626';
@@ -23,6 +24,16 @@ describe('MetricCard colour', () => {
 
   it('draws a speed in the accent colour when colorize is off', () => {
     expect(card({ value: '120 KB/s', colorize: false })).toContain('#2563eb');
+  });
+});
+
+describe('MetricCard text shadow', () => {
+  it('is not drawn on the flat graphite theme', () => {
+    expect(card({ value: '80%', tc: GRAPHITE })).not.toContain('text-shadow');
+  });
+
+  it('stays on a theme with a picture', () => {
+    expect(card({ value: '80%', tc: { ...GRAPHITE, flat: false } })).toContain('text-shadow');
   });
 });
 

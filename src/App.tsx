@@ -171,7 +171,7 @@ export default function App() {
     ? { background: boxTc!.cardBg, borderColor: tc.cardBorder, ...(clearBoxes ? {} : { backdropFilter:'blur(2px)', WebkitBackdropFilter:'blur(2px)' }), ...extra }
     : (extra || {});
   const txt  = (opacity?: string): React.CSSProperties => tc ? { color: opacity ? `rgba(${hexToRgb(tc.textPrimary)},${opacity})` : tc.textPrimary } : {};
-  const muted = (): React.CSSProperties => tc ? { color: tc.textMuted, textShadow:'0 1px 6px rgba(0,0,0,0.85)' } : {};
+  const muted = (): React.CSSProperties => tc ? { color: tc.textMuted, textShadow: tc.flat ? undefined : '0 1px 6px rgba(0,0,0,0.85)' } : {};
 
   function hexToRgb(hex: string): string {
     const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -223,7 +223,7 @@ export default function App() {
     ),
     procs: (
       <div style={cardStyle()} className={cardCls}>
-        <div className="text-[9px] font-bold tracking-[0.14em] mb-2" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/60 dark:text-white/30':''}>{t.topProcesses}</span></div>
+        <div className="text-[9px] font-bold tracking-[0.14em] mb-2" style={{color:tc?tc.accent:undefined,textShadow:tc&&!tc.flat?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/60 dark:text-white/30':''}>{t.topProcesses}</span></div>
         <div className="flex flex-col gap-1.5">
           {procs.length===0
             ? <div className="text-[10px] py-2" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>No data</span></div>
@@ -246,7 +246,7 @@ export default function App() {
     notes: (
       <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('notes')}>
         <div className="flex items-center justify-between">
-          <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/60 dark:text-white/30':''}>{t.notes}</span></div>
+          <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc&&!tc.flat?'0 1px 5px rgba(0,0,0,0.9)':undefined}}><span className={!tc?'text-black/60 dark:text-white/30':''}>{t.notes}</span></div>
           <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={tc?{background:'rgba(255,255,255,0.08)',color:tc.textMuted}:{background:'rgba(0,0,0,0.05)',color:'rgba(0,0,0,0.3)'}}>{notes.length}</span>
         </div>
         {notes.length===0
@@ -267,7 +267,7 @@ export default function App() {
     ),
     timer: (
       <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('timer')}>
-        <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc?'0 1px 5px rgba(0,0,0,0.9)':undefined}}>
+        <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc&&!tc.flat?'0 1px 5px rgba(0,0,0,0.9)':undefined}}>
           <span className={!tc?'text-black/60 dark:text-white/30':''}>{t.timer?.toUpperCase() || 'TIMER'}</span>
         </div>
         <div className="flex-1 flex flex-col items-center justify-center gap-1">
