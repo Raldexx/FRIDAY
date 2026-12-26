@@ -24,8 +24,8 @@ interface MetricCardProps {
 export function MetricCard({ label, value, sub, color, history, onClick, children, tc, colorize = true, noData }: MetricCardProps) {
   const danger   = colorize ? colorForPct(parseFloat(value)) : '';
   const labelClr = tc ? tc.accent : color;
-  const barClr   = tc ? tc.sparkline : (danger || color);
-  const bigClr   = tc ? tc.textPrimary : (danger || undefined);
+  const barClr   = danger || (tc ? tc.sparkline : color);
+  const bigClr   = danger || (tc ? tc.textPrimary : undefined);
 
   const recent = history.slice(-20);
   const max    = Math.max(...recent, 1);
@@ -52,7 +52,7 @@ export function MetricCard({ label, value, sub, color, history, onClick, childre
           style={{ fontSize: fitFontSize(value.length),
                    color: bigClr || (tc ? tc.textPrimary : undefined),
                    textShadow: tc ? '0 1px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.7)' : undefined }}>
-          <span className={!tc ? 'text-[#1a1a1a] dark:text-[#e8e8ea]' : ''}>{value}</span>
+          <span className={!tc && !danger ? 'text-[#1a1a1a] dark:text-[#e8e8ea]' : ''}>{value}</span>
         </div>
       </div>
       {sub && <div className="text-[10px] whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: tc ? tc.textMuted : undefined }}><span className={!tc ? 'text-black/30 dark:text-white/30' : ''}>{sub}</span></div>}

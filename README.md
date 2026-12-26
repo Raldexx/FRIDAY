@@ -160,7 +160,7 @@ Configure the application according to individual preferences.
 - Always-on-top window mode.
 - Start with system.
 - Eco, Normal, and Turbo performance modes.
-- Custom artist themes.
+- Graphite dark look, or your own picture as a theme.
 - Optional background photo rotation.
 - Interactive application tour.
 

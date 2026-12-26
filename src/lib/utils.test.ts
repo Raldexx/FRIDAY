@@ -35,15 +35,20 @@ describe('fmtUptime', () => {
 });
 
 describe('colorForPct', () => {
-  it('uses no special color up to 65%', () => {
+  it('has no colour below 75, or for a value that is not a number', () => {
     expect(colorForPct(0)).toBe('');
-    expect(colorForPct(65)).toBe('');
+    expect(colorForPct(74.9)).toBe('');
+    expect(colorForPct(NaN)).toBe('');
   });
 
-  it('turns amber above 65% and red above 85%', () => {
-    expect(colorForPct(66)).toBe('#f59e0b');
-    expect(colorForPct(85)).toBe('#f59e0b');
-    expect(colorForPct(86)).toBe('#ef4444');
+  it('starts yellow at 75 and is fully red from 95', () => {
+    expect(colorForPct(75)).toBe('#facc15');
+    expect(colorForPct(95)).toBe('#ef4444');
+    expect(colorForPct(100)).toBe('#ef4444');
+  });
+
+  it('moves from yellow towards red in between', () => {
+    expect(colorForPct(85)).toBe('#f5882d');
   });
 });
 

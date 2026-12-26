@@ -65,10 +65,8 @@ export const tr: I18n = {
   },
   gotIt: 'Anladım!',
   crash: { title: 'Bir şeyler ters gitti', hint: 'Pencere beklenmedik bir hatayla karşılaştı. Yeniden yüklemek çoğu zaman çözer; ayrıntılar günlük dosyasına yazıldı.', reload: 'Yeniden yükle' },
-  artistThemeLabel: 'Sanatçı Teması',
   customTheme: { label: 'Kendi resmim', choose: 'Resim seç', use: 'Benim', remove: 'Kaldır', busy: 'Hazırlanıyor…', errors: { notImage: 'Bu dosya bir resim değil.', tooLarge: 'Resim çok büyük.', failed: 'Resim kaydedilemedi.' } },
   clearBoxesLabel: 'Net Kutular',
-  photoRotationLabel: 'Foto Rotasyonu',
   dashboard: {
     edit: 'Düzenle',
     done: 'Bitti',

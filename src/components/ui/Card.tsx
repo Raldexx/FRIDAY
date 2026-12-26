@@ -13,11 +13,10 @@ interface CardProps {
   clickable?:  boolean;
   hover?:      boolean;
   onClick?:    () => void;
-  artistTheme?: 'madison' | 'icardi' | null;
   tc?:         ArtistTC | null;
 }
 
-export function Card({ children, className, clickable, hover, onClick, artistTheme, tc }: CardProps) {
+export function Card({ children, className, clickable, hover, onClick, tc }: CardProps) {
   const inlineStyle = tc ? {
     background: tc.cardBg,
     borderColor: tc.cardBorder,

@@ -165,30 +165,30 @@ describe('decide', () => {
 });
 
 describe('lookOf', () => {
-  const mine = { darkTheme: false, manualTheme: 'madison' as const, customTheme: null };
+  const mine = { darkTheme: false, manualTheme: 'custom' as const, customTheme: { file: 'bg-1.jpg', accent: '#aaaaaa', base: '#111111', veil: 0.3 } };
 
   it('keep leaves the user\'s own look alone', () => {
-    expect(lookOf({ mode: 'keep', theme: 'keep' }, mine)).toEqual({ dark: false, manualTheme: 'madison' });
+    expect(lookOf({ mode: 'keep', theme: 'keep' }, mine)).toEqual({ dark: false, manualTheme: 'custom' });
   });
 
   it('a profile can lay dark mode and a theme over it', () => {
-    expect(lookOf({ mode: 'dark', theme: 'icardi' }, mine)).toEqual({ dark: true, manualTheme: 'icardi' });
+    expect(lookOf({ mode: 'dark', theme: 'custom' }, mine)).toEqual({ dark: true, manualTheme: 'custom' });
     expect(lookOf({ mode: 'light', theme: 'none' }, { ...mine, darkTheme: true })).toEqual({ dark: false, manualTheme: 'none' });
   });
 
-  it('"none" is a choice too: no artist theme', () => {
+  it('"none" is a choice too: no picture theme', () => {
     expect(lookOf({ mode: 'keep', theme: 'none' }, mine).manualTheme).toBe('none');
   });
 
   it('the custom picture only counts if there is one', () => {
     const ct = { file: 'bg-1.jpg', accent: '#aaaaaa', base: '#111111', veil: 0.3 };
     expect(lookOf({ mode: 'keep', theme: 'custom' }, { ...mine, customTheme: ct }).manualTheme).toBe('custom');
-    expect(lookOf({ mode: 'keep', theme: 'custom' }, mine).manualTheme).toBe('none');
+    expect(lookOf({ mode: 'keep', theme: 'custom' }, { ...mine, customTheme: null }).manualTheme).toBe('none');
   });
 
   it('does not change the user\'s settings object', () => {
     const copy = { ...mine };
-    lookOf({ mode: 'dark', theme: 'icardi' }, mine);
+    lookOf({ mode: 'dark', theme: 'custom' }, mine);
     expect(mine).toEqual(copy);
   });
 });

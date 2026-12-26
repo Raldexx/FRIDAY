@@ -12,11 +12,12 @@ interface Props {
   manualTheme: Settings['manualTheme'];
   tc:          ThemeConfig | null;
   text:        I18n['customTheme'];
+  offLabel:    string;
   onChange:    (patch: Partial<Settings>) => void;
 }
 
 /** The "own picture" row in Settings: choose a picture, switch to it, remove it. */
-export function CustomThemeControl({ customTheme, manualTheme, tc, text, onChange }: Props) {
+export function CustomThemeControl({ customTheme, manualTheme, tc, text, offLabel, onChange }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -61,6 +62,7 @@ export function CustomThemeControl({ customTheme, manualTheme, tc, text, onChang
       </button>
       {customTheme && (
         <>
+          <button onClick={() => onChange({ manualTheme: 'none' })} {...look(manualTheme === 'none')}>{offLabel}</button>
           <button onClick={() => onChange({ manualTheme: 'custom' })} {...look(manualTheme === 'custom')}>{text.use}</button>
           <button onClick={() => void remove()} {...look(false)}>{text.remove}</button>
         </>

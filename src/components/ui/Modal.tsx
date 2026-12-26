@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface ThemeConfig {
-  cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; accent?: string;
+  cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; accent?: string; modalBg?: string;
 }
 interface ModalProps {
   open: boolean; onClose: () => void; title: string;
@@ -24,7 +24,7 @@ export function Modal({ open, onClose, title, children, wide, className, actions
               wide ? 'w-[580px]' : 'w-[360px]',
               !tc && 'bg-white dark:bg-[#1c1c1e]',
               className)}
-            style={tc ? { background: tc.cardBg, borderColor: tc.cardBorder, border: `1px solid ${tc.cardBorder}`, backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)' } : undefined}
+            style={tc ? { background: tc.modalBg ?? tc.cardBg, borderColor: tc.cardBorder, border: `1px solid ${tc.cardBorder}`, backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)' } : undefined}
             initial={{opacity:0,scale:0.95,y:8}} animate={{opacity:1,scale:1,y:0}} exit={{opacity:0,scale:0.95,y:8}}
             transition={{duration:0.18,ease:[0.34,1.56,0.64,1]}}>
             {/* Header */}

@@ -12,7 +12,7 @@ function card(props: Record<string, unknown>) {
 
 describe('MetricCard colour', () => {
   it('turns a high percentage red', () => {
-    expect(card({ value: '90%' })).toContain(RED);
+    expect(card({ value: '96%' })).toContain(RED);
   });
 
   it('does not read a speed as a percentage when colorize is off', () => {

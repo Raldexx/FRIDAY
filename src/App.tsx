@@ -35,9 +35,7 @@ import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
 import { DashboardControls } from '@/components/dashboard/DashboardControls';
 import { useClock } from '@/hooks/useClock';
 import { useNotes } from '@/hooks/useNotes';
-import { getArtistTheme, THEME_CFG, type ArtistTheme, type ThemeConfig } from '@/lib/theme';
-import { ICARDI_IMG, ICARDI_IMG2 } from '@/assets/icardi';
-import { MADISON_IMG, MADISON_IMG2 } from '@/assets/madison';
+import { GRAPHITE, type ThemeConfig } from '@/lib/theme';
 import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
 import { activeProfile, trayProfiles, setActive, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings } from '@/lib/dashboard';
 
@@ -135,11 +133,7 @@ export default function App() {
     };
   }, [resetIdleTimer]);
 
-  // Theme: manual override from settings, or auto-detected from playing track
-  const autoTheme: ArtistTheme = spotify.playing ? getArtistTheme(spotify.artist, spotify.track) : null;
   const customTheme = look.manualTheme === 'custom' ? settings.customTheme : null;
-  const artistTheme: ArtistTheme = look.manualTheme === 'madison' || look.manualTheme === 'icardi' ? look.manualTheme
-    : look.manualTheme === 'custom' ? null : autoTheme;
 
   // The user's own picture is kept as a file; read it once per file.
   const [customPhoto, setCustomPhoto] = useState('');
@@ -151,39 +145,9 @@ export default function App() {
     return () => { alive = false; };
   }, [customFile]);
 
-  // Photo rotation
-  const ICARDI_PHOTOS  = [ICARDI_IMG, ICARDI_IMG2];
-  const MADISON_PHOTOS = [MADISON_IMG, MADISON_IMG2];
-  const [photoIndex, setPhotoIndex] = useState(() => Math.floor(Math.random() * 2));
-  // keep a ref so the interval always reads the latest value without re-creating
-  const photoIndexRef = useRef(photoIndex);
-  photoIndexRef.current = photoIndex;
-
-  // Reset to random photo when theme changes
-  useEffect(() => {
-    setPhotoIndex(Math.floor(Math.random() * 2));
-  }, [artistTheme]);
-
-  // 60-second rotation — recreated whenever rotation toggle or theme changes
-  useEffect(() => {
-    if (!artistTheme || !settings.photoRotation) return;
-
-    // advance immediately after first 60s
-    const id = setInterval(() => {
-      setPhotoIndex(prev => (prev + 1) % 2);
-    }, 60_000);
-
-    return () => clearInterval(id);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [artistTheme, settings.photoRotation]);
-
-  const currentPhoto = artistTheme === 'icardi'
-    ? ICARDI_PHOTOS[photoIndex % ICARDI_PHOTOS.length]
-    : artistTheme === 'madison'
-    ? MADISON_PHOTOS[photoIndex % MADISON_PHOTOS.length]
-    : '';
   const customConfig = useMemo(() => (customTheme ? customThemeConfig(customTheme) : null), [customTheme]);
-  const tc: ThemeConfig|null = customConfig ?? (artistTheme ? THEME_CFG[artistTheme] : null);
+  // Dark mode is graphite unless the user's own picture is in use; light mode has no theme object.
+  const tc: ThemeConfig|null = customConfig ?? (look.dark ? GRAPHITE : null);
 
   useEffect(() => { document.documentElement.classList.toggle('dark', look.dark); }, [look.dark]);
   useEffect(() => { if (!settings.tourSeen) { const timer = setTimeout(()=>setShowTour(true),800); return ()=>clearTimeout(timer); } }, []);
@@ -192,13 +156,13 @@ export default function App() {
   function openChart(key: ChartKey) { setChartKey(key); setModal('chart'); }
 
   const perfCfg = PERF_CONFIG[settings.perfMode];
-  const photo = tc ? (customTheme ? customPhoto : currentPhoto) : '';
+  const photo = customTheme ? customPhoto : '';
   const clearBoxes = settings.clearBoxes && photo !== '';
   // The picture is written once, here; the clear boxes refer to it.
   const appStyle = (tc ? { background: tc.bg, ...(clearBoxes ? { '--photo': `url("${photo}")` } : {}) } : {}) as React.CSSProperties;
   // Only the dashboard boxes change; windows and menus keep the normal theme.
   const boxTc = tc && clearBoxes
-    ? { ...tc, cardBg: boxBackground(customTheme ? 'custom' : artistTheme ?? 'custom', customTheme?.veil ?? 0.28), clear: true }
+    ? { ...tc, cardBg: boxBackground(customTheme?.veil ?? 0.28), clear: true }
     : tc;
   const bgClass = tc ? '' : 'bg-[#f5f5f7] dark:bg-[#111113]';
 
@@ -346,7 +310,7 @@ export default function App() {
         document.addEventListener('mouseup', onUp);
       }}
     >
-      {tc && <ArtistBackground theme={artistTheme ?? 'custom'} photo={photo} veil={customTheme?.veil} blurred={clearBoxes} />}
+      {customTheme && <ArtistBackground photo={photo} veil={customTheme?.veil} blurred={clearBoxes} />}
 
       {/* ── IDLE OVERLAY ────────────────────────────────────────────────── */}
       {isIdle && (
@@ -562,21 +526,8 @@ export default function App() {
                   ))}
                 </div>
               )}] : []),
-              {id:'artistTheme', label: t.artistThemeLabel, ctrl:(
-                <div className="flex gap-1 no-drag">
-                  {([['none','⬜ Off'],['icardi','⚽ İcardi'],['madison','💜 Madison']] as const).map(([v,lbl])=>(
-                    <button key={v}
-                      onClick={()=>updateSettings({manualTheme: v as 'none'|'madison'|'icardi'})}
-                      style={settings.manualTheme===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
-                      className={cn('px-2 py-1.5 rounded-lg text-[10px] font-semibold transition-all',
-                        !tc&&(settings.manualTheme===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
-                      {lbl}
-                    </button>
-                  ))}
-                </div>
-              )},
               {id:'customTheme', label: t.customTheme.label, ctrl:(
-                <CustomThemeControl customTheme={settings.customTheme} manualTheme={settings.manualTheme} tc={tc} text={t.customTheme} onChange={updateSettings} />
+                <CustomThemeControl customTheme={settings.customTheme} manualTheme={settings.manualTheme} tc={tc} text={t.customTheme} offLabel={t.off} onChange={updateSettings} />
               )},
               ...(tc ? [{id:'clearBoxes', label: t.clearBoxesLabel, ctrl:(
                 <div className="flex gap-1 no-drag">
@@ -606,21 +557,6 @@ export default function App() {
                       {v?t.on:t.off}
                     </button>
                   ))}
-                </div>
-              )},
-              {id:'photoRotation', label: t.photoRotationLabel, ctrl:(
-                <div className="flex items-center gap-2 no-drag">
-                  <span className="text-[9px]" style={tc?{color:tc.textMuted}:{}}><span className={!tc?'text-black/30 dark:text-white/30':''}>1 dk</span></span>
-                  <div className="flex gap-1">
-                    {[true,false].map(v=>(
-                      <button key={String(v)} onClick={()=>updateSettings({photoRotation:v})}
-                        style={settings.photoRotation===v&&tc?{background:tc.accent,color:'#000'}:tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
-                        className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-                          !tc&&(settings.photoRotation===v?'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]':'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'))}>
-                        {v?t.on:t.off}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               )},
             ].map(row=>(
