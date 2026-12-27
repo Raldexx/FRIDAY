@@ -1,9 +1,8 @@
-import type { ArtistTheme } from '@/lib/theme';
-import { photoPosition } from '@/lib/clearBoxes';
+import { PHOTO_POSITION } from '@/lib/clearBoxes';
 
-// ── Artist Background — only photo + dark veil, zero decorations ─────────────
+// ── Picture background — only photo + dark veil, zero decorations ─────────────
 // `veil` is the strength of the dark layer; a custom picture sets its own so text stays readable.
-export function ArtistBackground({ theme, photo, veil = 0.28, blurred = false }: { theme: NonNullable<ArtistTheme> | 'custom'; photo: string; veil?: number; blurred?: boolean }) {
+export function ArtistBackground({ photo, veil = 0.28, blurred = false }: { photo: string; veil?: number; blurred?: boolean }) {
   return (
     <div style={{ position:'absolute', inset:0, pointerEvents:'none', overflow:'hidden', zIndex:0, borderRadius:'inherit' }}>
       {/* key={photo} forces React to remount the img on every photo change → CSS fade-in plays */}
@@ -18,7 +17,7 @@ export function ArtistBackground({ theme, photo, veil = 0.28, blurred = false }:
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: photoPosition(theme),
+          objectPosition: PHOTO_POSITION,
           opacity: 0.85,
           filter: blurred ? 'brightness(0.70) blur(14px)' : 'brightness(0.70) saturate(1.0)',
           // hides the soft edge a blur leaves

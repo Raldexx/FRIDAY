@@ -71,7 +71,7 @@ export function AutomationSection({ dashboard, active, t, tc, hasCustom, onChang
   const fieldStyle: CSSProperties | undefined = tc ? { background: 'rgba(255,255,255,0.08)', color: tc.textPrimary, colorScheme: 'dark' } : undefined;
 
   const themes: Array<[Appearance['theme'], string]> = [
-    ['keep', a.themeKeep], ['none', a.themeNone], ['madison', 'Madison'], ['icardi', 'İcardi'],
+    ['keep', a.themeKeep], ['none', a.themeNone],
   ];
   if (hasCustom || active.appearance.theme === 'custom') themes.push(['custom', a.themeMine]);
 

@@ -21,6 +21,7 @@ mod storage;
 mod system_info;
 mod tray_profiles;
 mod update;
+mod webview_memory;
 mod weather;
 
 use tauri::{
@@ -48,7 +49,7 @@ pub fn run() {
             }
 
             let show = MenuItem::with_id(app, "show", "Show / Hide", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit F.R.I.D.A.Y.", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit P.D.C.C.", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
             // The window adds its profile list to this same menu (tray_set_profiles).
             app.manage(tray_profiles::TrayMenu::new(menu.clone()));
@@ -56,7 +57,7 @@ pub fn run() {
             // The tray icon is built here only. tauri.conf.json used to define one as well,
             // which gave two icons (one of them blank and without any menu).
             let mut tray = TrayIconBuilder::with_id("main")
-                .tooltip("F.R.I.D.A.Y.")
+                .tooltip("P.D.C.C.")
                 .menu(&menu)
                 .show_menu_on_left_click(false) // left click = show/hide, right click = menu
                 .on_menu_event(|app, event| match event.id.as_ref() {
@@ -142,7 +143,7 @@ pub fn run() {
             auto_mode::detect_auto_performance_mode,
         ])
         .run(tauri::generate_context!())
-        .expect("error running F.R.I.D.A.Y.");
+        .expect("error running P.D.C.C.");
 }
 
 /// Windows 11 rounds the corners of undecorated windows on its own. The app wants a square

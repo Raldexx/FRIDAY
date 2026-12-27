@@ -182,7 +182,7 @@ pub fn message(alert: &Alert, lang: &str) -> (String, String) {
         (_, Kind::Disk) => format!("Disk is almost full: {v}% used (limit {t}%)"),
         (_, Kind::Temp) => format!("Temperature is high: {v}°C (limit {t}°C)"),
     };
-    ("F.R.I.D.A.Y.".to_string(), body)
+    ("P.D.C.C.".to_string(), body)
 }
 
 // ── Live state ────────────────────────────────────────────────────────────────

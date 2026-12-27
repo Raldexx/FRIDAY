@@ -210,6 +210,7 @@ fn visibility_changed(last: &AtomicBool, visible: bool) -> bool {
 pub fn set_window_visible<R: tauri::Runtime>(app: &tauri::AppHandle<R>, visible: bool) {
     if visibility_changed(&WINDOW_VISIBLE, visible) {
         PACER.set_visible(visible);
+        crate::webview_memory::follow_visibility(app, visible);
         let _ = app.emit(VISIBILITY_EVENT, visible);
     }
 }

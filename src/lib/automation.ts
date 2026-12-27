@@ -106,7 +106,7 @@ export function decide(state: AutoState, matched: string[], savedActiveId: strin
 
 export interface LookInput {
   darkTheme:   boolean;
-  manualTheme: 'none' | 'madison' | 'icardi' | 'custom';
+  manualTheme: 'none' | 'custom';
   customTheme: CustomTheme | null;
 }
 

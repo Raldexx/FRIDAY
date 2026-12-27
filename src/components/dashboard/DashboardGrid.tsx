@@ -81,7 +81,7 @@ export function DashboardGrid({ cards, nodes, editing, t, accent, onMove, onStep
   const btn = 'w-6 h-6 rounded-md flex items-center justify-center bg-black/60 text-white hover:bg-black/80 disabled:opacity-30 disabled:cursor-default';
 
   return (
-    <div ref={gridRef} className="grid grid-cols-2 gap-2" style={{ gridAutoFlow: 'dense' }}>
+    <div ref={gridRef} className="grid grid-cols-2 min-[720px]:grid-cols-3 gap-2" style={{ gridAutoFlow: 'dense' }}>
       {shown.map((card, i) => {
         const dragged = drag?.id === card.id;
         const over = drag?.overId === card.id;
@@ -90,8 +90,8 @@ export function DashboardGrid({ cards, nodes, editing, t, accent, onMove, onStep
             layout={editing ? 'position' : false}
             layoutDependency={layoutKey}
             transition={{ type: 'spring', stiffness: 520, damping: 40 }}
-            className={cn('relative grid min-w-0', editing && 'transition-opacity duration-150', dragged && 'opacity-40')}
-            style={card.size === 'full' ? { gridColumn: 'span 2' } : undefined}>
+            className={cn('card-in relative grid min-w-0', editing && 'transition-opacity duration-150', dragged && 'opacity-40')}
+            style={{ animationDelay: `${i * 50}ms`, ...(card.size === 'full' ? { gridColumn: 'span 2' } : {}) }}>
             {nodes[card.id]}
             {editing && (
               <motion.div

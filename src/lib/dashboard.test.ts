@@ -19,7 +19,7 @@ describe('default dashboard', () => {
 
   it('standard is the screen the app had before: every card, in the old order and widths', () => {
     const cards = activeProfile(defaultDashboard()).cards;
-    expect(shown(cards)).toEqual(['cpu', 'ram', 'gpu', 'net', 'disk', 'spotify', 'procs', 'notes', 'timer']);
+    expect(shown(cards)).toEqual(['cpu', 'ram', 'gpu', 'net', 'disk', 'spotify', 'procs', 'notes']);
     expect(cards.filter(c => c.size === 'full').map(c => c.id)).toEqual(['procs']);
   });
 
@@ -133,8 +133,8 @@ describe('editing the look, the condition and the switch', () => {
   const profileOf = (d: ReturnType<typeof defaultDashboard>, id: string) => d.profiles.find(p => p.id === id)!;
 
   it('changes only the look of the chosen profile', () => {
-    const d = setAppearance(defaultDashboard(), 'minimal', { mode: 'dark', theme: 'icardi' });
-    expect(profileOf(d, 'minimal').appearance).toEqual({ mode: 'dark', theme: 'icardi' });
+    const d = setAppearance(defaultDashboard(), 'minimal', { mode: 'dark', theme: 'custom' });
+    expect(profileOf(d, 'minimal').appearance).toEqual({ mode: 'dark', theme: 'custom' });
     expect(profileOf(d, 'standard').appearance).toEqual({ mode: 'keep', theme: 'keep' });
   });
 
@@ -168,7 +168,7 @@ describe('editing the look, the condition and the switch', () => {
 
   it('what is edited survives a save and load', () => {
     let d = setCondition(defaultDashboard(), 'standard', { kind: 'song', match: 'Madison' });
-    d = setAutoEnabled(setAppearance(d, 'standard', { mode: 'light', theme: 'madison' }), 'standard', true);
+    d = setAutoEnabled(setAppearance(d, 'standard', { mode: 'light', theme: 'custom' }), 'standard', true);
     expect(normalizeDashboard(JSON.parse(JSON.stringify(d)))).toEqual(d);
   });
 
@@ -281,7 +281,7 @@ describe('moving and changing cards', () => {
     const before = ids(cards);
     expect(moveCard(cards, 'cpu', 'cpu')).toBe(cards);
     expect(moveCard(cards, 'cpu', 'nope' as never)).toBe(cards);
-    moveCard(cards, 'cpu', 'timer');
+    moveCard(cards, 'cpu', 'notes');
     expect(ids(cards)).toEqual(before);
   });
 
@@ -292,7 +292,7 @@ describe('moving and changing cards', () => {
 
   it('does not step past either end', () => {
     expect(moveStep(cards, 'cpu', -1)).toBe(cards);
-    expect(moveStep(cards, 'timer', 1)).toBe(cards);
+    expect(moveStep(cards, 'notes', 1)).toBe(cards);
   });
 
   it('toggles the width and hides or shows a card', () => {
@@ -383,7 +383,7 @@ describe('profiles', () => {
   it('reset also brings back the look, the hours and a switched-off switch', () => {
     let d = setAutoEnabled(defaultDashboard(), 'night', true);
     d = setCondition(d, 'night', { kind: 'program', exe: 'game' });
-    d = setAutoEnabled(setAppearance(d, 'night', { mode: 'light', theme: 'madison' }), 'night', true);
+    d = setAutoEnabled(setAppearance(d, 'night', { mode: 'light', theme: 'custom' }), 'night', true);
     expect(isPresetDefault(d.profiles.find(p => p.id === 'night')!)).toBe(false);
 
     d = resetProfile(d, 'night');
@@ -425,5 +425,14 @@ describe('profiles', () => {
     expect(d.profiles).toHaveLength(1);
     const same: DashboardSettings = deleteProfile(d, 'nope');
     expect(same).toBe(d);
+  });
+});
+
+describe('removed artist themes', () => {
+  it('become the default look', () => {
+    for (const theme of ['madison', 'icardi']) {
+      const saved = setAppearance(defaultDashboard(), 'minimal', { mode: 'dark', theme: theme as never });
+      expect(normalizeDashboard(saved).profiles.find(p => p.id === 'minimal')?.appearance).toEqual({ mode: 'dark', theme: 'none' });
+    }
   });
 });

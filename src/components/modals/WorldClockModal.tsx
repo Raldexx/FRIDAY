@@ -42,7 +42,7 @@ export function WorldClockModal({ open, onClose, t, tc }: { open:boolean; onClos
               <div className="text-[12px] font-semibold" style={{color:tc?tc.textPrimary:undefined}}
                 >{city.name}</div>
               <div className="text-[9px]" style={{color:tc?tc.textMuted:undefined}}
-                ><span className={!tc?'text-black/30 dark:text-white/30':''}>{getCityDate(city.tz)}</span></div>
+                ><span className={!tc?'text-black/60 dark:text-white/30':''}>{getCityDate(city.tz)}</span></div>
             </div>
             <div className="font-mono text-[14px] font-bold tabular-nums" style={{color:tc?tc.accent:undefined}}
               ><span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>{getCityTime(city.tz)}</span></div>
@@ -51,7 +51,7 @@ export function WorldClockModal({ open, onClose, t, tc }: { open:boolean; onClos
       </div>
       <button onClick={onClose} style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
         className={cn('mt-3 w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',
-          !tc && 'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40 hover:bg-black/[0.07]')}>
+          !tc && 'bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/40 hover:bg-black/[0.07]')}>
         {t.close}
       </button>
     </Modal>

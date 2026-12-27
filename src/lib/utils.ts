@@ -30,8 +30,13 @@ export function fmtUptime(secs: number): string {
   return `${h}h ${m}m`;
 }
 
-export function colorForPct(pct: number): string {
-  if (pct > 85) return '#ef4444';
-  if (pct > 65) return '#f59e0b';
-  return '';
+/** Empty below 75. Yellow at 75, then slowly turning red, fully red from 95 on.
+ *  On a light background the same steps use darker shades, so the number stays readable. */
+export function colorForPct(pct: number, onLight = false): string {
+  if (!(pct >= 75)) return '';
+  const t = Math.min(1, (pct - 75) / 20);
+  const mix = (from: number, to: number) => Math.round(from + (to - from) * t).toString(16).padStart(2, '0');
+  return onLight
+    ? `#${mix(0xb4, 0xdc)}${mix(0x53, 0x26)}${mix(0x09, 0x26)}`
+    : `#${mix(0xfa, 0xef)}${mix(0xcc, 0x44)}${mix(0x15, 0x44)}`;
 }

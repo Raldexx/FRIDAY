@@ -183,7 +183,7 @@ async fn respond(sock: &mut tokio::net::TcpStream, status: &str, body: &str) {
     let _ = sock.shutdown().await;
 }
 
-const PAGE_OK: &str = "<html><body style=\"font-family:sans-serif;text-align:center;padding-top:15vh\"><h2>F.R.I.D.A.Y. connected to Spotify \u{2705}</h2><p>You can close this tab.</p></body></html>";
+const PAGE_OK: &str = "<html><body style=\"font-family:sans-serif;text-align:center;padding-top:15vh\"><h2>P.D.C.C. connected to Spotify \u{2705}</h2><p>You can close this tab.</p></body></html>";
 const PAGE_DENIED: &str = "<html><body style=\"font-family:sans-serif;text-align:center;padding-top:15vh\"><h2>Spotify login was cancelled</h2><p>You can close this tab.</p></body></html>";
 
 /// Browsers sometimes hit /favicon.ico too, so keep accepting until the real callback arrives.

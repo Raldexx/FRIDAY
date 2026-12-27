@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { inTauri } from '@/lib/tauri';
 
 // Anything worth knowing about goes to the console and, in the desktop app, to the log
-// file kept by Rust (logs/friday.log in the app data folder).
+// file kept by Rust (logs/pdcc.log in the app data folder).
 
 type Level = 'error' | 'warn' | 'info';
 

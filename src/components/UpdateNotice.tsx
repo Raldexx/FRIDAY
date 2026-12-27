@@ -48,7 +48,7 @@ export function UpdateNotice({ enabled, text, tc }: Props) {
         {installing ? text.installing : text.install}
       </button>
       {!installing && (
-        <button onClick={() => setVersion('')} className="text-[10px] text-black/40 dark:text-white/40" style={tc ? { color: tc.textMuted } : undefined}>
+        <button onClick={() => setVersion('')} className="text-[10px] text-black/65 dark:text-white/40" style={tc ? { color: tc.textMuted } : undefined}>
           {text.later}
         </button>
       )}

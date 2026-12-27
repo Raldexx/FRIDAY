@@ -1,500 +1,185 @@
-# F.R.I.D.A.Y.
-### A Modern Desktop Companion
+<div align="center">
 
-F.R.I.D.A.Y. is a Windows desktop application that brings system monitoring, productivity utilities, media integration, and desktop customization together in a unified interface.
+<img src="src-tauri/icons/128x128.png" width="96" alt="P.D.C.C. logo">
 
-Built with **Rust, Tauri 2, React, and TypeScript**, it combines native system capabilities with a modern frontend architecture to deliver a responsive and lightweight desktop experience.
+# P.D.C.C.
 
-<p align="center">
-  <a href="https://github.com/Raldexx/FRIDAY">
-    <img src="https://img.shields.io/github/stars/Raldexx/FRIDAY?style=flat-square" alt="GitHub Stars">
-  </a>
-  <a href="https://github.com/Raldexx/FRIDAY/releases">
-    <img src="https://img.shields.io/github/v/release/Raldexx/FRIDAY?style=flat-square" alt="Latest Release">
-  </a>
-  <a href="https://github.com/Raldexx/FRIDAY/actions">
-    <img src="https://img.shields.io/github/actions/workflow/status/Raldexx/FRIDAY/build.yml?style=flat-square" alt="Build Status">
-  </a>
-</p>
+**Personal Desktop Control Center**
 
-<p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="#technology-stack">Technology Stack</a> ·
-  <a href="#project-structure">Project Structure</a> ·
-  <a href="#contributing">Contributing</a>
-</p>
+System monitoring, storage insight and everyday tools for Windows, in one lightweight app.
+
+[![Latest release](https://img.shields.io/github/v/release/Raldexx/FRIDAY?style=flat-square&label=release)](https://github.com/Raldexx/FRIDAY/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/Raldexx/FRIDAY/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Raldexx/FRIDAY/actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D4?style=flat-square)
+![Built with](https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri%202-333333?style=flat-square)
+
+[**Download**](https://github.com/Raldexx/FRIDAY/releases/latest) · [Features](#features) · [Privacy](#privacy) · [Development](#development) · [Support](#support)
+
+</div>
 
 ---
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/dark.png" alt="P.D.C.C. dashboard in the dark theme"></td>
+<td width="50%"><img src="docs/screenshots/light.png" alt="P.D.C.C. dashboard in the light theme"></td>
+</tr>
+<tr>
+<td align="center">Dark</td>
+<td align="center">Light</td>
+</tr>
+</table>
 
 ## Overview
 
-F.R.I.D.A.Y. is designed to simplify everyday desktop interactions by combining frequently used utilities into a single application.
+P.D.C.C. brings the information and utilities you reach for during the day into a single window that stays out of the way. It reads system metrics natively in Rust, draws its interface with React, and lowers its own memory and processor use while hidden in the tray.
 
-Instead of switching between multiple applications for system information, media tracking, file operations, and productivity tasks, users can access these tools through one consistent interface.
-
-The project focuses on:
-
-- Native desktop integration.
-- Responsive and intuitive user interfaces.
-- Lightweight application architecture.
-- Windows 10 / 11 support.
-- Practical everyday functionality.
-- Customization and accessibility.
+> P.D.C.C. was previously released as **F.R.I.D.A.Y.** Upgrading keeps your settings and notes. See [Upgrading from F.R.I.D.A.Y.](#upgrading-from-friday)
 
 ## Features
 
-### System Monitoring
-
-Monitor important system metrics through a centralized dashboard.
-
-- Real-time CPU utilization.
-- RAM usage and memory statistics.
-- GPU temperature monitoring, depending on hardware support.
-- Disk usage and available storage.
-- Network download and upload speeds.
-- System uptime.
-- Top CPU-consuming processes.
-- Historical performance charts.
-- Interactive metric cards with 60-second history.
-
-### Custom Dashboard
-
-Arrange the main screen the way you want it.
-
-- Nine cards: CPU, RAM, GPU, Network, Disk, Spotify, Processes, Notes and Timer.
-- Show or hide each card, and make it half or full width.
-- Drag cards into any order. Move-earlier and move-later buttons work from the keyboard.
-- Profiles: three ready layouts (Standard, Minimal, Monitor) plus your own, up to 12. A ready profile can be put back to its original layout at any time.
-
-### Hardware Insights
-
-A report on how your computer behaved over the last 5, 15 or 60 minutes.
-
-- Minimum, average and maximum for CPU, RAM, CPU temperature, GPU temperature and download speed, each with a small chart.
-- Disk usage.
-- A sensor that cannot be read shows "No data" instead of a made-up number.
-
-### Smart Notifications
-
-Windows notifications when something stays too high for too long.
-
-- Rules for CPU, RAM, disk and temperature.
-- A notification appears only when the value stays above the limit for a set time (30 seconds by default), and the same alert is not repeated until a cooldown has passed (10 minutes by default).
-- Off by default. Works while the window is hidden in the tray.
-
-### Media Integration
-
-Access currently playing music information directly from the desktop.
-
-- Spotify playback detection.
-- Current track and artist information.
-- Album artwork support.
-- Playback progress information through optional API integration.
-- Music visualizer.
-- Recently played session history.
-
-Spotify Web API integration is optional. Basic playback detection does not require a Spotify developer application.
-
-### Image Tools
-
-Built-in image processing utilities for common editing tasks.
-
-**Image Editor**
-- Grayscale conversion.
-- Color inversion.
-- Sepia filter.
-- Blur.
-- Brightness adjustment.
-- Contrast adjustment.
-- Live preview.
-
-**Image Upscaling**
-- Lanczos resampling.
-- 2x, 3x, and 4x scaling.
-- Browser-side processing.
-
-### File Management
-
-Organize files through a centralized interface.
-
-- File categorization.
-- Image, video, audio, document, code, archive, and application detection.
-- File copying and moving operations.
-- Simplified file organization workflow.
-
-### Productivity Tools
-
-A collection of lightweight tools for everyday tasks.
-
-**Notes**
-- Create, edit, and delete notes.
-- Persistent local storage.
-- Quick access to saved content.
-
-**Timer & Stopwatch**
-- Independent countdown and stopwatch modes.
-- System notifications when countdowns finish.
-
-**World Clock**
-- Local time across 20 major cities.
-- Searchable city list.
-- Live time updates.
-
-### Idle Mode
-
-A minimal overlay that activates after a period of inactivity.
-
-- Automatic activation after 15 minutes.
-- Digital clock.
-- CPU and RAM indicators.
-- GPU temperature information when available.
-- Return to the main interface through user interaction.
-
-### Application Customization
-
-Configure the application according to individual preferences.
-
-- Light and dark themes.
-- English, Turkish, and Spanish localization.
-- Always-on-top window mode.
-- Start with system.
-- Eco, Normal, and Turbo performance modes.
-- Custom artist themes.
-- Optional background photo rotation.
-- Interactive application tour.
-
-### Desktop Experience
-
-The interface is designed around a clean and consistent desktop experience.
-
-- Custom frameless window.
-- Custom window controls.
-- Resizable application window.
-- Square-corner interface.
-- Smooth transitions and animations.
-- Native desktop functionality.
-
----
-
-## Supported Platforms
-
-F.R.I.D.A.Y. is a Windows-only application.
-
-| Operating System | Architecture |
+| Area | What you get |
 |---|---|
-| Windows 10 / 11 | x64 |
+| **Dashboard** | Live CPU, RAM, GPU, network and disk cards with 60-second history |
+| **Profiles** | Separate layouts that can switch by time, running program, song or game |
+| **Insights** | Hardware report and configurable alerts |
+| **Storage** | Folder and drive analysis that only reads |
+| **Applications** | Running apps, launcher and Windows startup management |
+| **Tools** | Notes, image editing, local AI upscaling, file sorting, world clock |
 
-Feature availability may depend on your hardware. For example, the GPU and CPU temperature can only be shown when the hardware reports them, and reading the CPU temperature may need administrator rights on some computers. A value that cannot be read is shown as "No data" (or "N/A").
+### Monitoring
 
----
+- Eight cards (CPU, RAM, GPU, Network, Disk, Spotify, Processes, Notes) that can be reordered, resized or hidden.
+- Values turn yellow from 75 % and gradually red.
+- Reports over the last 5, 15 or 60 minutes with minimum, average and maximum values.
+- Windows notifications when CPU, RAM, disk or temperature stays above your limit. Off by default.
+- A sensor that cannot be read shows “No data” rather than an estimate.
 
-## Technology Stack
+### Profiles and automation
 
-F.R.I.D.A.Y. uses a hybrid architecture that combines a native Rust backend with a React-based frontend.
+- Ready-made and custom profiles, up to 12, also selectable from the tray menu.
+- Each profile remembers its cards, appearance and navigation bar position.
+- Game tracking with a report after each session.
 
-| Technology | Role |
-|---|---|
-| Rust | Native backend |
-| Tauri 2 | Desktop application framework |
-| React 18 | User interface |
-| TypeScript | Type-safe frontend development |
-| Tailwind CSS | Styling |
-| Framer Motion | UI animations |
-| Lucide React | Icon system |
-| Vite | Frontend build tooling |
-| sysinfo | System information |
-| Tokio | Asynchronous runtime |
+### Storage and applications
 
----
+- **Storage analyzer:** largest folders, file types and files.
+- **Application manager:** see what is running, start programs and turn startup entries on or off.
+
+### Tools
+
+- **Images:** filters and adjustments, AI upscaling (Real-ESRGAN) that runs on your computer, and sorting a folder by file type (copy or move).
+- **Notes** and a searchable **world clock**.
+- **Spotify:** current track and history, with optional Web API connection.
+
+### Interface
+
+- Navigation bar that can be dragged to any edge of the window.
+- Compact and wide window layouts.
+- Graphite dark theme, light grey and blue light theme, or your own picture.
+- English, Turkish and Spanish.
+- Idle screen, always-on-top option and Eco, Normal and Turbo sampling modes.
 
 ## Installation
 
-### Prerequisites
+1. Open the [latest release](https://github.com/Raldexx/FRIDAY/releases/latest).
+2. Download `PDCC_<version>_x64-setup.exe` (recommended) or the `.msi` package.
+3. Run the installer.
 
-To build F.R.I.D.A.Y. from source, install the following tools:
+The installer is not code-signed, so Windows SmartScreen may show a warning on first launch. Download only from this repository’s Releases page.
 
-- [Node.js](https://nodejs.org/)
-- [Rust](https://rustup.rs/)
-- Cargo
-- Git
+**Requirements:** Windows 10 or 11 (x64) with the Microsoft Edge WebView2 runtime. Some readings, such as temperatures, depend on your hardware and may require administrator rights.
 
-Depending on your operating system, additional Tauri development dependencies may be required.
+### Updates
 
-Refer to the [official Tauri prerequisites guide](https://v2.tauri.app/start/prerequisites/).
+The app checks GitHub for a newer version at start-up and installs it only after you confirm. Update packages are cryptographically signed. The check can be turned off in Settings.
 
-Verify your installations:
+### Upgrading from F.R.I.D.A.Y.
 
-```bash
-node --version
-npm --version
-rustc --version
-cargo --version
-```
+- **Installed with `setup.exe`:** the old application is removed automatically.
+- **Installed with `.msi`:** uninstall F.R.I.D.A.Y. yourself. Do not choose to delete application data.
 
-### Clone the Repository
+## Privacy
+
+Your settings and notes are stored on your computer. P.D.C.C. has no account system and no telemetry. It connects to the internet only for:
+
+| Service | Purpose | When |
+|---|---|---|
+| GitHub | Update check and download | At start-up; can be turned off |
+| wttr.in | Weather | While the app is running |
+| Spotify | Track details | Only if you connect your account |
+
+As with any web request, these services can see your IP address. Settings can be exported to a file and restored.
+
+## Spotify setup (optional)
+
+Basic track detection works without an account. For extra details:
+
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/) with the Web API enabled.
+2. Add the redirect URI `http://127.0.0.1:8888/callback`.
+3. Enter the client ID in P.D.C.C. and connect. PKCE is used, so no client secret is needed.
+
+## Development
+
+**Prerequisites:** [Node.js](https://nodejs.org/), [Rust](https://rustup.rs/), Git and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
 git clone https://github.com/Raldexx/FRIDAY.git
 cd FRIDAY
-```
-
-### Install Dependencies
-
-```bash
-npm install
-```
-
-### Run in Development Mode
-
-```bash
+npm ci
 npm run tauri dev
 ```
 
-This starts the development environment and launches the desktop application.
+| Command | Purpose |
+|---|---|
+| `npm test` | Frontend tests (Vitest) |
+| `cargo test` (in `src-tauri`) | Backend tests |
+| `npm run tauri build` | Installers in `src-tauri/target/release/bundle/` |
 
----
+Release builds also create signed update files, so they need the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` environment variables. Forks should use their own key pair and update endpoint.
 
-## Building from Source
+### Architecture
 
-Create a production build using:
-
-```bash
-npm run tauri build
-```
-
-The installers are written to:
-
-```text
-src-tauri/target/release/bundle/
-```
-
-Two formats are produced: NSIS (`.exe` setup) and MSI.
-
-The first production build may take longer because Rust dependencies need to be compiled.
-
----
-
-## Spotify Integration
-
-F.R.I.D.A.Y. supports basic playback detection and optional Spotify Web API integration.
-
-### Basic Playback Detection
-
-Playback information is read from the Spotify window through the Windows API (WinAPI).
-
-### Spotify Web API Setup
-
-Additional Spotify information can be accessed by connecting a Spotify developer application.
-
-1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/).
-2. Create an application.
-3. Enable the Spotify Web API.
-4. Configure the following redirect URI:
-
-```text
-http://127.0.0.1:8888/callback
-```
-
-5. Configure the application in F.R.I.D.A.Y.
-6. Connect your Spotify account.
-
-F.R.I.D.A.Y. uses PKCE authentication, so a client secret is not required for this authorization flow.
-
----
-
-## Project Structure
-
-The project separates the frontend interface from the native desktop backend.
-
-```text
-FRIDAY/
-│
-├── .github/
-│   └── workflows/
-│       ├── ci.yml
-│       └── build.yml
-│
-├── src/
-│   ├── components/
-│   │   ├── dashboard/
-│   │   ├── modals/
-│   │   ├── ui/
-│   │   ├── ArtistBackground.tsx
-│   │   ├── ErrorBoundary.tsx
-│   │   ├── MetricCard.tsx
-│   │   ├── ChartModal.tsx
-│   │   ├── SpotifyPanel.tsx
-│   │   └── TranslatorCard.tsx
-│   │
-│   ├── hooks/
-│   ├── i18n/
-│   ├── lib/
-│   ├── store/
-│   │   ├── storage.ts
-│   │   └── system.ts
-│   │
-│   ├── assets/
-│   ├── App.tsx
-│   └── index.css
-│
-├── src-tauri/
-│   ├── src/
-│   │   ├── main.rs
-│   │   ├── lib.rs
-│   │   ├── alerts.rs
-│   │   ├── applog.rs
-│   │   ├── engine.rs
-│   │   ├── error.rs
-│   │   ├── insights.rs
-│   │   ├── metrics.rs
-│   │   ├── process_icon.rs
-│   │   ├── spotify.rs
-│   │   ├── spotify_api.rs
-│   │   ├── storage.rs
-│   │   ├── system_info.rs
-│   │   ├── files.rs
-│   │   ├── active_window.rs
-│   │   ├── auto_mode.rs
-│   │   └── weather.rs
-│   │
-│   ├── capabilities/
-│   ├── icons/
-│   ├── Cargo.toml
-│   └── tauri.conf.json
-│
-├── package.json
-├── vite.config.ts
-├── vitest.config.ts
-└── README.md
-```
-
----
-
-## Development
-
-F.R.I.D.A.Y. is developed using a modular architecture.
-
-### Frontend
-
-The frontend is responsible for:
-
-- Rendering the application interface.
-- Managing component state.
-- Displaying system information.
-- Handling user interactions.
-- Providing application settings and customization.
-
-### Backend
-
-The Rust backend handles native functionality, including:
-
-- System information retrieval.
-- Operating system integration.
-- Native desktop operations.
-- File-related functionality.
-- Communication between the frontend and the operating system.
-
-### Frontend-Backend Communication
-
-The frontend communicates with native Rust functionality through Tauri commands and its application API.
-
-This separation keeps interface logic and system-level operations independent.
-
-### Tests
-
-```bash
-npm test                      # frontend tests (Vitest)
-cd src-tauri && cargo test    # backend tests
-```
-
-Frontend tests sit next to the code they cover (`*.test.ts`) and run without a browser or the Tauri runtime. They cover the helper functions, the log throttling, and the storage layer, including the one-time move of old `localStorage` data into the data files.
-
-Backend tests cover, among others, the metrics engine, the data files, the log file, the error type and the Spotify login. Code that only exists on Windows (`#[cfg(windows)]`) is compiled by the Windows job in CI, but it is not covered by tests yet.
-
----
-
-## Continuous Integration
-
-F.R.I.D.A.Y. uses GitHub Actions. The workflows live in:
-
-```text
-.github/workflows/
-```
-
-| Workflow | Runs on | What it does |
+| Layer | Technology | Responsibility |
 |---|---|---|
-| `ci.yml` | every push and pull request to `main` | Frontend: runs the tests and the production build. Backend: runs the Rust tests on Linux, and compiles the Rust code on Windows so the Windows-only code is checked too (the tests themselves are not run on Windows). |
-| `build.yml` | tags starting with `v`, or manually | Builds the Windows installers and publishes the GitHub Release. The release name comes from the version in `src-tauri/tauri.conf.json`, so raise it before pushing the tag. |
+| Backend (`src-tauri/`) | Rust, Tauri 2, Tokio, sysinfo | Metrics, Windows integration, files, updates |
+| Frontend (`src/`) | React 18, TypeScript, Tailwind CSS | Interface, settings, localisation |
 
-See the [Actions tab](https://github.com/Raldexx/FRIDAY/actions) for workflow executions.
+The two communicate through Tauri commands.
 
----
+### Continuous integration
+
+`ci.yml` tests and builds every pull request to `main`, including a Windows compile check. `build.yml` publishes a release when a `v*` tag is pushed.
 
 ## Contributing
 
-Contributions are welcome.
+1. Open an [issue](https://github.com/Raldexx/FRIDAY/issues) before starting a large change.
+2. Create a branch and keep the change focused.
+3. Make sure the tests pass.
+4. Open a pull request against `main`.
 
-Whether you want to report a bug, suggest an improvement, or contribute code, your input is appreciated.
+## Support
 
-### Contribution Workflow
+Report bugs and request features through [GitHub Issues](https://github.com/Raldexx/FRIDAY/issues). Include your Windows version, steps to reproduce and, if possible, the log file:
 
-1. Fork the repository.
-2. Create a dedicated branch for your changes.
-3. Implement your changes.
-4. Test your implementation.
-5. Submit a Pull Request.
+```text
+%APPDATA%\com.raldexx.friday\logs\pdcc.log
+```
 
-For larger changes, consider opening an issue first to discuss the proposed implementation.
-
-### Reporting Issues
-
-Use [GitHub Issues](https://github.com/Raldexx/FRIDAY/issues) to report bugs or suggest new features.
-
-Please include relevant information such as:
-
-- Operating system and version.
-- Steps to reproduce the issue.
-- Expected behavior.
-- Actual behavior.
-- Relevant logs or screenshots.
-
-The app keeps a small log of errors at `%APPDATA%\com.raldexx.friday\logs\friday.log` (older entries in `friday.log.1` and `friday.log.2`). It is capped at about 1.5 MB in total and never contains your notes, settings or keys. Attaching it to an issue helps a lot.
-
----
+The log is limited in size and does not contain your notes, settings or keys.
 
 ## Security
 
-Security is an important part of maintaining a reliable desktop application.
-
-Please avoid publishing sensitive information, credentials, or private data in public issues.
-
-For security-related concerns, use the repository's private vulnerability reporting options when available.
-
----
+Please do not report vulnerabilities in public issues. See the [Security Policy](SECURITY.md).
 
 ## License
 
-See the repository's `LICENSE` file for licensing information.
+Released under the [MIT License](LICENSE). Third-party components keep their own licenses.
 
 ---
 
-## Acknowledgements
+<div align="center">
 
-F.R.I.D.A.Y. is built on top of several open-source technologies and libraries.
+Developed by [Raldexx](https://github.com/Raldexx)
 
-Special thanks to the maintainers and contributors of the tools that make this project possible.
-
----
-
-<p align="center">
-  <strong>F.R.I.D.A.Y.</strong>
-  <br>
-  A modern desktop companion.
-  <br><br>
-  <a href="https://github.com/Raldexx/FRIDAY">Repository</a>
-  ·
-  <a href="https://github.com/Raldexx/FRIDAY/issues">Issues</a>
-  ·
-  <a href="https://github.com/Raldexx">Developer</a>
-</p>
+</div>

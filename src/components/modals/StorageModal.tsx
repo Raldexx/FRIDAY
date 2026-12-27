@@ -79,7 +79,7 @@ export function StorageModal({ open, onClose, t, tc, lang }: Props) {
   // ── Look (same pieces as the Insights window) ───────────────────────────────
   const muted = tc ? { color: tc.textMuted } : undefined;
   const primary = tc ? { color: tc.textPrimary } : undefined;
-  const mutedCls = !tc ? 'text-black/35 dark:text-white/35' : '';
+  const mutedCls = !tc ? 'text-black/60 dark:text-white/35' : '';
   const primaryCls = !tc ? 'text-[#222] dark:text-[#e8e8ea]' : '';
   const boxCls = !tc ? 'bg-black/[0.03] dark:bg-white/[0.04]' : '';
   const boxStyle = tc ? { background: 'rgba(255,255,255,0.06)' } : undefined;
@@ -87,7 +87,7 @@ export function StorageModal({ open, onClose, t, tc, lang }: Props) {
 
   const chip = (active: boolean) => cn(
     'px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all',
-    !tc && (active ? 'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/40 dark:text-white/40'),
+    !tc && (active ? 'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]' : 'bg-black/[0.05] dark:bg-white/[0.07] text-black/65 dark:text-white/40'),
   );
   const chipStyle = (active: boolean) =>
     tc ? (active ? { background: tc.accent, color: '#000' } : { background: 'rgba(255,255,255,0.07)', color: tc.textMuted }) : undefined;
@@ -218,7 +218,7 @@ export function StorageModal({ open, onClose, t, tc, lang }: Props) {
       <button onClick={onClose}
         style={tc ? { background: 'rgba(255,255,255,0.07)', color: tc.textMuted } : undefined}
         className={cn('mt-2 w-full py-2.5 rounded-xl text-[12px] font-semibold transition-colors',
-          !tc && 'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40 hover:bg-black/[0.07] dark:hover:bg-white/[0.1]')}>
+          !tc && 'bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/40 hover:bg-black/[0.07] dark:hover:bg-white/[0.1]')}>
         {t.close}
       </button>
     </Modal>

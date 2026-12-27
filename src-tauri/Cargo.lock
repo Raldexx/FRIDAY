@@ -3,26 +3,6 @@
 version = 4
 
 [[package]]
-name = "JARVIS"
-version = "4.9.1"
-dependencies = [
- "base64 0.23.1",
- "rand 0.8.8",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sha2",
- "sysinfo",
- "tauri",
- "tauri-build",
- "tauri-plugin-notification",
- "tauri-plugin-updater",
- "tokio",
- "winapi",
- "windows 0.58.0",
-]
-
-[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2602,6 +2582,28 @@ dependencies = [
  "redox_syscall",
  "smallvec",
  "windows-link 0.2.1",
+]
+
+[[package]]
+name = "pdcc"
+version = "5.0.0"
+dependencies = [
+ "base64 0.23.1",
+ "rand 0.8.8",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sysinfo",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-notification",
+ "tauri-plugin-updater",
+ "tokio",
+ "webview2-com",
+ "winapi",
+ "windows 0.58.0",
+ "windows-core 0.62.2",
 ]
 
 [[package]]

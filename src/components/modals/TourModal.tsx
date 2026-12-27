@@ -29,10 +29,10 @@ export function TourModal({ open, onClose, t, tc }: { open:boolean; onClose:()=>
           </motion.div>
         </AnimatePresence>
         <div className="flex gap-2">
-          {step > 0 && <button onClick={()=>setStep(s=>s-1)} style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined} className={cn('flex-1 py-2.5 rounded-xl text-[12px] font-semibold transition-colors',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/40 dark:text-white/40')}>←</button>}
+          {step > 0 && <button onClick={()=>setStep(s=>s-1)} style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined} className={cn('flex-1 py-2.5 rounded-xl text-[12px] font-semibold transition-colors',!tc&&'bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/40')}>←</button>}
           <button onClick={()=>isLast?onClose():setStep(s=>s+1)}
             style={tc?{background:tc.accent,color:'#000'}:undefined}
-            className={cn('flex-1 py-2.5 rounded-xl text-[12px] font-bold transition-opacity hover:opacity-90',!tc&&'bg-[#1a1a1a] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]')}>
+            className={cn('flex-1 py-2.5 rounded-xl text-[12px] font-bold transition-opacity hover:opacity-90',!tc&&'bg-[#2563eb] dark:bg-[#e8e8ea] text-white dark:text-[#1a1a1a]')}>
             {isLast?t.gotIt:'→'}
           </button>
         </div>

@@ -1,6 +1,6 @@
-//! A plain text log in the app data folder (`logs/friday.log`).
+//! A plain text log in the app data folder (`logs/pdcc.log`).
 //!
-//! The file is capped: once it passes `MAX_SIZE` it is renamed to `friday.log.1` and a
+//! The file is capped: once it passes `MAX_SIZE` it is renamed to `pdcc.log.1` and a
 //! new one is started, and only `BACKUPS` old files are kept. That puts a ceiling of
 //! about 1.5 MB on everything the log can ever take up.
 //!
@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const FILE_NAME: &str = "friday.log";
+const FILE_NAME: &str = "pdcc.log";
 const MAX_SIZE: u64 = 512 * 1024;
 const BACKUPS: usize = 2;
 const MAX_MESSAGE_CHARS: usize = 2000;
@@ -102,7 +102,7 @@ impl Logger {
         }
     }
 
-    /// friday.log -> friday.log.1 -> friday.log.2, and whatever was in the last slot goes.
+    /// pdcc.log -> pdcc.log.1 -> pdcc.log.2, and whatever was in the last slot goes.
     fn rotate(&mut self) {
         self.file = None; // close it first, renaming an open file is not safe everywhere
         let numbered = |n: usize| self.dir.join(format!("{FILE_NAME}.{n}"));
@@ -253,15 +253,15 @@ mod tests {
         for n in 0..60 {
             logger.write_line(&format!("entry number {n:03}"));
         }
-        assert!(dir.join("friday.log").exists());
-        assert!(dir.join("friday.log.1").exists());
-        assert!(dir.join("friday.log.2").exists());
-        assert!(!dir.join("friday.log.3").exists());
+        assert!(dir.join("pdcc.log").exists());
+        assert!(dir.join("pdcc.log.1").exists());
+        assert!(dir.join("pdcc.log.2").exists());
+        assert!(!dir.join("pdcc.log.3").exists());
 
         let total: u64 = fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).map(|e| e.metadata().unwrap().len()).sum();
         assert!(total <= 200 * 3, "log grew to {total} bytes");
 
-        let current = fs::read_to_string(dir.join("friday.log")).unwrap();
+        let current = fs::read_to_string(dir.join("pdcc.log")).unwrap();
         assert!(current.contains("entry number 059"));
         let _ = fs::remove_dir_all(dir);
     }
@@ -271,7 +271,7 @@ mod tests {
         let dir = temp_dir("append");
         Logger::open(dir.clone(), 10_000).unwrap().write_line("first run");
         Logger::open(dir.clone(), 10_000).unwrap().write_line("second run");
-        let text = fs::read_to_string(dir.join("friday.log")).unwrap();
+        let text = fs::read_to_string(dir.join("pdcc.log")).unwrap();
         assert_eq!(text, "first run\nsecond run\n");
         let _ = fs::remove_dir_all(dir);
     }

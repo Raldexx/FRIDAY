@@ -1,4 +1,4 @@
-name: Build F.R.I.D.A.Y.
+name: Build P.D.C.C.
 
 on:
   push:
@@ -57,15 +57,16 @@ jobs:
         with:
           args: --target ${{ matrix.target }}
           tagName: v__VERSION__
-          releaseName: "F.R.I.D.A.Y. v__VERSION__"
+          releaseName: "P.D.C.C. v__VERSION__"
           releaseBody: |
-            ## F.R.I.D.A.Y. System Monitor (Windows)
+            ## P.D.C.C. System Monitor (Windows)
 
-            - `FRIDAY_x.x.x_x64-setup.exe` → Installer (recommended)
-            - `FRIDAY_x.x.x_x64.msi` → MSI package
+            - `PDCC_x.x.x_x64-setup.exe` → Installer (recommended)
+            - `PDCC_x.x.x_x64.msi` → MSI package
 
             ### Notes
             - Windows only (64-bit).
+            - F.R.I.D.A.Y. is now P.D.C.C.; settings and notes are kept. MSI users: uninstall F.R.I.D.A.Y. yourself.
             - The installer is not code-signed, so Windows SmartScreen may warn on first launch.
             - Release notes for each version are in the in-app Changelog.
           updaterJsonPreferNsis: true
