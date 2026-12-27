@@ -1,7 +1,7 @@
 // Dashboard layout: which cards are shown, in what order, how wide, and the profiles that
 // remember a layout. Pure data and pure functions, no React, so it is easy to test.
 
-export const CARD_IDS = ['cpu', 'ram', 'gpu', 'net', 'disk', 'spotify', 'procs', 'notes', 'timer'] as const;
+export const CARD_IDS = ['cpu', 'ram', 'gpu', 'net', 'disk', 'spotify', 'procs', 'notes'] as const;
 export type CardId = typeof CARD_IDS[number];
 
 /** The window is narrow: a card is either half of a row or a whole row. */
@@ -59,7 +59,7 @@ export const MAX_NAME_LENGTH = 24;
 
 const DEFAULT_SIZE: Record<CardId, CardSize> = {
   cpu: 'half', ram: 'half', gpu: 'half', net: 'half', disk: 'half',
-  spotify: 'half', procs: 'full', notes: 'half', timer: 'half',
+  spotify: 'half', procs: 'full', notes: 'half',
 };
 
 /** The listed cards first, in that order; every other card follows, hidden. */
@@ -78,7 +78,7 @@ function preset(id: PresetId): Profile {
   switch (id) {
     case 'minimal': return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['spotify', 'full']]) };
     case 'monitor': return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['gpu'], ['net'], ['disk', 'full'], ['procs']]) };
-    case 'work':    return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['notes'], ['timer'], ['procs']]), condition: { kind: 'time', from: '09:00', to: '18:00' } };
+    case 'work':    return { ...base, appearance: keepAppearance(), cards: layoutOf([['cpu'], ['ram'], ['notes'], ['procs']]), condition: { kind: 'time', from: '09:00', to: '18:00' } };
     case 'night':   return { ...base, appearance: { mode: 'dark', theme: 'keep' }, cards: layoutOf([['cpu'], ['ram'], ['spotify', 'full']]), condition: { kind: 'time', from: '22:00', to: '06:00' } };
     case 'gaming':  return { ...base, appearance: { mode: 'dark', theme: 'keep' }, cards: layoutOf([['cpu'], ['gpu'], ['ram'], ['net'], ['spotify']]), condition: { kind: 'game' } };
     default:        return { ...base, appearance: keepAppearance(), cards: layoutOf(CARD_IDS.map(c => [c] as [CardId])) };

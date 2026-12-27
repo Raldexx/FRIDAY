@@ -104,6 +104,25 @@ html, body {
 }
 
 /* Photo rotation fade-in */
+/* ── P.D.C.C. motion: each runs once, when something appears or changes ── */
+@keyframes pageIn   { from { opacity: 0; transform: translateY(16px); } }
+@keyframes cardIn   { from { opacity: 0; transform: scale(0.92); } }
+@keyframes splashOut{ to   { opacity: 0; visibility: hidden; } }
+@keyframes logoDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes needleIn { from { transform: rotate(-90deg); } }
+.page-in  { animation: pageIn 0.22s ease-out backwards; }
+.card-in  { animation: cardIn 0.25s ease-out backwards; }
+.bar-fill { transition: width 0.6s ease, background-color 0.6s ease; }
+.splash   { animation: splashOut 0.2s ease-in 0.8s forwards; pointer-events: none; }
+.splash .logo-p      { stroke-dasharray: 1; animation: logoDraw 0.55s ease-in-out backwards; }
+.splash .logo-needle { transform-origin: 35px 25px; animation: needleIn 0.35s ease-out 0.4s backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in, .card-in, .splash .logo-p, .splash .logo-needle { animation: none; }
+  .bar-fill { transition: none; }
+  .splash { display: none; }
+}
+
 @keyframes photoFadeIn {
   from { opacity: 0; }
   to   { opacity: 0.85; }

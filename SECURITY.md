@@ -2,18 +2,18 @@
 
 ## Supported Versions
 
-Only the latest release of F.R.I.D.A.Y. is actively maintained and receives security updates.
+Only the latest release of P.D.C.C. is actively maintained and receives security updates.
 
 | Version | Supported |
 |---------|-----------|
-| 4.x (latest) | ✅ |
-| 3.x and older | ❌ |
+| 5.x (latest) | ✅ |
+| 4.x and older | ❌ |
 
 ---
 
 ## Scope
 
-F.R.I.D.A.Y. is a **local desktop application** — it does not run a server, expose network ports, or transmit personal data to any remote service. The attack surface is intentionally minimal.
+P.D.C.C. is a **local desktop application** — it does not run a server, expose network ports, or transmit personal data to any remote service. The attack surface is intentionally minimal.
 
 ### In scope
 
@@ -27,14 +27,14 @@ F.R.I.D.A.Y. is a **local desktop application** — it does not run a server, ex
 
 - Vulnerabilities in WebView2, Chromium, or the underlying OS
 - Physical access attacks
-- Issues in versions that are no longer supported (3.x and older)
+- Issues in versions that are no longer supported (4.x and older)
 - Social engineering
 
 ---
 
 ## Data & Privacy
 
-F.R.I.D.A.Y. collects **no personal data** and makes **no telemetry calls**.
+P.D.C.C. collects **no personal data** and makes **no telemetry calls**.
 
 | What | Where it goes |
 |------|--------------|
@@ -45,7 +45,7 @@ F.R.I.D.A.Y. collects **no personal data** and makes **no telemetry calls**.
 | Updates | At start-up the app asks GitHub whether a newer release exists (your IP is visible to GitHub). Nothing is installed without your confirmation, and only signed downloads are accepted. Can be turned off in Settings. |
 | Weather | Fetched from [wttr.in](https://wttr.in) — your IP is sent to wttr.in as part of the HTTP request. No other data is sent. |
 | App config / notes | Stored as JSON files in the app data folder (`settings.json`, `notes.json`, `secrets.json`; the optional Spotify login is in `spotify_auth.json`) — local only |
-| Error log | `logs/friday.log` in the app data folder, capped at about 1.5 MB, local only. Contains error messages, never notes, settings or keys |
+| Error log | `logs/pdcc.log` in the app data folder, capped at about 1.5 MB, local only. Contains error messages, never notes, settings or keys |
 
 ---
 
@@ -93,7 +93,7 @@ Report security issues privately via one of these methods:
 
 The Spotify detection feature uses `unsafe` Rust to call Windows API functions (`EnumWindows`, `GetWindowTextW`, `OpenProcess`). This code:
 
-- Runs with the **same privileges as the user** who launched F.R.I.D.A.Y. (no elevation)
+- Runs with the **same privileges as the user** who launched P.D.C.C. (no elevation)
 - Only reads window titles — it does not inject code or modify other processes
 - Is isolated to `src-tauri/src/spotify.rs` in the `find_spotify_title()` function
 
@@ -103,7 +103,7 @@ This is a known architectural limitation. A future version may replace this with
 
 The `system_action` Tauri command can trigger `shutdown`, `restart`, and `sleep`. These commands:
 
-- Are only invokable from the F.R.I.D.A.Y. frontend (same machine, same user)
+- Are only invokable from the P.D.C.C. frontend (same machine, same user)
 - Require explicit user confirmation in the UI before execution
 - Run with user-level privileges — no UAC elevation
 

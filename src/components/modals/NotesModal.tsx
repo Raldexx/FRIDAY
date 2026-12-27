@@ -5,7 +5,7 @@ import type { I18n } from '@/i18n';
 import type { ThemeConfig } from '@/lib/theme';
 import type { Note } from '@/hooks/useNotes';
 
-// ── Notes + Timer Modal ───────────────────────────────────────────────────────
+// ── Notes Modal ───────────────────────────────────────────────────────
 export function NotesModal({ open, onClose, t, tc, notes, addNote, removeNote, updateNote }: {
   open:boolean; onClose:()=>void; t:I18n; tc:ThemeConfig|null;
   notes:Note[]; addNote:(s:string)=>void; removeNote:(id:number)=>void; updateNote:(id:number,s:string)=>void;

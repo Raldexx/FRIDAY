@@ -19,7 +19,7 @@ describe('default dashboard', () => {
 
   it('standard is the screen the app had before: every card, in the old order and widths', () => {
     const cards = activeProfile(defaultDashboard()).cards;
-    expect(shown(cards)).toEqual(['cpu', 'ram', 'gpu', 'net', 'disk', 'spotify', 'procs', 'notes', 'timer']);
+    expect(shown(cards)).toEqual(['cpu', 'ram', 'gpu', 'net', 'disk', 'spotify', 'procs', 'notes']);
     expect(cards.filter(c => c.size === 'full').map(c => c.id)).toEqual(['procs']);
   });
 
@@ -281,7 +281,7 @@ describe('moving and changing cards', () => {
     const before = ids(cards);
     expect(moveCard(cards, 'cpu', 'cpu')).toBe(cards);
     expect(moveCard(cards, 'cpu', 'nope' as never)).toBe(cards);
-    moveCard(cards, 'cpu', 'timer');
+    moveCard(cards, 'cpu', 'notes');
     expect(ids(cards)).toEqual(before);
   });
 
@@ -292,7 +292,7 @@ describe('moving and changing cards', () => {
 
   it('does not step past either end', () => {
     expect(moveStep(cards, 'cpu', -1)).toBe(cards);
-    expect(moveStep(cards, 'timer', 1)).toBe(cards);
+    expect(moveStep(cards, 'notes', 1)).toBe(cards);
   });
 
   it('toggles the width and hides or shows a card', () => {

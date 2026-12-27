@@ -154,7 +154,7 @@ pub fn game_notify(app: tauri::AppHandle, body: String) -> bool {
     if seen {
         return false;
     }
-    if let Err(e) = app.notification().builder().title("F.R.I.D.A.Y.").body(body).show() {
+    if let Err(e) = app.notification().builder().title("P.D.C.C.").body(body).show() {
         crate::applog::warn("game", &format!("notification could not be shown: {e}"));
     }
     true

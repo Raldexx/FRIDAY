@@ -183,7 +183,7 @@ export function TranslatorCard({ tc, apiKey }: TranslatorCardProps) {
       )}
 
       <div className="text-[8px] text-center" style={{ color: muted }}>
-        {localKey ? '✓ OpenAI · Otomatik çeviri' : '⚠ F.R.I.D.A.Y. AI\'ya API anahtarı gir'}
+        {localKey ? '✓ OpenAI · Otomatik çeviri' : '⚠ P.D.C.C. AI\'ya API anahtarı gir'}
       </div>
     </div>
   );

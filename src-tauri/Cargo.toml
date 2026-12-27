@@ -1,16 +1,16 @@
 [package]
-name = "JARVIS"
-version = "4.9.1"
-description = "JARVIS System Monitor"
+name = "pdcc"
+version = "5.0.0"
+description = "P.D.C.C. — Personal Desktop Control Center"
 authors = ["Raldexx"]
 edition = "2021"
 
 [lib]
-name = "jarvis_lib"
+name = "pdcc_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "jarvis"
+name = "pdcc"
 path = "src/main.rs"
 
 [build-dependencies]
@@ -33,4 +33,11 @@ rand              = "0.8"
 winapi = { version = "0.3", features = [
   "winuser", "processthreadsapi", "psapi", "winnt", "minwindef", "windef", "dwmapi"
 ] }
+webview2-com = "0.39"
+windows-core = "0.62"
 windows = { version = "0.58", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Registry", "Win32_System_Performance", "Win32_System_LibraryLoader", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

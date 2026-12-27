@@ -54,7 +54,7 @@ export function ImageToolsModal({ open, onClose, tc }: { open:boolean; onClose:(
       canvas.width=image.width; canvas.height=image.height;
       const ctx=canvas.getContext('2d')!; ctx.filter=getFilter(); ctx.drawImage(image,0,0);
       const a=document.createElement('a'); a.href=canvas.toDataURL('image/png');
-      a.download='friday_'+fileName; a.click();
+      a.download='pdcc_'+fileName; a.click();
     };
     image.src = img;
   }

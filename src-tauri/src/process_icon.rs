@@ -50,11 +50,11 @@ fn icon_from_path(file: &str) -> Option<String> {
     // The path goes in through an environment variable, never into the script text,
     // so odd characters in a file name can not break (or inject into) the script.
     let script = "Add-Type -AssemblyName System.Drawing; \
-        $i=[System.Drawing.Icon]::ExtractAssociatedIcon($env:FRIDAY_ICON_PATH); \
+        $i=[System.Drawing.Icon]::ExtractAssociatedIcon($env:PDCC_ICON_PATH); \
         if($i){$m=New-Object IO.MemoryStream; $i.ToBitmap().Save($m,[System.Drawing.Imaging.ImageFormat]::Png); [Convert]::ToBase64String($m.ToArray())}";
     let out = std::process::Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", script])
-        .env("FRIDAY_ICON_PATH", file)
+        .env("PDCC_ICON_PATH", file)
         .creation_flags(CREATE_NO_WINDOW)
         .output()
         .ok()?;

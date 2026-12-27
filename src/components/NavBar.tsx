@@ -1,15 +1,16 @@
 import { useRef, useState } from 'react';
-import { HardDrive, Gamepad2, LayoutDashboard, LayoutGrid, Settings, StickyNote } from 'lucide-react';
+import { motion, MotionConfig } from 'framer-motion';
+import { HardDrive, Gamepad2, Image, LayoutDashboard, LayoutGrid, Settings, StickyNote } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { nearestEdge, type NavPosition } from '@/lib/nav';
 import type { I18n } from '@/i18n';
 import type { ThemeConfig } from '@/lib/theme';
 
-export type NavSection = 'panel' | 'apps' | 'storage' | 'games' | 'notes' | 'settings';
+export type NavSection = 'panel' | 'apps' | 'storage' | 'games' | 'notes' | 'imagetools' | 'settings';
 
 const ITEMS: Array<[NavSection, typeof Settings]> = [
   ['panel', LayoutDashboard], ['apps', LayoutGrid], ['storage', HardDrive],
-  ['games', Gamepad2], ['notes', StickyNote], ['settings', Settings],
+  ['games', Gamepad2], ['notes', StickyNote], ['imagetools', Image], ['settings', Settings],
 ];
 
 /** Keeps the bar off the window's edges, like a floating panel. */
@@ -71,28 +72,32 @@ export function NavBar({ position, active, text, tc, onSelect, onMove }: Props) 
         <div className={cn('absolute z-30 pointer-events-none bg-blue-500', EDGE_HINT[target])}
           style={tc ? { background: tc.accent } : undefined} />
       )}
+      <MotionConfig reducedMotion="user">
       <nav aria-label={text.label} onPointerDown={startDrag}
         // A drag that ends on a button must not open that section.
         onClickCapture={e => { if (dragged.current) { e.stopPropagation(); dragged.current = false; } }}
-        className={cn('no-drag relative z-10 flex-none flex gap-1 p-1.5 rounded-2xl border backdrop-blur-md cursor-grab touch-none',
+        className={cn('no-drag relative z-10 flex-none flex gap-1 p-1.5 rounded-2xl border cursor-grab touch-none',
           FLOAT[position], vertical ? 'flex-col' : 'flex-row',
           !tc && 'bg-white/65 border-black/[0.09] dark:bg-[#1c1c1e] dark:border-white/[0.07]')}
-        style={tc ? { background: tc.cardBg, borderColor: tc.cardBorder } : undefined}>
+        style={tc ? { background: tc.cardBg, borderColor: tc.cardBorder, backdropFilter: tc.flat ? undefined : 'blur(12px)' } : undefined}>
         {ITEMS.map(([id, Icon]) => {
           const on = active === id;
           return (
             <button key={id} onClick={() => onSelect(id)} aria-current={on ? 'page' : undefined}
               aria-label={text[id]} title={text[id]}
-              className={cn('rounded-xl flex items-center justify-center gap-1 text-[9px] font-semibold transition-colors',
+              className={cn('relative rounded-xl flex items-center justify-center gap-1 text-[9px] font-semibold transition-colors',
                 vertical ? 'w-11 h-11 min-[720px]:w-36 min-[720px]:justify-start min-[720px]:px-3 min-[720px]:gap-2 min-[720px]:text-[11px]' : 'flex-1 flex-col min-w-0 py-1.5',
-                !tc && (on ? 'bg-[#2563eb] text-white' : 'text-black/65 dark:text-white/60 hover:bg-black/[0.05]'))}
-              style={tc ? (on ? { background: tc.accent, color: '#000' } : { color: tc.textMuted }) : undefined}>
-              <Icon size={15} />
-              <span className={cn('truncate max-w-full', vertical && 'hidden min-[720px]:inline')}>{text[id]}</span>
+                !tc && (on ? 'text-white' : 'text-black/65 dark:text-white/60 hover:bg-black/[0.05]'))}
+              style={tc ? { color: on ? '#000' : tc.textMuted } : undefined}>
+              {on && <motion.span layoutId="nav-pill" transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                className={cn('absolute inset-0 rounded-xl', !tc && 'bg-[#2563eb]')} style={tc ? { background: tc.accent } : undefined} />}
+              <Icon size={15} className="relative" />
+              <span className={cn('relative truncate max-w-full', vertical && 'hidden min-[720px]:inline')}>{text[id]}</span>
             </button>
           );
         })}
       </nav>
+      </MotionConfig>
     </>
   );
 }

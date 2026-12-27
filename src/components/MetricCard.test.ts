@@ -6,7 +6,7 @@ import { GRAPHITE } from '@/lib/theme';
 
 // Cards rendered without a theme are in light mode, which uses the darker shades.
 const RED = '#dc2626';
-const base = { label: 'X', history: [1, 2, 3, 4, 5] };
+const base = { label: 'X', pct: 40 };
 
 function card(props: Record<string, unknown>) {
   return renderToStaticMarkup(createElement(MetricCard, { ...base, ...props } as never));
@@ -37,16 +37,16 @@ describe('MetricCard text shadow', () => {
   });
 });
 
-describe('MetricCard without data', () => {
-  it('shows the message instead of a row of bars', () => {
-    const html = card({ value: 'N/A', noData: 'No data' });
-    expect(html).toContain('No data');
-    expect(html).not.toContain('flex-1 rounded-[2px_2px_0_0]');
+describe('MetricCard bar', () => {
+  it('is filled to the given percentage, never past the ends', () => {
+    expect(card({ value: '40%' })).toContain('width:40%');
+    expect(card({ value: '1 MB/s', pct: 250 })).toContain('width:100%');
+    expect(card({ value: '0%', pct: NaN })).toContain('width:0%');
   });
 
-  it('draws the bars when there is data', () => {
-    const html = card({ value: '60°C' });
-    expect(html).toContain('flex-1 rounded-[2px_2px_0_0]');
-    expect(html).not.toContain('No data');
+  it('gives way to a message when the sensor cannot be read', () => {
+    const html = card({ value: '—', noData: 'No data' });
+    expect(html).toContain('No data');
+    expect(html).not.toContain('data-fill');
   });
 });

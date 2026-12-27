@@ -1,9 +1,11 @@
+import { createContext, useContext } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface ThemeConfig {
-  cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; accent?: string; modalBg?: string;
+  cardBg: string; cardBorder: string; textPrimary: string; textMuted: string; accent?: string; modalBg?: string; flat?: boolean;
 }
 interface ModalProps {
   open: boolean; onClose: () => void; title: string;
@@ -11,7 +13,30 @@ interface ModalProps {
   actions?: React.ReactNode; tc?: ThemeConfig | null;
 }
 
+/** When an element is provided, a Modal below it is shown inside that element as a page, not as a window. */
+export const PageSlot = createContext<HTMLElement | null>(null);
+
 export function Modal({ open, onClose, title, children, wide, className, actions, tc }: ModalProps) {
+  const slot = useContext(PageSlot);
+
+  if (slot) {
+    if (!open) return null;
+    return createPortal(
+      <section aria-label={title}
+        className={cn('page-in no-drag rounded-2xl border p-4 flex flex-col',
+          !tc && 'bg-white/65 border-black/[0.09] dark:bg-[#1c1c1e] dark:border-white/[0.07]')}
+        style={tc ? { background: tc.cardBg, borderColor: tc.cardBorder, backdropFilter: tc.flat ? undefined : 'blur(12px)' } : undefined}>
+        <div className="flex items-center gap-3 mb-4">
+          <h2 className={cn('text-[10px] font-bold tracking-[0.14em]', !tc && 'text-black/60 dark:text-white/30')}
+            style={tc ? { color: tc.textMuted } : undefined}>{title}</h2>
+          {actions}
+        </div>
+        {children}
+      </section>,
+      slot,
+    );
+  }
+
   return (
     <AnimatePresence>
       {open && (

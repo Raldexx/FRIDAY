@@ -39,17 +39,14 @@ export interface I18n {
   free: string;
   perfEcoInfo: string;
   idleResume: string;
-  timerStartHint: string;
   perfNormalInfo: string;
   perfTurboInfo: string;
   topProcesses: string;
   ecoNoSpotify: string;
-  timer: string;
-  timerUi: { up: string; down: string; seconds: string; start: string; pause: string; reset: string; done: string; ok: string };
   worldClock: string;
   searchCity: string;
   imageTools: string;
-  nav: { label: string; panel: string; apps: string; storage: string; games: string; notes: string; settings: string; position: string; left: string; top: string; right: string; bottom: string; };
+  nav: { label: string; panel: string; apps: string; storage: string; games: string; notes: string; imagetools: string; settings: string; position: string; left: string; top: string; right: string; bottom: string; };
   firstRunTitle: string;
   firstRunDesc: string;
   tour: {
@@ -57,7 +54,7 @@ export interface I18n {
     network: string;
     disk: string;
     nowPlaying: string;
-    system: string;
+    nav: string;
     notes: string;
     settings: string;
     clock: string;
@@ -85,7 +82,7 @@ export interface I18n {
     hint: string;
     newName: (n: number) => string;
     presets: { standard: string; minimal: string; monitor: string; work: string; night: string; gaming: string };
-    cards: { cpu: string; ram: string; gpu: string; net: string; disk: string; spotify: string; procs: string; notes: string; timer: string };
+    cards: { cpu: string; ram: string; gpu: string; net: string; disk: string; spotify: string; procs: string; notes: string; };
     auto: { lookTitle: string; mode: string; modeKeep: string; modeLight: string; modeDark: string; theme: string; themeKeep: string; themeNone: string; themeMine: string; autoTitle: string; when: string; whenNone: string; whenTime: string; whenProgram: string; whenSong: string; whenGame: string; gameHint: string; from: string; to: string; programHint: string; songHint: string; on: string; off: string; needsCondition: string; explain: string; readyTitle: string; addReady: (name: string) => string };
   };
   games: { title: string; open: string; heading: string; track: string; on: string; off: string; hint: string; addHint: string; add: string; fromRunning: string; remove: string; empty: string; playing: (name: string) => string; noReports: string; reportReady: (name: string) => string; view: string; lastOnly: (minutes: number) => string };

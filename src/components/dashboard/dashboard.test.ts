@@ -68,7 +68,7 @@ describe('DashboardGrid', () => {
     const cards = setHidden(activeProfile(defaultDashboard()).cards, 'gpu', true);
     const html = grid(cards);
     const order = [...html.matchAll(/>card-(\w+)</g)].map(m => m[1]);
-    expect(order).toEqual(['cpu', 'ram', 'net', 'disk', 'spotify', 'procs', 'notes', 'timer']);
+    expect(order).toEqual(['cpu', 'ram', 'net', 'disk', 'spotify', 'procs', 'notes']);
     expect(html).not.toContain('card-gpu');
   });
 
@@ -85,8 +85,8 @@ describe('DashboardGrid', () => {
 
   it('puts controls on every card while editing, and disables moving past the ends', () => {
     const html = grid(undefined, true);
-    expect(html.match(/cursor-grab/g)).toHaveLength(9);
-    expect(html.match(new RegExp(`aria-label="${t.hide}"`, 'g'))).toHaveLength(9);
+    expect(html.match(/cursor-grab/g)).toHaveLength(8);
+    expect(html.match(new RegExp(`aria-label="${t.hide}"`, 'g'))).toHaveLength(8);
     // the first card cannot move earlier, the last cannot move later
     expect(html.match(new RegExp(`aria-label="${t.moveEarlier}"[^>]*disabled`, 'g'))).toHaveLength(1);
     expect(html.match(new RegExp(`aria-label="${t.moveLater}"[^>]*disabled`, 'g'))).toHaveLength(1);

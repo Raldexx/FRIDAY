@@ -1,5 +1,7 @@
 import { Modal } from '@/components/ui/Modal';
-import { fmtSpeed, fmtTemp } from '@/lib/utils';
+import { colorForPct, fmtSpeed, fmtTemp } from '@/lib/utils';
+import { sparkPath } from '@/lib/insights';
+import type { ThemeConfig } from '@/lib/theme';
 import type { SystemStats, SystemInfo, NetworkStats } from '@/store/system';
 
 interface ChartModalProps {
@@ -15,24 +17,18 @@ interface ChartModalProps {
   netHist: number[];
   /** Shown instead of the bars when nothing about the GPU can be read. */
   noDataLabel: string;
+  tc: ThemeConfig | null;
 }
 
-const CHART_META = {
-  cpu:  { title: 'CPU Usage',  color: '#3b82f6' },
-  ram:  { title: 'RAM Usage',  color: '#8b5cf6' },
-  gpu:  { title: 'GPU',        color: '#f59e0b' },
-  net:  { title: 'Network ↓',  color: '#10b981' },
-  disk: { title: 'Disk Usage', color: '#6b7280' },
-};
+const TITLES = { cpu: 'CPU Usage', ram: 'RAM Usage', gpu: 'GPU', net: 'Network ↓', disk: 'Disk Usage' };
 
-export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist, ramHist, gpuHist, netHist, noDataLabel }: ChartModalProps) {
+export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist, ramHist, gpuHist, netHist, noDataLabel, tc }: ChartModalProps) {
   if (!chartKey) return null;
 
-  const meta = CHART_META[chartKey];
   const histMap = { cpu: cpuHist, ram: ramHist, gpu: gpuHist, net: netHist, disk: Array(60).fill(sys.disk_percent) };
   const history = histMap[chartKey];
-  // Usage is drawn against 100 %, so an idle GPU does not fill the chart.
-  const max = chartKey === 'gpu' && sys.gpu_percent != null ? 100 : Math.max(...history, 1);
+  // Usage (and a temperature) is drawn against 100, a network speed against its own peak.
+  const max = chartKey === 'net' ? Math.max(...history, 1) : 100;
 
   const currentVal = {
     cpu:  `${Math.round(sys.cpu_percent)}%`,
@@ -43,27 +39,20 @@ export function ChartModal({ open, onClose, chartKey, sys, net, sysInfo, cpuHist
   }[chartKey];
 
   return (
-    <Modal open={open} onClose={onClose} title={meta.title}>
+    <Modal open={open} onClose={onClose} title={TITLES[chartKey]} tc={tc}>
       {/* Current value */}
-      <div className="text-[36px] font-extrabold tracking-tight mb-4" style={{ color: meta.color }}>
+      <div className="text-[36px] font-extrabold tracking-tight mb-4" style={{ color: (chartKey !== 'net' && colorForPct(parseFloat(String(currentVal)), !tc)) || (tc ? tc.textPrimary : '#2563eb') }}>
         {currentVal}
       </div>
 
-      {/* Chart bars (an unreadable GPU sensor gets a message, not a flat line at zero) */}
-      <div className="flex items-end gap-[2px] h-[100px] mb-2">
+      {/* History line, as in the activity report (an unreadable GPU sensor gets a message instead) */}
+      <div className="h-[110px] mb-2 flex items-center justify-center">
         {chartKey === 'gpu' && sys.gpu_percent == null && sys.gpu_temp == null
-          ? <div className="w-full self-center text-center text-[12px] font-semibold text-black/60 dark:text-white/25">{noDataLabel}</div>
-          : history.map((v, i) => (
-          <div
-            key={i}
-            className="flex-1 rounded-[3px_3px_0_0] transition-all duration-300"
-            style={{
-              height: Math.max(3, (v / max) * 100),
-              background: meta.color,
-              opacity: 0.25 + 0.75 * (v / max),
-            }}
-          />
-          ))}
+          ? <div className="text-[12px] font-semibold text-black/60 dark:text-white/25">{noDataLabel}</div>
+          : <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="w-full h-full overflow-visible">
+              <path d={sparkPath(history, 0, max)} fill="none" stroke={tc ? tc.sparkline : '#2563eb'} strokeWidth="2"
+                strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>}
       </div>
       <div className="flex justify-between text-[10px] text-black/50 dark:text-white/20 mb-4">
         <span>60s ago</span><span>now</span>

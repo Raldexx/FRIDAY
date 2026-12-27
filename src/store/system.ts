@@ -200,8 +200,12 @@ export function useSystemData() {
   const perfRef = useRef(settings.perfMode);
   perfRef.current = settings.perfMode;
 
+  const appliedVisible = useRef(true);
+
   const applySample = useCallback((smp: Sample) => {
-    if (document.hidden) return; // nobody is looking; the graphs are refilled on return
+    // Nobody is looking; the graphs are refilled on return. Rust knows about a hide to the tray,
+    // which the page itself may not notice.
+    if (document.hidden || !appliedVisible.current) return;
     setSys(smp.stats);
     setIsDemo(false);
     setCpuHist(h => pushHistory(h, smp.stats.cpu_percent));
@@ -361,7 +365,6 @@ export function useSystemData() {
   // Whether Rust says the window is on screen (tray hide, minimize). The page's own
   // `document.hidden` is not enough: a window hidden to the tray can still report "visible".
   const rustVisible    = useRef(true);
-  const appliedVisible = useRef(true);
 
   useEffect(() => {
     startPolling();

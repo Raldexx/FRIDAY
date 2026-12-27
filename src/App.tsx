@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense, type ReactNode } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, BarChart2, Minus, Maximize2, X, Image, Clock, Activity } from 'lucide-react';
+import { Minus, Maximize2, X, Columns2 } from 'lucide-react';
 import { useSystemData, PERF_CONFIG, type PerfMode, type Language } from '@/store/system';
 import { TRANSLATIONS, type I18n } from '@/i18n';
 import { Modal } from '@/components/ui/Modal';
@@ -20,17 +19,19 @@ import { lookOf } from '@/lib/automation';
 import { customThemeConfig } from '@/lib/customTheme';
 import { tryInvoke } from '@/lib/apps';
 import { inTauri } from '@/lib/tauri';
-import { WorldClockModal } from '@/components/modals/WorldClockModal';
-import { ImageToolsModal } from '@/components/modals/ImageToolsModal';
-import { TourModal } from '@/components/modals/TourModal';
-import { TimerModal } from '@/components/modals/TimerModal';
 import { NotesModal } from '@/components/modals/NotesModal';
-import { InsightsModal } from '@/components/modals/InsightsModal';
 import { SettingsBackup } from '@/components/SettingsBackup';
 import { UpdateNotice } from '@/components/UpdateNotice';
+import { PageSlot } from '@/components/ui/Modal';
+import { Logo } from '@/components/Logo';
+import { Splash } from '@/components/Splash';
 import { NavBar, type NavSection } from '@/components/NavBar';
 import { NAV_POSITIONS } from '@/lib/nav';
 
+const InsightsModal = lazy(() => import('@/components/modals/InsightsModal').then(m => ({ default: m.InsightsModal })));
+const ImageToolsModal = lazy(() => import('@/components/modals/ImageToolsModal').then(m => ({ default: m.ImageToolsModal })));
+const WorldClockModal = lazy(() => import('@/components/modals/WorldClockModal').then(m => ({ default: m.WorldClockModal })));
+const TourModal = lazy(() => import('@/components/modals/TourModal').then(m => ({ default: m.TourModal })));
 const AppsModal    = lazy(() => import('@/components/modals/AppsModal').then(m => ({ default: m.AppsModal })));
 const StorageModal = lazy(() => import('@/components/modals/StorageModal').then(m => ({ default: m.StorageModal })));
 import { DashboardGrid } from '@/components/dashboard/DashboardGrid';
@@ -38,10 +39,10 @@ import { DashboardControls } from '@/components/dashboard/DashboardControls';
 import { useClock } from '@/hooks/useClock';
 import { useNotes } from '@/hooks/useNotes';
 import { GRAPHITE, type ThemeConfig } from '@/lib/theme';
-import { fmtSpeed, fmtTemp, fmtUptime, cn } from '@/lib/utils';
+import { fmtSpeed, fmtTemp, cn } from '@/lib/utils';
 import { activeProfile, trayProfiles, setActive, moveCard, moveStep, setHidden, toggleSize, updateActiveCards, type CardId, type CardLayout, type DashboardSettings, setNav } from '@/lib/dashboard';
 
-type ModalType = 'chart' | 'spotify' | 'settings' | 'changelog' | 'notes' | 'timer' | 'worldclock' | 'imagetools' | 'insights' | 'apps' | 'storage' | 'games' | null;
+type ModalType = 'chart' | 'spotify' | 'settings' | 'changelog' | 'notes' | 'worldclock' | 'imagetools' | 'insights' | 'apps' | 'storage' | 'games' | null;
 type ChartKey = 'cpu' | 'ram' | 'gpu' | 'net' | 'disk';
 
 // ── Window controls ───────────────────────────────────────────────────────────
@@ -59,12 +60,13 @@ export default function App() {
 
   const [modal, setModal] = useState<ModalType>(null);
   // The Apps and Storage windows are loaded the first time they are opened, not at start-up
-  const [seen, setSeen] = useState({ apps: false, storage: false });
+  const [seen, setSeen] = useState({ apps: false, storage: false, insights: false, imagetools: false, worldclock: false, tour: false });
   useEffect(() => {
-    if (modal === 'apps' || modal === 'storage') setSeen(prev => (prev[modal] ? prev : { ...prev, [modal]: true }));
+    if (modal === 'apps' || modal === 'storage' || modal === 'insights' || modal === 'imagetools' || modal === 'worldclock') setSeen(prev => (prev[modal] ? prev : { ...prev, [modal]: true }));
   }, [modal]);
   const [chartKey, setChartKey] = useState<ChartKey|null>(null);
   const [showTour, setShowTour] = useState(false);
+  useEffect(() => { if (showTour) setSeen(prev => ({ ...prev, tour: true })); }, [showTour]);
   const [editing, setEditing] = useState(false);
 
   // Dashboard: the active profile decides which cards are shown, in what order and how wide.
@@ -91,6 +93,18 @@ export default function App() {
     // Editing what is on screen must not turn the temporary profile into the saved choice.
     else if (auto.autoId) next = { ...next, activeId: dashboard.activeId };
     updateSettings({ dashboard: next });
+  };
+  const section = (['apps','storage','games','notes','imagetools','settings','insights','changelog'] as const).find(s => s === modal) ?? null;
+  const [pageSlot, setPageSlot] = useState<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { scrollRef.current?.scrollTo(0, 0); }, [section]);
+
+  /** Jumps between the small and the wide window; the layout follows the width by itself. */
+  const toggleWide = async () => {
+    const win = await getWin();
+    const { LogicalSize } = await import('@tauri-apps/api/dpi');
+    if (await win.isMaximized()) await win.unmaximize();
+    await win.setSize(new LogicalSize(window.innerWidth >= 720 ? 400 : 1000, window.innerHeight));
   };
   const moveNav = (nav: typeof profile.nav) => saveDashboard(setNav(shownDashboard, shownDashboard.activeId, nav));
   const saveCards = (cards: CardLayout[]) => saveDashboard(updateActiveCards(shownDashboard, cards));
@@ -158,7 +172,6 @@ export default function App() {
   function closeTour() { setShowTour(false); updateSettings({ tourSeen: true }); }
   function openChart(key: ChartKey) { setChartKey(key); setModal('chart'); }
 
-  const perfCfg = PERF_CONFIG[settings.perfMode];
   const photo = customTheme ? customPhoto : '';
   const clearBoxes = settings.clearBoxes && photo !== '';
   // The picture is written once, here; the clear boxes refer to it.
@@ -173,15 +186,8 @@ export default function App() {
   const cardStyle = (extra?: React.CSSProperties): React.CSSProperties => tc
     ? { background: boxTc!.cardBg, borderColor: tc.cardBorder, ...(clearBoxes ? {} : { backdropFilter:'blur(2px)', WebkitBackdropFilter:'blur(2px)' }), ...extra }
     : (extra || {});
-  const txt  = (opacity?: string): React.CSSProperties => tc ? { color: opacity ? `rgba(${hexToRgb(tc.textPrimary)},${opacity})` : tc.textPrimary } : {};
   const muted = (): React.CSSProperties => tc ? { color: tc.textMuted, textShadow: tc.flat ? undefined : '0 1px 6px rgba(0,0,0,0.85)' } : {};
 
-  function hexToRgb(hex: string): string {
-    const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return r?`${parseInt(r[1],16)},${parseInt(r[2],16)},${parseInt(r[3],16)}`:'255,255,255';
-  }
-
-  const btnBase = cn('flex flex-col items-center gap-1 py-2.5 rounded-2xl text-[9px] font-bold tracking-[0.05em] transition-all duration-150 border');
   const cardCls = cn('rounded-2xl border p-3.5 transition-all duration-150', !tc&&'bg-white/65 backdrop-blur-md dark:bg-[#1c1c1e] border-black/[0.09] dark:border-white/[0.07]');
   const clickCardCls = cn(cardCls, 'cursor-pointer', !tc&&'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]', tc&&'hover:opacity-90');
 
@@ -192,23 +198,19 @@ export default function App() {
   // (The AI Translator card is hidden for now: components/TranslatorCard.tsx is kept for the planned DeepL rework.)
   const cardNodes: Record<CardId, ReactNode> = {
     cpu: (
-      <MetricCard label="CPU" value={`${Math.round(sys.cpu_percent)}%`} sub={`${fmtTemp(sys.cpu_temp)} · load`} history={cpuHist} onClick={()=>openChart('cpu')} tc={boxTc} />
+      <MetricCard label="CPU" value={`${Math.round(sys.cpu_percent)}%`} sub={`${fmtTemp(sys.cpu_temp)} · load`} pct={sys.cpu_percent} onClick={()=>openChart('cpu')} tc={boxTc} />
     ),
     ram: (
-      <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} history={ramHist} onClick={()=>openChart('ram')} tc={boxTc} />
+      <MetricCard label="RAM" value={`${Math.round(sys.ram_percent)}%`} sub={`${sys.ram_used_gb.toFixed(1)} / ${sys.ram_total_gb.toFixed(1)} GB`} pct={sys.ram_percent} onClick={()=>openChart('ram')} tc={boxTc} />
     ),
     gpu: (
-      <MetricCard label="GPU" value={gpuValue} sub={sys.gpu_percent==null ? 'temperature' : sys.gpu_temp==null ? 'usage' : fmtTemp(sys.gpu_temp)} history={gpuHist} onClick={()=>openChart('gpu')} tc={boxTc} noData={sys.gpu_percent==null && sys.gpu_temp==null ? t.insights.noData : undefined} />
+      <MetricCard label="GPU" value={gpuValue} sub={sys.gpu_percent==null ? 'temperature' : sys.gpu_temp==null ? 'usage' : fmtTemp(sys.gpu_temp)} pct={sys.gpu_percent ?? sys.gpu_temp ?? 0} onClick={()=>openChart('gpu')} tc={boxTc} noData={sys.gpu_percent==null && sys.gpu_temp==null ? t.insights.noData : undefined} />
     ),
     net: (
-      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} history={netHist} onClick={()=>openChart('net')} tc={boxTc} colorize={false} />
+      <MetricCard label="NETWORK" value={fmtSpeed(net.dlSpeed)} sub={`↑ ${fmtSpeed(net.ulSpeed)}`} pct={((netHist[netHist.length - 1] ?? 0) / Math.max(...netHist, 1)) * 100} onClick={()=>openChart('net')} tc={boxTc} colorize={false} />
     ),
     disk: (
-      <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} history={Array(60).fill(sys.disk_percent)} onClick={()=>openChart('disk')} tc={boxTc}>
-        <div className="h-[3px] rounded-full overflow-hidden mt-1" style={{background:tc?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)'}}>
-          <div className="h-full rounded-full transition-all duration-500" style={{width:`${sys.disk_percent}%`,background:tc?tc.sparkline:'#6b7280'}} />
-        </div>
-      </MetricCard>
+      <MetricCard label="DISK" value={`${Math.round(sys.disk_percent)}%`} sub={`${sys.disk_free_gb.toFixed(0)} GB ${t.free}`} pct={sys.disk_percent} onClick={()=>openChart('disk')} tc={boxTc} />
     ),
     spotify: (
       <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('spotify')}>
@@ -265,22 +267,6 @@ export default function App() {
             </div>
         }
         <div className="text-[9px] mt-auto" style={muted()}><span className={!tc?'text-black/50 dark:text-white/15':''}>{t.noteAddBtn}</span></div>
-        <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>↗</span></div>
-      </div>
-    ),
-    timer: (
-      <div style={cardStyle()} className={cn(clickCardCls,'relative flex flex-col gap-1.5')} onClick={()=>setModal('timer')}>
-        <div className="text-[9px] font-bold tracking-[0.14em]" style={{color:tc?tc.accent:undefined,textShadow:tc&&!tc.flat?'0 1px 5px rgba(0,0,0,0.9)':undefined}}>
-          <span className={!tc?'text-black/60 dark:text-white/30':''}>{t.timer?.toUpperCase() || 'TIMER'}</span>
-        </div>
-        <div className="flex-1 flex flex-col items-center justify-center gap-1">
-          <div className="font-mono text-[22px] font-extrabold tabular-nums" style={tc?{color:tc.textPrimary}:{}}>
-            <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>00:00</span>
-          </div>
-          <div className="text-[9px]" style={muted()}>
-            <span className={!tc?'text-black/60 dark:text-white/25':''}>{t.timerStartHint}</span>
-          </div>
-        </div>
         <div className="absolute top-3 right-3 text-[9px] font-bold" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>↗</span></div>
       </div>
     ),
@@ -355,47 +341,27 @@ export default function App() {
         </div>
       )}
 
+      <Splash background={look.dark ? '#101012' : '#e7e7ea'} color={look.dark ? '#fafafa' : '#18181b'} />
       <NavBar position={profile.nav} text={t.nav} tc={tc} onMove={moveNav}
-        active={(['apps','storage','games','notes','settings'] as const).find(s => s === modal) ?? 'panel'}
+        // Activity and the changelog are reached from the settings page.
+        active={section === 'insights' || section === 'changelog' ? 'settings' : section ?? 'panel'}
         onSelect={(section: NavSection) => setModal(section === 'panel' ? null : section)} />
 
       {/* Scrollable content layer */}
-      <div className="friday-scroll">
+      <div className="friday-scroll" ref={scrollRef}>
 
         {/* ═══ HEADER ═══ */}
-        <div style={cardStyle()} className={cn(cardCls,'flex items-center justify-between px-4 py-3.5')}>
-          <div>
-            <div className="text-[9px] font-bold tracking-[0.18em]" style={muted()}><span className={!tc?'text-black/60 dark:text-white/25':''}>{t.systemMonitor}</span></div>
-            <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-[20px] font-extrabold tracking-tight" style={tc?{color:tc.textPrimary}:{}}>
-                <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>F.R.I.D.A.Y.</span>
-                <span className="text-[13px] font-normal ml-1" style={muted()}><span className={!tc?'text-black/50 dark:text-white/20':''}>v4.9.1</span></span>
-              </span>
-              <AnimatePresence mode="wait">
-                <motion.div key={settings.perfMode}
-                  initial={{opacity:0,x:-8,scale:0.85}} animate={{opacity:1,x:0,scale:1}} exit={{opacity:0,x:-8,scale:0.85}}
-                  transition={{type:'spring',stiffness:400,damping:20}}
-                  className={cn('flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold',
-                    !tc && settings.perfMode==='eco'    && 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-                    !tc && settings.perfMode==='normal' && 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
-                    !tc && settings.perfMode==='turbo'  && 'bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 animate-pulse2',
-                  )}
-                  style={tc?{background:'rgba(255,255,255,0.10)',color:tc.accent}:{}}>
-                  <span>{perfCfg.icon}</span><span>{perfCfg.label}</span>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-          <div className="flex flex-col items-end gap-1.5">
-            <button className="text-[13px] font-bold font-mono tabular-nums no-drag hover:opacity-70 transition-opacity flex items-center gap-1"
-              style={tc?{color:tc.textPrimary}:{}} onClick={()=>setModal('worldclock')}>
-              <Clock size={10} className={!tc?'text-black/60 dark:text-white/30 opacity-60':''} style={tc?{color:tc.textMuted}:{}}/>
-              <span className={!tc?'text-[#1a1a1a] dark:text-[#e8e8ea]':''}>{clock}</span>
+        <div className="flex items-center justify-between px-1">
+          <h1 className={cn('m-0 flex items-center gap-2 text-[18px] font-bold tracking-tight', !tc && 'text-[#1a1a1a] dark:text-[#e8e8ea]')}
+            style={tc ? { color: tc.textPrimary } : undefined}><Logo size={20} />P.D.C.C.</h1>
+          <div className="flex items-center gap-3">
+            <button className={cn('no-drag text-[12px] tabular-nums hover:opacity-70 transition-opacity', !tc && 'text-black/65 dark:text-white/60')}
+              style={tc ? { color: tc.textMuted } : undefined} onClick={()=>setModal('worldclock')}>
+              {clock} · {weather}
             </button>
-            <div className="text-[10px]" style={muted()}><span className={!tc?'text-black/60 dark:text-white/30':''}>⏱ {fmtUptime(sys.uptime_secs)}</span></div>
-            <div className="text-[10px]" style={muted()}><span className={!tc?'text-black/60 dark:text-white/30':''}>🌤 {weather}</span></div>
-            <div className="flex gap-1 no-drag mt-0.5">
+            <div className="flex gap-1 no-drag">
               {[
+                {icon:<Columns2 size={9} strokeWidth={3}/>,  title:'Wide / small', color:'#d4d4d8', action:toggleWide},
                 {icon:<Minus size={9} strokeWidth={3}/>,     title:'Minimize', color:'#febc2e', action:()=>getWin().then(w=>w.minimize())},
                 {icon:<Maximize2 size={8} strokeWidth={3}/>, title:'Maximize', color:'#28c840', action:()=>getWin().then(w=>w.isMaximized().then(m=>m?w.unmaximize():w.maximize()))},
                 {icon:<X size={9} strokeWidth={3}/>,         title:'Close',    color:'#ff5f57', action:()=>getWin().then(w=>w.close())},
@@ -413,6 +379,10 @@ export default function App() {
         {isDemo && <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-xl px-3 py-2 text-[10px] font-bold text-amber-700 dark:text-amber-400 text-center">{t.demoMode}</div>}
 
 
+        {/* The chosen section takes the dashboard's place. */}
+        <div ref={setPageSlot} className={cn('w-full max-w-[760px] mx-auto', !section && 'hidden')} />
+
+        {!section && <>
         {/* ═══ DASHBOARD ═══ */}
         <DashboardControls dashboard={shownDashboard} editing={editing} t={t.dashboard} tc={tc} hasCustom={settings.customTheme !== null}
           onChange={saveDashboard} onEditing={setEditing} />
@@ -423,27 +393,21 @@ export default function App() {
           onSize={id=>saveCards(toggleSize(profile.cards,id))}
           onHide={id=>saveCards(setHidden(profile.cards,id,true))} />
 
-        {/* ═══ BOTTOM BUTTONS ═══ */}
-        <div className="grid grid-cols-3 gap-2 no-drag">
-          {[
-            {icon:<Activity size={14}/>,  label:t.insights.title, action:()=>setModal('insights')},
-            {icon:<BarChart2 size={14}/>, label:t.changelog, action:()=>setModal('changelog')},
-            {icon:<Image size={14}/>,     label:t.imageTools, action:()=>setModal('imagetools')},
-          ].map(({icon,label,action})=>(
-            <button key={label} onClick={action}
-              style={tc?{background:tc.cardBg,borderColor:tc.cardBorder,color:tc.textMuted}:undefined}
-              className={cn(btnBase,
-                !tc ? 'bg-white dark:bg-[#1c1c1e] text-black/65 dark:text-white/40 border-black/[0.07] dark:border-white/[0.08] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
-                    : 'hover:opacity-80')}>
-              {icon}{label}
-            </button>
-          ))}
-        </div>
+        </>}
+
         {/* ═══ MODALS ═══ */}
-        <ChartModal open={modal==='chart'} onClose={()=>setModal(null)} chartKey={chartKey} sys={sys} net={net} sysInfo={sysInfo} cpuHist={cpuHist} ramHist={ramHist} gpuHist={gpuHist} netHist={netHist} noDataLabel={t.insights.noData} />
+        <ChartModal open={modal==='chart'} onClose={()=>setModal(null)} chartKey={chartKey} sys={sys} net={net} sysInfo={sysInfo} cpuHist={cpuHist} ramHist={ramHist} gpuHist={gpuHist} netHist={netHist} tc={tc} noDataLabel={t.insights.noData} />
         <SpotifyPanel open={modal==='spotify'} onClose={()=>setModal(null)} spotify={spotify} t={t} isEco={settings.perfMode==='eco'} tc={tc} />
 
         {/* Settings */}
+        {reportReady && (
+          <div className="fixed bottom-3 left-3 right-3 z-40 flex items-center gap-2 rounded-xl px-3 py-2 bg-[#2563eb] text-white shadow-lg no-drag">
+            <span className="flex-1 min-w-0 truncate text-[11px] font-semibold">{t.games.reportReady(reportReady)}</span>
+            <button onClick={()=>{ setInsightsTab('games'); setModal('insights'); setReportReady(null); }} className="text-[11px] font-bold text-blue-300">{t.games.view}</button>
+            <button onClick={()=>setReportReady(null)} className="text-[11px] text-white/50">✕</button>
+          </div>
+        )}
+        <PageSlot.Provider value={pageSlot}>
         <Modal open={modal==='settings'} onClose={()=>setModal(null)} title="SETTINGS" tc={tc}>
           <div className="flex flex-col gap-0 divide-y" style={tc?{borderColor:'rgba(255,255,255,0.06)'}:{}}>
             {[
@@ -531,6 +495,17 @@ export default function App() {
                   ))}
                 </div>
               )}] : []),
+              {id:'more', label: t.insights.title, ctrl:(
+                <div className="flex gap-1 no-drag">
+                  {([['insights', t.insights.title], ['changelog', t.changelog]] as const).map(([id, label])=>(
+                    <button key={id} onClick={()=>setModal(id)}
+                      style={tc?{background:'rgba(255,255,255,0.07)',color:tc.textMuted}:undefined}
+                      className={cn('px-3 py-1.5 rounded-lg text-[11px] font-semibold', !tc&&'bg-black/[0.05] text-black/65')}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )},
               {id:'navPosition', label: t.nav.position, ctrl:(
                 <div className="flex gap-1 no-drag">
                   {NAV_POSITIONS.map(v=>(
@@ -598,10 +573,13 @@ export default function App() {
           </button>
         </Modal>
 
-        {/* Notes + Timer */}
+        {/* Notes */}
         <NotesModal open={modal==='notes'} onClose={()=>setModal(null)} t={t} tc={tc} notes={notes} addNote={addNote} removeNote={removeNote} updateNote={updateNote} />
 
         {/* Changelog */}
+        {seen.apps && <Suspense fallback={null}><AppsModal open={modal==='apps'} onClose={()=>setModal(null)} t={t} tc={tc} recents={settings.recentApps} onRecents={recentApps=>updateSettings({recentApps})} /></Suspense>}
+        {seen.storage && <Suspense fallback={null}><StorageModal open={modal==='storage'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} /></Suspense>}
+        <GamesModal open={modal==='games'} onClose={()=>setModal(null)} t={t} tc={tc} games={settings.games} onChange={games=>updateSettings({games})} />
         <Modal open={modal==='changelog'} onClose={()=>setModal(null)} title="CHANGELOG" tc={tc}>
           <div className="flex flex-col gap-4 overflow-y-auto max-h-[420px]">
             {(t.changelogEntries as ReadonlyArray<{ver:string;date:string;items:ReadonlyArray<{type:string;text:string}>}>).map(({ver,date,items})=>(
@@ -626,21 +604,11 @@ export default function App() {
             {t.close}
           </button>
         </Modal>
-        {reportReady && (
-          <div className="fixed bottom-3 left-3 right-3 z-40 flex items-center gap-2 rounded-xl px-3 py-2 bg-[#2563eb] text-white shadow-lg no-drag">
-            <span className="flex-1 min-w-0 truncate text-[11px] font-semibold">{t.games.reportReady(reportReady)}</span>
-            <button onClick={()=>{ setInsightsTab('games'); setModal('insights'); setReportReady(null); }} className="text-[11px] font-bold text-blue-300">{t.games.view}</button>
-            <button onClick={()=>setReportReady(null)} className="text-[11px] text-white/50">✕</button>
-          </div>
-        )}
-        <InsightsModal startTab={insightsTab} gameReports={settings.gameReports} open={modal==='insights'} onClose={()=>{ setModal(null); setInsightsTab('report'); }} t={t} tc={tc} lang={settings.language} alerts={settings.alerts} onAlerts={alerts=>updateSettings({alerts})} />
-        {seen.apps && <Suspense fallback={null}><AppsModal open={modal==='apps'} onClose={()=>setModal(null)} t={t} tc={tc} recents={settings.recentApps} onRecents={recentApps=>updateSettings({recentApps})} /></Suspense>}
-        {seen.storage && <Suspense fallback={null}><StorageModal open={modal==='storage'} onClose={()=>setModal(null)} t={t} tc={tc} lang={settings.language} /></Suspense>}
-        <GamesModal open={modal==='games'} onClose={()=>setModal(null)} t={t} tc={tc} games={settings.games} onChange={games=>updateSettings({games})} />
-        <WorldClockModal open={modal==='worldclock'} onClose={()=>setModal(null)} t={t} tc={tc} />
-        <ImageToolsModal open={modal==='imagetools'} onClose={()=>setModal(null)} tc={tc} />
-        <TourModal open={showTour} onClose={closeTour} t={t} tc={tc} />
-        <TimerModal open={modal==='timer'} onClose={()=>setModal(null)} t={t} tc={tc} />
+        {seen.insights && <Suspense fallback={null}><InsightsModal startTab={insightsTab} gameReports={settings.gameReports} open={modal==='insights'} onClose={()=>{ setModal(null); setInsightsTab('report'); }} t={t} tc={tc} lang={settings.language} alerts={settings.alerts} onAlerts={alerts=>updateSettings({alerts})} /></Suspense>}
+        {seen.imagetools && <Suspense fallback={null}><ImageToolsModal open={modal==='imagetools'} onClose={()=>setModal(null)} tc={tc} /></Suspense>}
+        </PageSlot.Provider>
+        {seen.worldclock && <Suspense fallback={null}><WorldClockModal open={modal==='worldclock'} onClose={()=>setModal(null)} t={t} tc={tc} /></Suspense>}
+        {seen.tour && <Suspense fallback={null}><TourModal open={showTour} onClose={closeTour} t={t} tc={tc} /></Suspense>}
 
       </div>{/* end scrollable */}
     </div>
