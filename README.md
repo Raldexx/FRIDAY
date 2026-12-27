@@ -8,12 +8,12 @@
 
 System monitoring, storage insight and everyday tools for Windows, in one lightweight app.
 
-[![Latest release](https://img.shields.io/github/v/release/Raldexx/FRIDAY?style=flat-square&label=release)](https://github.com/Raldexx/FRIDAY/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/Raldexx/FRIDAY/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Raldexx/FRIDAY/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Raldexx/PDCC?style=flat-square&label=release)](https://github.com/Raldexx/PDCC/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/Raldexx/PDCC/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Raldexx/PDCC/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D4?style=flat-square)
 ![Built with](https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri%202-333333?style=flat-square)
 
-[**Download**](https://github.com/Raldexx/FRIDAY/releases/latest) · [Features](#features) · [Privacy](#privacy) · [Development](#development) · [Support](#support)
+[**Download**](https://github.com/Raldexx/PDCC/releases/latest) · [Features](#features) · [Privacy](#privacy) · [Development](#development) · [Support](#support)
 
 </div>
 
@@ -82,7 +82,7 @@ P.D.C.C. brings the information and utilities you reach for during the day into 
 
 ## Installation
 
-1. Open the [latest release](https://github.com/Raldexx/FRIDAY/releases/latest).
+1. Open the [latest release](https://github.com/Raldexx/PDCC/releases/latest).
 2. Download `PDCC_<version>_x64-setup.exe` (recommended) or the `.msi` package.
 3. Run the installer.
 
@@ -124,8 +124,8 @@ Basic track detection works without an account. For extra details:
 **Prerequisites:** [Node.js](https://nodejs.org/), [Rust](https://rustup.rs/), Git and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
-git clone https://github.com/Raldexx/FRIDAY.git
-cd FRIDAY
+git clone https://github.com/Raldexx/PDCC.git
+cd PDCC
 npm ci
 npm run tauri dev
 ```
@@ -153,14 +153,14 @@ The two communicate through Tauri commands.
 
 ## Contributing
 
-1. Open an [issue](https://github.com/Raldexx/FRIDAY/issues) before starting a large change.
+1. Open an [issue](https://github.com/Raldexx/PDCC/issues) before starting a large change.
 2. Create a branch and keep the change focused.
 3. Make sure the tests pass.
 4. Open a pull request against `main`.
 
 ## Support
 
-Report bugs and request features through [GitHub Issues](https://github.com/Raldexx/FRIDAY/issues). Include your Windows version, steps to reproduce and, if possible, the log file:
+Report bugs and request features through [GitHub Issues](https://github.com/Raldexx/PDCC/issues). Include your Windows version, steps to reproduce and, if possible, the log file:
 
 ```text
 %APPDATA%\com.raldexx.friday\logs\pdcc.log

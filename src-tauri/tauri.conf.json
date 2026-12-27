@@ -71,7 +71,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI3MjJCM0M2Mjk0QkREMTgKUldRWTNVc3B4ck1pdDBnUXBZMlJaZjNBbWQ5YXo4T0tqaU44bWplQkZoaWNzVW1QOXdZZmpFYkcK",
-      "endpoints": ["https://github.com/Raldexx/FRIDAY/releases/latest/download/latest.json"]
+      "endpoints": ["https://github.com/Raldexx/PDCC/releases/latest/download/latest.json"]
     }
   }
 }
