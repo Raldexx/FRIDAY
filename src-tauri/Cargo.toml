@@ -34,7 +34,7 @@ winapi = { version = "0.3", features = [
   "winuser", "processthreadsapi", "psapi", "winnt", "minwindef", "windef", "dwmapi"
 ] }
 webview2-com = "0.39"
-windows-core = "0.62"
+windows-core = "0.101"
 windows = { version = "0.58", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Registry", "Win32_System_Performance", "Win32_System_LibraryLoader", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common"] }
 
 [profile.release]
